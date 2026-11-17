@@ -1,5 +1,6 @@
 // «Пожаловаться» из любого места: const report = useReport(); report("post", id);
 import { createContext, useCallback, useContext, useState } from "react";
+import { Link } from "react-router-dom";
 import { api } from "../api.js";
 import Modal from "./Modal.jsx";
 import { useToast } from "./Toast.jsx";
@@ -49,6 +50,7 @@ function ReportModal({ target, onClose }) {
 
   return (
     <Modal title={`Пожаловаться на ${TARGET_NAMES[target.type]}`} onClose={onClose}>
+      <p className="small"><Link to="/legal-contact" target="_blank" rel="noopener noreferrer">Незаконный контент, авторские права и обжалование</Link></p>
       <form className="report-form" onSubmit={submit}>
         <div className="report-reasons" role="radiogroup" aria-label="Причина">
           {REASONS.map(([value, label]) => (

@@ -1,0 +1,1562 @@
+{
+  "files": [
+    {
+      "path": "roost/.gitattributes",
+      "sha256": "d1df2843330d9837aeb2c3c0a81f3522b9587556ec4a6f9fdbb490967102789e"
+    },
+    {
+      "path": "roost/.gitignore",
+      "sha256": "3991255077d4aef35cb6ebc4dfb585f13b47986d4564174fbd34ecacb431a89c"
+    },
+    {
+      "path": "roost/EU_DEPLOYMENT_AND_GDPR_CHECKLIST.md",
+      "sha256": "965b52e68a01ef81cb31f67d119922bf9ded07a708ea207569c77dc42ff35d89"
+    },
+    {
+      "path": "roost/OPERATOR_ACTIONS.md",
+      "sha256": "21ad0066d289dac75a8108ad10a164185e75994ae7ce70e949e53ca06da89c25"
+    },
+    {
+      "path": "roost/README.md",
+      "sha256": "7a69dd8988e2dbd4a0293aec52508161c4a3d8f91286df19d79800cfb74f5fb5"
+    },
+    {
+      "path": "roost/ROOST_UPDATE.md",
+      "sha256": "2b3b0251ce7d37c2b0576758c84351f034c7be2154061274ea387948301bdd47"
+    },
+    {
+      "path": "roost/VERIFICATION.txt",
+      "sha256": "f0d4ce9c1e6e68f6acbe8942b867db35a370bace8cc8fa4810200d30588ccad3"
+    },
+    {
+      "path": "roost/add_beta_badge.py",
+      "sha256": "2903e4fc25bc1288e9f56919dd917fd7d2b76122069ced5a0c54e24151482653"
+    },
+    {
+      "path": "roost/apply_roost_ai.py",
+      "sha256": "c6a821308b5fea39b657663c754a8aaf3d76344f53e444d82177a17c8ce74c63"
+    },
+    {
+      "path": "roost/apply_roost_appearance.py",
+      "sha256": "caa2504b6c0e000b1752608af944dd6e2ff3acb2e0334b119eb7b2994efdf081"
+    },
+    {
+      "path": "roost/apply_roost_fullscreen_chat.py",
+      "sha256": "4b927f1ad660ea452ae729f230f00d02a94d21b243d01660dfa019da7722deaf"
+    },
+    {
+      "path": "roost/apply_roost_moderation_ui.py",
+      "sha256": "5c8a5611baa7047e21b6945beb271df8a5e8860b459f593d4fc22d4442bae0a8"
+    },
+    {
+      "path": "roost/apply_roost_personal_notes.py",
+      "sha256": "e485663f1c3e6572f680baff4e3aaded3b839c52d66eb902e98994435590881d"
+    },
+    {
+      "path": "roost/apply_roost_photo_editor.py",
+      "sha256": "e3bafe28370fa51a79a32be0fbb1588dc0f19cbf4ad0e9859e733568ffa32d9b"
+    },
+    {
+      "path": "roost/apply_roost_reminders.py",
+      "sha256": "8a99f67871ce30e4ba4ec983424c6d0c37384c3b53e27222c95047ccf592411a"
+    },
+    {
+      "path": "roost/apply_roost_support.py",
+      "sha256": "5a3fd27c1e9005fdd9109a527aa29fb1d3a19125da75c3762a76a0e607c85a34"
+    },
+    {
+      "path": "roost/backend/.env.example",
+      "sha256": "65ff7d58363749a3b5906fe192edc61fd41841b27b3fa64843e8c21271aa29ca"
+    },
+    {
+      "path": "roost/backend/alembic.ini",
+      "sha256": "9678a45debbe913c323fbf2c5ef41cf01417e08343ff97baaeb34658530700f5"
+    },
+    {
+      "path": "roost/backend/app/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "roost/backend/app/cli.py",
+      "sha256": "dd286fa4bc7d5ce21e447e4ef4de5ccaff1485573f2c160dc75b0ae431255c46"
+    },
+    {
+      "path": "roost/backend/app/config.py",
+      "sha256": "2f797094bdaf4ea902641d3d537b2629f5b20b19cf4a2cd6de9d33a679b77853"
+    },
+    {
+      "path": "roost/backend/app/crypto.py",
+      "sha256": "26328928bf79370fd3fcdcfec2d2574ebefc3d20870a68290a187c0e54da4510"
+    },
+    {
+      "path": "roost/backend/app/db.py",
+      "sha256": "8eeb8baec6fe2ea8dd26002e3a3416b2103544dd58dbcad706b1bad16fe4d478"
+    },
+    {
+      "path": "roost/backend/app/db_types.py",
+      "sha256": "eaa93e851e3971471ab5ca90d82087eb09a15a507d592d31b24e2d22d7a2e3ee"
+    },
+    {
+      "path": "roost/backend/app/deps.py",
+      "sha256": "e165d4c600a908d545dd6b45f3190a4d17785fedc0f5210630bb430f1ab160e0"
+    },
+    {
+      "path": "roost/backend/app/main.py",
+      "sha256": "ba364d1890dabd448fcd04bac768ca3b5c7d6ff9d2b5b31e3c7e28c2b1f57a54"
+    },
+    {
+      "path": "roost/backend/app/migrate.py",
+      "sha256": "9b185ef26347aa0df83a78a3b27e48241b280124e0795268996fcd8f9454f6f2"
+    },
+    {
+      "path": "roost/backend/app/models.py",
+      "sha256": "df3dc84f340d401773a5e33eaa308848144748c6eeb9ab8e567945a7de2267c5"
+    },
+    {
+      "path": "roost/backend/app/realtime.py",
+      "sha256": "6a38f1a2b7d0b66516bc994883aca205ad0710ad1f5244ef65667563dfbb9823"
+    },
+    {
+      "path": "roost/backend/app/recommendations/__init__.py",
+      "sha256": "4da64f15cd1a0c67ceb81e2342f709792f56d4589a2f361557c4c8203d83e674"
+    },
+    {
+      "path": "roost/backend/app/recommendations/cf.py",
+      "sha256": "0ca965366c3578b7d3be6910dd296b082f09731064a84be87cd7b97f3b11fb76"
+    },
+    {
+      "path": "roost/backend/app/recommendations/evaluate.py",
+      "sha256": "be788935cf740531949ff8b59162a51c86422f5dc862459e691c9ac6d0d03956"
+    },
+    {
+      "path": "roost/backend/app/recommendations/features.py",
+      "sha256": "3778e0fe8a68a085fbe5ea8103510d8b672894040d9dfe36edc10423c4d2cd28"
+    },
+    {
+      "path": "roost/backend/app/recommendations/ranker.py",
+      "sha256": "3aacca8fbe3b315f6e39c9432889577e5d782cf51125f74681e5b059912b5f5c"
+    },
+    {
+      "path": "roost/backend/app/recommendations/service.py",
+      "sha256": "6394671c7d109e5da06301ba33096f6d2b9666c60d64c1c4aa345486faa6da15"
+    },
+    {
+      "path": "roost/backend/app/routers/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "roost/backend/app/routers/admin.py",
+      "sha256": "4c92d6c98f55b0185123fe497c4245d36967343f9dfb9f7e68b3602b43e06a61"
+    },
+    {
+      "path": "roost/backend/app/routers/announcements.py",
+      "sha256": "65293d98a9e5fe5b63d7e4c2e2fce3de32bb519ff03ce0d9f57df825ca570933"
+    },
+    {
+      "path": "roost/backend/app/routers/auth.py",
+      "sha256": "191ba4a384923774e68e1193b24247e468561df40d7560e8e0757f13c1cd7f9f"
+    },
+    {
+      "path": "roost/backend/app/routers/communities.py",
+      "sha256": "d0de59e6e159df90f90b2432ade2415a1df46d6d054462f0d06b372f8b6c5e66"
+    },
+    {
+      "path": "roost/backend/app/routers/discover.py",
+      "sha256": "9b6f36423747e3daeba78030a453b7fa81a691508b55497cbb0585639b7c7e6b"
+    },
+    {
+      "path": "roost/backend/app/routers/feed.py",
+      "sha256": "a5c7eb60b1ea424aea7add15282f732fb64a8ba038638b173f7a13cff4f29882"
+    },
+    {
+      "path": "roost/backend/app/routers/files.py",
+      "sha256": "59b3d7e38b8bd307b32a47b127121ad0234bf4a68520b74158f1ff1fa7f4babc"
+    },
+    {
+      "path": "roost/backend/app/routers/forums.py",
+      "sha256": "24fcc6a083fd57659aab886879ca25c49edb41e7174d9b1ccaa871c3dfc4b6f8"
+    },
+    {
+      "path": "roost/backend/app/routers/media.py",
+      "sha256": "0d9647d6d821965a74907b523d77ae7e48605fa1f6dabb38e28ab91030cc3890"
+    },
+    {
+      "path": "roost/backend/app/routers/messenger.py",
+      "sha256": "372d4dedba67aade50dfac1444f0368eb88b5dc4eba427d49ac51f24da9f9c6e"
+    },
+    {
+      "path": "roost/backend/app/routers/moderation.py",
+      "sha256": "51e0f5f203ae95d17027cc12cfaa09623522d43cead21f9534be483e15dbc9be"
+    },
+    {
+      "path": "roost/backend/app/routers/notifications.py",
+      "sha256": "d6539b143abecb986309cf2f7eedbf2d4434f38cdcd93ff89427552fc8e387e8"
+    },
+    {
+      "path": "roost/backend/app/routers/posts.py",
+      "sha256": "73646ad946c10744c72fb3bc767eddaea4c597ab42caac2284dc1305ed582c26"
+    },
+    {
+      "path": "roost/backend/app/routers/push.py",
+      "sha256": "7d29ae28426c168f0a2865b818d2cd17771a5e73ff939a1dbdc19ccfb5ad0370"
+    },
+    {
+      "path": "roost/backend/app/routers/roost.py",
+      "sha256": "e916bc1da7f3312446cadbcdde4c932191b17d26df22793b6d7ea67bd3fc7ddc"
+    },
+    {
+      "path": "roost/backend/app/routers/secret.py",
+      "sha256": "f87fe4222a72969e4db3f9183b1e3934b209b483e2b6b26abdaca30d64505ca5"
+    },
+    {
+      "path": "roost/backend/app/routers/settings.py",
+      "sha256": "37483ac5d66b7b0bc9d38a41c30bc2925b24c5b1951b556a3f097e2eb242e44b"
+    },
+    {
+      "path": "roost/backend/app/routers/stickers.py",
+      "sha256": "e7127c99b97d03cf86d23c7946c57933e717ea1e19e4181fefbe307fe8d8cb76"
+    },
+    {
+      "path": "roost/backend/app/routers/stories.py",
+      "sha256": "30b0b5e13b7ef23b7e82f05697505443205358cab28a204c5c2b7ac39db5352b"
+    },
+    {
+      "path": "roost/backend/app/routers/users.py",
+      "sha256": "68f51e6c103342064d32d1a2e953018b77a1c07d96e48f140399bc61692e74f4"
+    },
+    {
+      "path": "roost/backend/app/routers/wall.py",
+      "sha256": "b81d231fd88db559e6d107559111a1345f1a512a94c034670b59ee677546fcc8"
+    },
+    {
+      "path": "roost/backend/app/routers/ws.py",
+      "sha256": "c7f9cd86915ba833557144ba823f8e49cef0d2644285b95607f1d828b26e3a2a"
+    },
+    {
+      "path": "roost/backend/app/schemas.py",
+      "sha256": "6f22bc95f5182e6bde8651ce467b41f9829be178d4a0b07079d89bec067aba62"
+    },
+    {
+      "path": "roost/backend/app/security.py",
+      "sha256": "9626f093dd4b4f34f5220e5a5689dd2350c6ed83d306e2ea0629c81b1cecee3e"
+    },
+    {
+      "path": "roost/backend/app/services/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "roost/backend/app/services/activity.py",
+      "sha256": "572c20b8b8ae201d6b86d8e23c94c09c4f3fa099ba82f76ae76c3f6f741dc4f0"
+    },
+    {
+      "path": "roost/backend/app/services/archive.py",
+      "sha256": "d6c423b99013c235a34fd2fe3cd08d58a3499cd0bf16f158f4dfa00d66e90ee1"
+    },
+    {
+      "path": "roost/backend/app/services/audience.py",
+      "sha256": "3d0c0dbc844bbc1d375005e745162eacd4a0746c2f7d3f9ffa94b992959557f5"
+    },
+    {
+      "path": "roost/backend/app/services/bots.py",
+      "sha256": "a8769fb0e0759e3b498ab1df1d609292bcfd80f6dbcb9c9113ade479a58b228a"
+    },
+    {
+      "path": "roost/backend/app/services/communities.py",
+      "sha256": "f70031ff4369106c715ea283a506b45a9b34de249c62d78b05d379b42c242f7b"
+    },
+    {
+      "path": "roost/backend/app/services/discover.py",
+      "sha256": "87c53c42678efd6886b64d148915407e706778b59558d95c1314c90905b2068f"
+    },
+    {
+      "path": "roost/backend/app/services/email_codes.py",
+      "sha256": "9e645a59782fe50abd51f0809ad1c5df48065db11885103e47c0b328eb9f8b6d"
+    },
+    {
+      "path": "roost/backend/app/services/email_policy.py",
+      "sha256": "93d90aff7dc8cdfd2cc3edb618c625ac6986a2768ad36aa0e735b1ef7f400998"
+    },
+    {
+      "path": "roost/backend/app/services/erasure.py",
+      "sha256": "d256c9818ad55a114c0e07a93d2ad5df0382eff6ac2c97c31f4e90994ae0bd0b"
+    },
+    {
+      "path": "roost/backend/app/services/export.py",
+      "sha256": "07bddea179fd199ada324d3a2f9f66e932150557730a040ddbd34ec61a8886cf"
+    },
+    {
+      "path": "roost/backend/app/services/gifs.py",
+      "sha256": "c155f670683cd3f53b2411e1690f7d3204c74fb25887c3940d370f6b2d8734bc"
+    },
+    {
+      "path": "roost/backend/app/services/images.py",
+      "sha256": "a3cd462f8c0861746df71b97bcb6a3a191a41a41d178bfd02c9d863122d364b7"
+    },
+    {
+      "path": "roost/backend/app/services/limits.py",
+      "sha256": "dc1a8efb25c28d82114fd4965f11fa1a6ebf84fe9fedff223f384b31430df9a0"
+    },
+    {
+      "path": "roost/backend/app/services/mailer.py",
+      "sha256": "3c53d22db9ebada6e2fa9d56dd0410328cab66099774aa3f8ef5443a2c1d2801"
+    },
+    {
+      "path": "roost/backend/app/services/media.py",
+      "sha256": "695322828fed428fe4c7be52dd2bb1127b6b9ec31b24d7181c1a7c21159c7c49"
+    },
+    {
+      "path": "roost/backend/app/services/mentions.py",
+      "sha256": "0e7c0ca9b6416114604340c028e2f1b77a885470d06b8d2f0a30d4c44dfb292c"
+    },
+    {
+      "path": "roost/backend/app/services/messenger.py",
+      "sha256": "636d69df851c00fc832a95e2ec35f9a644abc1a0e8db7b2ce3811fb13cb4aa4e"
+    },
+    {
+      "path": "roost/backend/app/services/moderation.py",
+      "sha256": "26efceaef4a946fba99efa37b56fd642ce66deebbfb2cb3ee7c8fb19ae5002e2"
+    },
+    {
+      "path": "roost/backend/app/services/modlog.py",
+      "sha256": "2e8d1d468b69e5f3feeb672ff962ebef24a7cb3ad7bbdd8a1d2821eb76fe4b38"
+    },
+    {
+      "path": "roost/backend/app/services/modnotify.py",
+      "sha256": "18580694fdc9bad3f555f65e8e85ebf6117834728eb1dd83f31c9806152a305b"
+    },
+    {
+      "path": "roost/backend/app/services/notifications.py",
+      "sha256": "1126bfc4c4fef2a34cef04280faac31fd60e9df78b60e3e11634c099b10794af"
+    },
+    {
+      "path": "roost/backend/app/services/passwords.py",
+      "sha256": "ead86a896912adf3aca7a31ce78e4b23a6b4dcb4d9170519b90db01e06d2bbce"
+    },
+    {
+      "path": "roost/backend/app/services/posts.py",
+      "sha256": "7ce24c7126dd13c1ad5b4992da396ef5c6fde5440e3af88fd4854fac49d45846"
+    },
+    {
+      "path": "roost/backend/app/services/privacy.py",
+      "sha256": "bc2c9c9e5be16471c3d56b3c6b0e7ba226a602c19fd7800debfcbf1af32b9b19"
+    },
+    {
+      "path": "roost/backend/app/services/profile_fields.py",
+      "sha256": "27ccc135da74d0a7bf65224ec02a44b3132c9f41ab80347c43267904a6309746"
+    },
+    {
+      "path": "roost/backend/app/services/push.py",
+      "sha256": "2238a6ce820dce2794395bdb76bd87ff974fa85889b55af4da19a8931f507c27"
+    },
+    {
+      "path": "roost/backend/app/services/ratelimit.py",
+      "sha256": "408ccfb61afb9df556b7564364046a6ad3e5fdaf6cb858db4ca10dd9ab9d588f"
+    },
+    {
+      "path": "roost/backend/app/services/recovery.py",
+      "sha256": "5be38c42180e4ae774c39d60a4dfd55385783cb8c7eafe6addabffbad72b7d93"
+    },
+    {
+      "path": "roost/backend/app/services/roost.py",
+      "sha256": "02efa9dabfda0ad4580b1effa4208bca0b50baf0370fd2bb56d12c3f8f8c8147"
+    },
+    {
+      "path": "roost/backend/app/services/roost_ai.py",
+      "sha256": "8aad092b2715c8f890e047f47ee07ba18c3665fc651893e0375f989eeb7a5318"
+    },
+    {
+      "path": "roost/backend/app/services/roost_assistant.py",
+      "sha256": "4129ced3c36932f5d0abf9fd56b6cab54eafcbd79f414c215cc135797626f226"
+    },
+    {
+      "path": "roost/backend/app/services/spam.py",
+      "sha256": "2cf787f360d2bb44a23bf85f30fb55268704bc7b421e4bb68cbaf7396aabac8a"
+    },
+    {
+      "path": "roost/backend/app/services/storage.py",
+      "sha256": "7f7144d29c66273353d3f371934ec50263bb0039b5bbf3bd956e459be45f80d0"
+    },
+    {
+      "path": "roost/backend/app/services/stories.py",
+      "sha256": "ea0ee4072d828d85e6b64a45c4ea00b024414c85ef0275e239dc39c9ba3db14c"
+    },
+    {
+      "path": "roost/backend/app/services/video.py",
+      "sha256": "e4c351015658eb866c2194e10e16fd2b7e741d4a251db34d1de132c867c4c6b1"
+    },
+    {
+      "path": "roost/backend/app/services/video_queue.py",
+      "sha256": "8e39fdf3ff0bc2ff2afb64581639cccae073b121e61c18760c8bca03fda33097"
+    },
+    {
+      "path": "roost/backend/app/services/webpush.py",
+      "sha256": "fdae7ac7ef129e19d225392b38d383c7b4d620ea17879d453f64f391d4424a07"
+    },
+    {
+      "path": "roost/backend/docker-compose.yml",
+      "sha256": "89a7144cd57a5807e6ecd6e06e3b36ae77b7ea8c0ed079d87e97e22373bd725a"
+    },
+    {
+      "path": "roost/backend/migrations/env.py",
+      "sha256": "ac32a7c60de96146b2cfb02e2d374c664df5478d65b200f0bc440ad8acfac066"
+    },
+    {
+      "path": "roost/backend/migrations/script.py.mako",
+      "sha256": "8fd90ae45688f4eff176f543687f04cf5a794d34ab73d0e284d5cf189fe4b31e"
+    },
+    {
+      "path": "roost/backend/migrations/versions/20261031_0001_initial.py",
+      "sha256": "855470d5e71a4966c6493dda3829c28d0272ba3b0703d02cc289b5715a29d7c8"
+    },
+    {
+      "path": "roost/backend/migrations/versions/20261031_0002_messenger.py",
+      "sha256": "1e551d280f15e636fc229b485909600def192a73e3b18806b5b2e116badc172a"
+    },
+    {
+      "path": "roost/backend/migrations/versions/20261101_0003_communities_notifications_groups.py",
+      "sha256": "e6416141b296b88d42257c02afc7cfcbf8634fa919af0069db8913734d3a6ba2"
+    },
+    {
+      "path": "roost/backend/migrations/versions/20261101_0004_settings_blocks.py",
+      "sha256": "78bfecbfeb05d6b28fdad090340e13439d5a8b613d9395496970740e023fcfca"
+    },
+    {
+      "path": "roost/backend/migrations/versions/20261101_0005_security_privacy.py",
+      "sha256": "d02a27258dd0b985a6f8f1f1990bdaafbc780f6b81793961a44acd142f3f012d"
+    },
+    {
+      "path": "roost/backend/migrations/versions/20261101_0006_push.py",
+      "sha256": "6a4d949a224f4138e7cfcc439ad3a1339c62ee257070fea5fa4b82d57e088a04"
+    },
+    {
+      "path": "roost/backend/migrations/versions/20261101_0007_gifs.py",
+      "sha256": "a73cbfbd0669c1643800eb4cca8379b04cdf2e8032744d51a3b0824b78cfdf5a"
+    },
+    {
+      "path": "roost/backend/migrations/versions/20261101_0008_video_stories.py",
+      "sha256": "cf0cab6569c2fef14b06cf5db5939d41766d9555fb1482d2ac119dff24f83af7"
+    },
+    {
+      "path": "roost/backend/migrations/versions/20261102_0009_archive_voice.py",
+      "sha256": "7aa61f78822e613bfcfe740122c078d277270265601f17c7e4f5452e93f9f2da"
+    },
+    {
+      "path": "roost/backend/migrations/versions/20261102_0010_secret_stats.py",
+      "sha256": "48bfa5e79d2bf5a041a329133be488dab8d1baf20e8581a90bb13528a7472deb"
+    },
+    {
+      "path": "roost/backend/migrations/versions/20261102_0011_saved_pin_edit.py",
+      "sha256": "b9a99744fe61e2fa92fbcd73b1bef921caafef330ecb9124e2f37d6433c3ab76"
+    },
+    {
+      "path": "roost/backend/migrations/versions/20261104_0012_announcements.py",
+      "sha256": "4c51bf219468b958448d8c1e0898c04501f27d5990c859fad2a51169e79e5e7e"
+    },
+    {
+      "path": "roost/backend/migrations/versions/20261107_0013_roost_support.py",
+      "sha256": "74bd8be0102d9d86c2bfde6befa3c5e52a6eb69645910cfb67a480a39da9dd54"
+    },
+    {
+      "path": "roost/backend/migrations/versions/20261107_0014_roost_reminders.py",
+      "sha256": "1f736661982005c99d1eff63c1639b67429e0457c095c8f530c742667ba48b30"
+    },
+    {
+      "path": "roost/backend/migrations/versions/20261107_0015_roost_ai.py",
+      "sha256": "76d01eb3f536a54dddd1901117e0c6d3cab62e35a1031526ee944b255917618f"
+    },
+    {
+      "path": "roost/backend/migrations/versions/20261107_0016_roost_ai_plus.py",
+      "sha256": "8b195001e65b5efb4e47ccae42155fc8f9534abe4012edf50069d2c20743cba8"
+    },
+    {
+      "path": "roost/backend/migrations/versions/20261108_0017_profile_cover.py",
+      "sha256": "1dc95ce56d22618e3b0f466ab535c9fdc5ce632cf319094ac5cf1629fa61f380"
+    },
+    {
+      "path": "roost/backend/migrations/versions/20261108_0018_user_notes.py",
+      "sha256": "509fb74ededa7c355cc7713539d00eeee0e05034f823311da27b55674228286c"
+    },
+    {
+      "path": "roost/backend/migrations/versions/20261108_0019_discoverable.py",
+      "sha256": "bff66c3a11d3ea1ee8ebe87bc4edaf6b81f8cfbdba49b4d4038ae19119ebaaf0"
+    },
+    {
+      "path": "roost/backend/migrations/versions/20261109_0020_post_titles_dislikes.py",
+      "sha256": "7ea687164680b1ddc5d51a28993d1e7a59c5e8b91c1c876e42c639a7008e15b8"
+    },
+    {
+      "path": "roost/backend/migrations/versions/20261110_0021_antispam_modlog.py",
+      "sha256": "c56392953720f46a1ef04417b436ae8a7bee92114db4e1a76bca962cb40c1cae"
+    },
+    {
+      "path": "roost/backend/migrations/versions/20261110_0022_ban_auto.py",
+      "sha256": "4994c3121324cc70b818fc217107defc86e3e673101598bb07a63705b30b3de5"
+    },
+    {
+      "path": "roost/backend/migrations/versions/20261111_0023_anonymous_accounts.py",
+      "sha256": "59c99183113b1f02c7041ad735e7e7b10b5b313e270d1b96706ed8b024af7e11"
+    },
+    {
+      "path": "roost/backend/migrations/versions/20261112_0024_email_key.py",
+      "sha256": "21c3b24e34e8e8f48bf1d216ff90a00d4f42f77b64a9cfbf2720b8cea4de2016"
+    },
+    {
+      "path": "roost/backend/migrations/versions/20261115_0025_privacy_reconfirmation.py",
+      "sha256": "7ed1221627c58ed2b577b2a6aadbfe404e10d847e5cb8f3bb6ab719e69d203b1"
+    },
+    {
+      "path": "roost/backend/migrations/versions/20261115_0026_social.py",
+      "sha256": "f1408b4fa728e164d7e73ea74e4fa9d621a6c3ab8a59d1cec94d89759730fa6d"
+    },
+    {
+      "path": "roost/backend/migrations/versions/20261115_0027_wall_appearance.py",
+      "sha256": "267f411f7be3d4b4a0f10b4e8830803bfdeba467c5bed81517c8e119aefa1fe1"
+    },
+    {
+      "path": "roost/backend/migrations/versions/20261115_0028_stickers.py",
+      "sha256": "5cc783d7b6a5a87c1b1755b3b14b6b1799993b5ca40a1ae144815c44aff6ceb0"
+    },
+    {
+      "path": "roost/backend/migrations/versions/20261115_0029_forums.py",
+      "sha256": "6119b69bbb1ce7ebaf8424d1a5b06e801f92c76aca3bfa0964c9bf723bb6f2ea"
+    },
+    {
+      "path": "roost/backend/migrations/versions/20261115_0030_mentions.py",
+      "sha256": "ddc810f9250f690e0aa77c4e40e9232b5befc3b1e8e97b7e4e1355c8a928cd60"
+    },
+    {
+      "path": "roost/backend/migrations/versions/20261115_0031_pins_reactions.py",
+      "sha256": "05dced8cec0e5e7183fe3ada2a22053211314bb02ea7ab8cf11b91800d5a21a3"
+    },
+    {
+      "path": "roost/backend/migrations/versions/20261116_0032_chat_media_preferences.py",
+      "sha256": "86cf6cdbc13385d9c148139842acba8bd1580ec16f1556bf5c1975604eab2a38"
+    },
+    {
+      "path": "roost/backend/migrations/versions/20261116_0033_message_reply.py",
+      "sha256": "338da12870ac6c8451aafa0a66fc3cdcb0f8ae772e3a39304c3ae7d392bd35d9"
+    },
+    {
+      "path": "roost/backend/migrations/versions/20261116_0034_comment_stickers.py",
+      "sha256": "35b9d57dff91b862163631e146cc51d127e8bedde1be30ef405c70d29a7c1358"
+    },
+    {
+      "path": "roost/backend/migrations/versions/20261116_0035_profile_reposts.py",
+      "sha256": "da1d977ec659b51c36b59a81ed5adeace331253d342a4359cc94304ff7700a2d"
+    },
+    {
+      "path": "roost/backend/migrations/versions/20261117_0036_registration_rules.py",
+      "sha256": "1ce874dc4f049677187efa400939de96f17d0c79a373b1853a4cc59590c18c45"
+    },
+    {
+      "path": "roost/backend/pytest.ini",
+      "sha256": "b160d82f7811555051f8966d8e02750a985227c1d022208c784e606946f2eada"
+    },
+    {
+      "path": "roost/backend/requirements.txt",
+      "sha256": "4cb18878c39b523d57e2fac5bea6baab72d45f7e38ec76e69ccf3949acc2a006"
+    },
+    {
+      "path": "roost/backend/tests/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "roost/backend/tests/conftest.py",
+      "sha256": "980bf62842bcfcb41661548de90bb71879eedc287267f11f44435c003bf39c2d"
+    },
+    {
+      "path": "roost/backend/tests/helpers.py",
+      "sha256": "a6addc7f7f1b68e4c9487240eaee31f8d6f25c6cda093e71c65c38a6de907d1a"
+    },
+    {
+      "path": "roost/backend/tests/test_anonymous.py",
+      "sha256": "7499d1ceb433602d051845955ca834744589c04e832caf79ad8531d58244d8ee"
+    },
+    {
+      "path": "roost/backend/tests/test_archive_units.py",
+      "sha256": "b217cfd2849ab15b88378bdcdad9655441281ce7648687f27c2d97245fc6fac1"
+    },
+    {
+      "path": "roost/backend/tests/test_chat_features.py",
+      "sha256": "19f47e2d674f0455a68ea340a7eda148578967901b8e59e623e9c63ea4c26f59"
+    },
+    {
+      "path": "roost/backend/tests/test_compliance.py",
+      "sha256": "52ddb8e85f516d86844d33d2fec20704f14f8808de7310cb8a3c1b184bedd43a"
+    },
+    {
+      "path": "roost/backend/tests/test_connections.py",
+      "sha256": "8f48c9bc5c60f133d21c961cd3957826f333338a131709f0b9497e2a3a238d08"
+    },
+    {
+      "path": "roost/backend/tests/test_flow.py",
+      "sha256": "4580917c5e426e8778c6a53e9e23947c14be660837af585f1a80753822a25c2c"
+    },
+    {
+      "path": "roost/backend/tests/test_images.py",
+      "sha256": "f22837d4b33671933ca0e57ac0863dd1de8f809667363339155c3de6cec299d1"
+    },
+    {
+      "path": "roost/backend/tests/test_media.py",
+      "sha256": "c95c0e584f17cda6d6a7821c501ea48c625a7796cda286c1143b752b1f363d74"
+    },
+    {
+      "path": "roost/backend/tests/test_messenger.py",
+      "sha256": "6d6ddc0f202b508cdb50170210ed3cd8f5f0b7b883cb90b12135554ae7b5c97e"
+    },
+    {
+      "path": "roost/backend/tests/test_migrations.py",
+      "sha256": "c23e18efac9f086ac6f90aee4aeb2b54c79360537fa8440fb8b6a97bfc25236c"
+    },
+    {
+      "path": "roost/backend/tests/test_push.py",
+      "sha256": "c4b88c1daf9f989dde89bbbcaf11a86c921df08a2e2f6bc7fe98b95d5b73d305"
+    },
+    {
+      "path": "roost/backend/tests/test_ranker.py",
+      "sha256": "8a23be06332288570026448eb3d9113351769534464b232d889015c91775b11f"
+    },
+    {
+      "path": "roost/backend/tests/test_recommendations_v2.py",
+      "sha256": "e754994c46cee89332d38eca92fed52fb67d5479a30fb6987d57004be910ca14"
+    },
+    {
+      "path": "roost/backend/tests/test_secret.py",
+      "sha256": "34323b9f01b028b64e7f7ca72aa3ec07d645273454df390baa002a5ce2c6c18f"
+    },
+    {
+      "path": "roost/backend/tests/test_security.py",
+      "sha256": "478ad08c7f36f5c802573d68ab38f6ee074da0959b63920b5f460e503635d1be"
+    },
+    {
+      "path": "roost/backend/tests/test_security_units.py",
+      "sha256": "857627394202bf18c4e3d93d6bbf25f8f1ddee84d4925ec5bb288b0601d6dc65"
+    },
+    {
+      "path": "roost/backend/tests/test_settings.py",
+      "sha256": "1044dd32a43ac051df08838e27e8506d7bfc4c2b47862be2f7366e8d8df122a3"
+    },
+    {
+      "path": "roost/backend/tests/test_social.py",
+      "sha256": "36731fe3026eb6c157c7d6025c757a1f93b20930550e475dd4798d79da3da16a"
+    },
+    {
+      "path": "roost/backend/tests/test_social_additions.py",
+      "sha256": "a091460e658499c59d8a97c2ec2e843a91ed19b289653a9190af0827a9051a6f"
+    },
+    {
+      "path": "roost/backend/tests/test_stories.py",
+      "sha256": "9fddac991c6da867e7408c26c4453e1055a53001ba2645c5c20ededdd5ff36a7"
+    },
+    {
+      "path": "roost/backend/tests/test_video_units.py",
+      "sha256": "2dd89b484f66b5dd2cd107c6ad60861ac0199f679481ab43623f0abeac683a77"
+    },
+    {
+      "path": "roost/backend/tests/test_webpush_units.py",
+      "sha256": "68f323875ac1909caaead39f30f6b604fe88d6753c07df0b14b5c07f1864a44e"
+    },
+    {
+      "path": "roost/backend/tools/check_fields.py",
+      "sha256": "3e80138eece759efa0c8e6390ab8c563fb296bb9b3c9d9c5c5e029feac3c243e"
+    },
+    {
+      "path": "roost/collect_files.py",
+      "sha256": "4523a503cc411686c1c1dbb0914945d11a5b6d1770422f8f3e3f503a5a635897"
+    },
+    {
+      "path": "roost/collect_more.py",
+      "sha256": "24387a820d95efd5d9f8159e547f1cf2ac66174b1cb8f06a7c1717eb59d15845"
+    },
+    {
+      "path": "roost/deploy/Caddyfile",
+      "sha256": "b06a7d8ad8486b142c035ff4db194eb835c14c1ab8767e720b6425886c466532"
+    },
+    {
+      "path": "roost/deploy/backup.sh",
+      "sha256": "97f5579408b5bf4a8d186af63b107d47adaea0de9cec6b5841832ffdad35ea34"
+    },
+    {
+      "path": "roost/deploy/gmail-relay.gs",
+      "sha256": "94e623ae787ef38daa70183482cb27ce3798246187c29e24b7c51ee50f39c1a2"
+    },
+    {
+      "path": "roost/deploy/install.sh",
+      "sha256": "e8b03fcfa9eeb03d4f3bb91f66ae9cea18a98e8456c7319b6cd980f3696292a6"
+    },
+    {
+      "path": "roost/deploy/socnet-cli.sh",
+      "sha256": "bff259a54315867ed72b3f22aca45faf8d82fa9b6f76208d8d929f60d8f4f766"
+    },
+    {
+      "path": "roost/deploy/socnet.service",
+      "sha256": "e5c346ea8e3583de4d15c32e8d351539ebcb7b887464b005a6bb55f1ce91537b"
+    },
+    {
+      "path": "roost/deploy/update.sh",
+      "sha256": "1acc9605dc3814e6ec24e1ef8626c9ef52a48e5e2b7aa3d031c1ed322583bd6d"
+    },
+    {
+      "path": "roost/fix_bugs_batch.py",
+      "sha256": "74bea76b84746a04e55f10db8650c9f91fcefd2f7f69dbcaa896833253ef0939"
+    },
+    {
+      "path": "roost/fix_message_menu.py",
+      "sha256": "946b394bda95debcca4681a3d3f9998f637cc2771d5d642e5e6cd71e832047e1"
+    },
+    {
+      "path": "roost/fix_roost_avatar.py",
+      "sha256": "b182d8d417d65a07e6be58a31b13e3ed929fce95bfc0948581e68895f68f9079"
+    },
+    {
+      "path": "roost/fix_roost_cover_layer.py",
+      "sha256": "a2cbb5b09168d05f9a4008c21e0286e6efc1ade4749ea4bcd5c7a1da20c44fe8"
+    },
+    {
+      "path": "roost/frontend/.env.example",
+      "sha256": "3d3a50d648ecf6cd2e5c239085f93e7058f7babad742f009be64a2004838d53b"
+    },
+    {
+      "path": "roost/frontend/dist/assets/ibm-plex-mono-cyrillic-400-normal-BSMlKf0J.woff2",
+      "sha256": "7635422bd10ddbbcb0e0caa1154b928298f5c8319b8c00b30978d4395f4783ce"
+    },
+    {
+      "path": "roost/frontend/dist/assets/ibm-plex-mono-cyrillic-400-normal-CEL4l2ZJ.woff",
+      "sha256": "42da81a28bbcddda6768a25a4b3105ee291e69d5fa6c74747bc51bbc6718c538"
+    },
+    {
+      "path": "roost/frontend/dist/assets/ibm-plex-mono-latin-400-normal-CvHOgSBP.woff",
+      "sha256": "328d50b6ece9ca25c46eea3e885ba497f6237f2fb84ef7b92f88e14a1a25e381"
+    },
+    {
+      "path": "roost/frontend/dist/assets/ibm-plex-mono-latin-400-normal-DMJ8VG8y.woff2",
+      "sha256": "08949f728dc52d528e69b1667d15c89a5686a4ee9a296ff90983985f99c380f7"
+    },
+    {
+      "path": "roost/frontend/dist/assets/index-C06ghlsg.css",
+      "sha256": "ad35db7035a0fe9612047202a43b20ca27ca7b74e5b2bf2dc4010ab3cfd49932"
+    },
+    {
+      "path": "roost/frontend/dist/assets/index-CAC8kiPP.js",
+      "sha256": "6697c31be63b3a51110a924c598b5bf45c1b96881ff2acadf1bd8413e83c658f"
+    },
+    {
+      "path": "roost/frontend/dist/assets/nunito-cyrillic-400-normal-D1j0u8EH.woff",
+      "sha256": "ff8e8bddd85b9e588f72c320a1a20dcc3321e40bea6645e955cb4d449de96845"
+    },
+    {
+      "path": "roost/frontend/dist/assets/nunito-cyrillic-400-normal-xAOo5cBP.woff2",
+      "sha256": "e44e669faccf46c6ea8d557f3a22116e118eb0a1b3062253a5f000a46b30be04"
+    },
+    {
+      "path": "roost/frontend/dist/assets/nunito-latin-400-normal-DKg4f3fz.woff",
+      "sha256": "b51e76356535ea73d5701b541f89a4f062a4d6c829c7d2d237ceb8a0a8f77123"
+    },
+    {
+      "path": "roost/frontend/dist/assets/nunito-latin-400-normal-r8SDr6Up.woff2",
+      "sha256": "a5906e15ceb68f73d3b2c2076b4057c3f6ed401186d56283b45ce12944ca0735"
+    },
+    {
+      "path": "roost/frontend/dist/assets/pt-serif-cyrillic-400-normal-B-euljER.woff2",
+      "sha256": "050aee25e3462f72c4d357ee964b8df1801e701bae8af275b697581a87c04a48"
+    },
+    {
+      "path": "roost/frontend/dist/assets/pt-serif-cyrillic-400-normal-D8jOFnDU.woff",
+      "sha256": "5440876184a0cfe0a9729e82f66bf2d6edeff39f8fb168f993837c8cc0315881"
+    },
+    {
+      "path": "roost/frontend/dist/assets/pt-serif-latin-400-normal-Cx0mQj7e.woff2",
+      "sha256": "4271064a37f3ffc0aac5f3806db8a72acc23e19447d1804e4e80d8796cbf6330"
+    },
+    {
+      "path": "roost/frontend/dist/assets/pt-serif-latin-400-normal-DIu_lRW0.woff",
+      "sha256": "ae68cf8246b65dc0e42794f74c435f5056784226c8248601e9a678be0d6d4e7a"
+    },
+    {
+      "path": "roost/frontend/dist/assets/roboto-cyrillic-400-normal-BepgbcUK.woff",
+      "sha256": "383c105bb30e149e8f2603918cbbf3e2f1051bb170a16ad3e329f695c136128c"
+    },
+    {
+      "path": "roost/frontend/dist/assets/roboto-cyrillic-400-normal-CBPI_iaY.woff2",
+      "sha256": "fe349e5377e88095a1b04b615bf5e745f1899556545383c348a007aab628815e"
+    },
+    {
+      "path": "roost/frontend/dist/assets/roboto-latin-400-normal-BqEyEoaF.woff2",
+      "sha256": "425c0713a8176f92273d378599c7eac57de7fafabd4bd0ed457b70eb8f80d371"
+    },
+    {
+      "path": "roost/frontend/dist/assets/roboto-latin-400-normal-D27F5sTu.woff",
+      "sha256": "6cff12116b83321230347db75d0721e70c27c6ec69eccca93ca4b1556eaaf67f"
+    },
+    {
+      "path": "roost/frontend/dist/icons/apple-touch-icon.png",
+      "sha256": "4bdbc12700c398b1be64a5cec09da8f3348329fe51db65cd5d1bb2bbb357b6a3"
+    },
+    {
+      "path": "roost/frontend/dist/icons/badge-96.png",
+      "sha256": "22b2cdc4697985b2e53d93a09703e059cf29f1f8dd1482ae448b470c9da8ec51"
+    },
+    {
+      "path": "roost/frontend/dist/icons/favicon-64.png",
+      "sha256": "11b23f05334fe641f0dc681a1a2416658a4c425f71fd5553a126eaefaa2647ca"
+    },
+    {
+      "path": "roost/frontend/dist/icons/favicon.svg",
+      "sha256": "631298dc78ed6ba495e925d109178d50489825d553e2be2ff3f4fe4ec02e084c"
+    },
+    {
+      "path": "roost/frontend/dist/icons/icon-192.png",
+      "sha256": "920e3e1c344d68d52ae515b16afe92b48f8deaf25b6bb91a59b52532d47fca99"
+    },
+    {
+      "path": "roost/frontend/dist/icons/icon-512.png",
+      "sha256": "9ed92fc09a35cc0d7c8753b30f6ac1a93794247172820d5e8b3dbf12880033e9"
+    },
+    {
+      "path": "roost/frontend/dist/icons/icon-maskable-512.png",
+      "sha256": "62a3a80cf5f8cd7a0a4dd77a4b05d403724068fdbe2822096c815b6c4ec8d910"
+    },
+    {
+      "path": "roost/frontend/dist/icons/logo.svg",
+      "sha256": "631298dc78ed6ba495e925d109178d50489825d553e2be2ff3f4fe4ec02e084c"
+    },
+    {
+      "path": "roost/frontend/dist/icons/saved.svg",
+      "sha256": "e48da20b6ded363e534bd55d08b3e7e94804a0b184f029e255fd1c832158e9a3"
+    },
+    {
+      "path": "roost/frontend/dist/index.html",
+      "sha256": "20c26885660f6f86392d346cb899cbffb06d0ac01ea9227225e027d99bef0991"
+    },
+    {
+      "path": "roost/frontend/dist/licenses/ibm-plex-mono.txt",
+      "sha256": "23b0a9d0c6d3f140a0b77e483c5cfa6bba574325ef5cb189ed9f2fec4884533f"
+    },
+    {
+      "path": "roost/frontend/dist/licenses/nunito.txt",
+      "sha256": "40991bfa02ac620aae16dc527f3c47765a25e43f270d4c301ee6ab663a8d9015"
+    },
+    {
+      "path": "roost/frontend/dist/licenses/pt-serif.txt",
+      "sha256": "28d2f6e154d4860524f6d5f7851c9a3b69492b82642e282381260bee7ab2f0a4"
+    },
+    {
+      "path": "roost/frontend/dist/licenses/roboto.txt",
+      "sha256": "84044c09058803d87a241bd28abb4ce30a433d7db9c27a04da3efad6a0ca539c"
+    },
+    {
+      "path": "roost/frontend/dist/manifest.webmanifest",
+      "sha256": "43d1c6192a9847f9c6ca2e2a49fcb3a56b9f4302b8d67e8a09373310bdb23fb4"
+    },
+    {
+      "path": "roost/frontend/dist/sw.js",
+      "sha256": "571b494cc38c86b910ba47c42992a6dfad7ef99a8a932bd37fe7289427b26b79"
+    },
+    {
+      "path": "roost/frontend/index.html",
+      "sha256": "2e7d54e3b23de3b460caa5230a1c249ef3324ab1869e9f469b55e5f1d66d34b8"
+    },
+    {
+      "path": "roost/frontend/package-lock.json",
+      "sha256": "9b2bf1c9bb7784c3287da754b5c3bd2472d97b5bca9752cd8c8bb5a59c599c2e"
+    },
+    {
+      "path": "roost/frontend/package.json",
+      "sha256": "790e213f31768425ee518efcc655e3fcb00c3cd64febf7f682292dcca309cbb0"
+    },
+    {
+      "path": "roost/frontend/public/icons/apple-touch-icon.png",
+      "sha256": "4bdbc12700c398b1be64a5cec09da8f3348329fe51db65cd5d1bb2bbb357b6a3"
+    },
+    {
+      "path": "roost/frontend/public/icons/badge-96.png",
+      "sha256": "22b2cdc4697985b2e53d93a09703e059cf29f1f8dd1482ae448b470c9da8ec51"
+    },
+    {
+      "path": "roost/frontend/public/icons/favicon-64.png",
+      "sha256": "11b23f05334fe641f0dc681a1a2416658a4c425f71fd5553a126eaefaa2647ca"
+    },
+    {
+      "path": "roost/frontend/public/icons/favicon.svg",
+      "sha256": "631298dc78ed6ba495e925d109178d50489825d553e2be2ff3f4fe4ec02e084c"
+    },
+    {
+      "path": "roost/frontend/public/icons/icon-192.png",
+      "sha256": "920e3e1c344d68d52ae515b16afe92b48f8deaf25b6bb91a59b52532d47fca99"
+    },
+    {
+      "path": "roost/frontend/public/icons/icon-512.png",
+      "sha256": "9ed92fc09a35cc0d7c8753b30f6ac1a93794247172820d5e8b3dbf12880033e9"
+    },
+    {
+      "path": "roost/frontend/public/icons/icon-maskable-512.png",
+      "sha256": "62a3a80cf5f8cd7a0a4dd77a4b05d403724068fdbe2822096c815b6c4ec8d910"
+    },
+    {
+      "path": "roost/frontend/public/icons/logo.svg",
+      "sha256": "631298dc78ed6ba495e925d109178d50489825d553e2be2ff3f4fe4ec02e084c"
+    },
+    {
+      "path": "roost/frontend/public/icons/saved.svg",
+      "sha256": "e48da20b6ded363e534bd55d08b3e7e94804a0b184f029e255fd1c832158e9a3"
+    },
+    {
+      "path": "roost/frontend/public/licenses/ibm-plex-mono.txt",
+      "sha256": "23b0a9d0c6d3f140a0b77e483c5cfa6bba574325ef5cb189ed9f2fec4884533f"
+    },
+    {
+      "path": "roost/frontend/public/licenses/nunito.txt",
+      "sha256": "40991bfa02ac620aae16dc527f3c47765a25e43f270d4c301ee6ab663a8d9015"
+    },
+    {
+      "path": "roost/frontend/public/licenses/pt-serif.txt",
+      "sha256": "28d2f6e154d4860524f6d5f7851c9a3b69492b82642e282381260bee7ab2f0a4"
+    },
+    {
+      "path": "roost/frontend/public/licenses/roboto.txt",
+      "sha256": "84044c09058803d87a241bd28abb4ce30a433d7db9c27a04da3efad6a0ca539c"
+    },
+    {
+      "path": "roost/frontend/public/manifest.webmanifest",
+      "sha256": "43d1c6192a9847f9c6ca2e2a49fcb3a56b9f4302b8d67e8a09373310bdb23fb4"
+    },
+    {
+      "path": "roost/frontend/public/sw.js",
+      "sha256": "571b494cc38c86b910ba47c42992a6dfad7ef99a8a932bd37fe7289427b26b79"
+    },
+    {
+      "path": "roost/frontend/src/App.jsx",
+      "sha256": "f4a3fd2f4ec305f3d57e096de2e11c36ed72916b0a0d39344db1b29f01b63605"
+    },
+    {
+      "path": "roost/frontend/src/api.js",
+      "sha256": "f3579a403dfe54282314869e50783e73ea1ecccf6a8e694552bd51f907d1fd57"
+    },
+    {
+      "path": "roost/frontend/src/appearance.js",
+      "sha256": "38e16e16d2046eb1ecb139ecb08282447893629268aeb939d78d606bb6bb1102"
+    },
+    {
+      "path": "roost/frontend/src/audience.jsx",
+      "sha256": "922373e4e739a053e148279106122010d677682071686254ae313e42ffa1b0ac"
+    },
+    {
+      "path": "roost/frontend/src/auth.jsx",
+      "sha256": "2230e0919bebca443240d7b7799b0e5346c8527f62b950441ceb58e65d8801e9"
+    },
+    {
+      "path": "roost/frontend/src/autosize.js",
+      "sha256": "f2bbc8886a8429e986de9b219f5a8edfc967e8c06260fda136b37c25b42cee71"
+    },
+    {
+      "path": "roost/frontend/src/chatViewport.js",
+      "sha256": "e00d6e0d14243a0d6e18eba722873767f444ba1d309c2f86ac38e6079cd90fa5"
+    },
+    {
+      "path": "roost/frontend/src/components/AppearancePanel.jsx",
+      "sha256": "14e1352f01a55284ecf12068df2595dc2002b620810c1cc2c4a68e18aa76f195"
+    },
+    {
+      "path": "roost/frontend/src/components/AttachList.jsx",
+      "sha256": "a3ed65caaa4d809f1fc32709520f40f808d8de9494ff31d8c933ae9e19aa3c6a"
+    },
+    {
+      "path": "roost/frontend/src/components/AuthLanguage.jsx",
+      "sha256": "e1bc38c0342bd6c3ca84686740e85a160862c48b41438a388c61d9b5e4bba984"
+    },
+    {
+      "path": "roost/frontend/src/components/AuthWidgets.jsx",
+      "sha256": "e7211bffc1e678291eca2bf7aec8c9dda7fb315f503f425d0efc844a18afc593"
+    },
+    {
+      "path": "roost/frontend/src/components/Avatar.jsx",
+      "sha256": "6c2fdd0de4fd5c567435b2ff56eb853a2a1b5ebcfe433a939762420bcdb1028c"
+    },
+    {
+      "path": "roost/frontend/src/components/AvatarUploader.jsx",
+      "sha256": "66a957e03c956d2b7726f8bca9c8bdb60b5b5129e6b3690fa0b1bf30f6bb5b9f"
+    },
+    {
+      "path": "roost/frontend/src/components/BannedBanner.jsx",
+      "sha256": "c2951d3acee66d0714519f96d2a9faf846024e0c88c6ff7757ccbf9ecb092715"
+    },
+    {
+      "path": "roost/frontend/src/components/Comments.jsx",
+      "sha256": "675a53b358dfb1554ae40c2394883c388047ee13eae0f8e4efdbc3b24e20b447"
+    },
+    {
+      "path": "roost/frontend/src/components/Composer.jsx",
+      "sha256": "c19fea7fe0406782118dc732b40c6faaa9b61dd7cc17a041d24841195fe17d5b"
+    },
+    {
+      "path": "roost/frontend/src/components/Controls.jsx",
+      "sha256": "4790faa4339634ddc1cf08af3281900b641a00227a03b17e7b261b801ac6c1f5"
+    },
+    {
+      "path": "roost/frontend/src/components/CoverEditor.jsx",
+      "sha256": "f44e6ab5d1a985ead80279f960aac982fc4db1a0b0abf77005b6d30d890267e7"
+    },
+    {
+      "path": "roost/frontend/src/components/ErrorBoundary.jsx",
+      "sha256": "43906c12d340fcb8b69f03dd134ab9d21f2562e3715f610a87684336f343d6af"
+    },
+    {
+      "path": "roost/frontend/src/components/ExpressionPicker.jsx",
+      "sha256": "001323e7d390dda7711cb29c66923016e23f3903aed376c714450c09089c303d"
+    },
+    {
+      "path": "roost/frontend/src/components/Icons.jsx",
+      "sha256": "c267454b760eb1d1351fdfd6fa31cb5e7686171b88567f5ea902b5b18b5a91d5"
+    },
+    {
+      "path": "roost/frontend/src/components/Layout.jsx",
+      "sha256": "4db0c251e125302e3964d19edaaf58ae1e61778165442ae50193bb5d8c61a53b"
+    },
+    {
+      "path": "roost/frontend/src/components/Lightbox.jsx",
+      "sha256": "3f504fc7a28ac2e975abb63e0310f938eb9e9dcaf3f27dddd15559d7f34f6074"
+    },
+    {
+      "path": "roost/frontend/src/components/Mentions.jsx",
+      "sha256": "8f7f0b3990916719457d1ee672846e5afc2accab389d00d65902773bbeb5df9a"
+    },
+    {
+      "path": "roost/frontend/src/components/Modal.jsx",
+      "sha256": "3041e69e1e6829a513f4cdeb0250176975e6d7875c1565d0c7bb39794ae9120a"
+    },
+    {
+      "path": "roost/frontend/src/components/PersonalNote.jsx",
+      "sha256": "af775718f02ed77595538d082c0ea26c9b5011f336d31122117005c7755e9b97"
+    },
+    {
+      "path": "roost/frontend/src/components/PhotoEditor.jsx",
+      "sha256": "b12afe0cae92d1feed8ebbc1a69520f772ad3ed8f3d15f3f8f7dd56f544a781b"
+    },
+    {
+      "path": "roost/frontend/src/components/PolicyContent.jsx",
+      "sha256": "3ebd4c531642912f2dede7baeddf72e4de47a8688d2df6ebac32a2d640591dfd"
+    },
+    {
+      "path": "roost/frontend/src/components/PostCard.jsx",
+      "sha256": "01f5c891f79ecd33e111707532e0992478a1b0b0cc87d7e594136904593cdd43"
+    },
+    {
+      "path": "roost/frontend/src/components/PostList.jsx",
+      "sha256": "9a1fa2f716c7b50125b2b1e3c34a997c420575ed6dbd02babe6f99ddc933e256"
+    },
+    {
+      "path": "roost/frontend/src/components/PostMedia.jsx",
+      "sha256": "0926245c60a2900094594d820cbcaa6a84b49ff4d5b272c6f5d8ff8995cd2391"
+    },
+    {
+      "path": "roost/frontend/src/components/PresenceAvatar.jsx",
+      "sha256": "0342ec978c4cf6fbb8defb7c8fa9f5205ae1f4697487668586c062a4ec31bbb4"
+    },
+    {
+      "path": "roost/frontend/src/components/PrivacyCompare.jsx",
+      "sha256": "a71cb311ce132371de81b814e5aaf7226346ca530c99bc4590baeef4c0bcda3e"
+    },
+    {
+      "path": "roost/frontend/src/components/RecoveryCode.jsx",
+      "sha256": "ae39b6cf9dbb0977cf9e94f0d9d7520dc9f9e5d5ab7638bc7d8b2c5769f93e05"
+    },
+    {
+      "path": "roost/frontend/src/components/RegistrationRules.jsx",
+      "sha256": "404560bc67bf21e48d5901968c53a67794b0257ae471bfbb901b98bbb330315f"
+    },
+    {
+      "path": "roost/frontend/src/components/Report.jsx",
+      "sha256": "f0ffff6a531eedcab0a5a7235f1d4d0204112e42419520bd08cd4c4db2597a44"
+    },
+    {
+      "path": "roost/frontend/src/components/RichTextEditor_01.jsx",
+      "sha256": "32d3ba5583ef986bc877189198fad32e60901345a8536e271f626cec174bf911"
+    },
+    {
+      "path": "roost/frontend/src/components/StickerPacks.jsx",
+      "sha256": "60380469298daa53ed2916be5d315ad6a373a695f5e58327c86e9878006982a4"
+    },
+    {
+      "path": "roost/frontend/src/components/SupportSection.jsx",
+      "sha256": "ab48e82461343b38c38a0df84f29250a37c13db166ee5802ee4991e52a04af5b"
+    },
+    {
+      "path": "roost/frontend/src/components/ThemeToggle.jsx",
+      "sha256": "841b8fbab7f480c337fbec21829a84bfaf929a38c8bc3e80e85e69d6f236421f"
+    },
+    {
+      "path": "roost/frontend/src/components/Toast.jsx",
+      "sha256": "fd47b70d1260f3a7c477a845a7450194a025ed4bf89e45963c0b1f3ae21887b5"
+    },
+    {
+      "path": "roost/frontend/src/components/UserCase.jsx",
+      "sha256": "e7d0c0b6e6ac0abb3c9ce3caa8d70738f6e24a697f4b578c0a65deed2002db9c"
+    },
+    {
+      "path": "roost/frontend/src/components/UserName.jsx",
+      "sha256": "c4ad82f68bf0459f841470025f4265a502259f33c4cc9c5fc44ee5e4b4fb19f3"
+    },
+    {
+      "path": "roost/frontend/src/components/UserPicker.jsx",
+      "sha256": "dc45da54a52ee2eef6dfadf9eeee905da3d7ac2e12e1a20ca55d15b6fb09c2ef"
+    },
+    {
+      "path": "roost/frontend/src/components/UsernameAvailability.jsx",
+      "sha256": "0930abadaf7a36c7e60eab6918b52050f3eb1404da56b74c9a2fda18dd802473"
+    },
+    {
+      "path": "roost/frontend/src/components/VideoPlayer.jsx",
+      "sha256": "4dd1401906f2d6a8b6978c41a7f825e974e594011226c3e33ec5de5dde90f1f3"
+    },
+    {
+      "path": "roost/frontend/src/components/Wall.jsx",
+      "sha256": "dace7282a244a0ba1e85e29514c6eba34375d0156f817a573ad230413faf39e5"
+    },
+    {
+      "path": "roost/frontend/src/components/chat-media/ArchivedCover.jsx",
+      "sha256": "8ddc346969ebd554d7c163ecc43a200518c40a20675c10d0eea2895a6fc27602"
+    },
+    {
+      "path": "roost/frontend/src/components/chat-media/ChatVideo.jsx",
+      "sha256": "f7a3f9b2a04b4404780aa5aa17d0f9991c160da269f2fefbe6c7136540e1e56c"
+    },
+    {
+      "path": "roost/frontend/src/components/chat-media/CirclePlayer.jsx",
+      "sha256": "f04e639c295dcb6fec38e5a34d69ce2883459b430111ce666e613fec5ecb754d"
+    },
+    {
+      "path": "roost/frontend/src/components/chat-media/VoicePlayer.jsx",
+      "sha256": "57b491b14c1efff6fd3c79a6502bd5efeed21e69aa2a4d83e4b983189737ae5d"
+    },
+    {
+      "path": "roost/frontend/src/components/chat-media/useRestorable.js",
+      "sha256": "cef3a762f77932e7a69d23af99787238ab9b9a5c59dcdded868fee08f27998dc"
+    },
+    {
+      "path": "roost/frontend/src/components/messenger/AiAdminPanel.jsx",
+      "sha256": "3a9204c28cf19012bc318c2022b8df6cea269e8f55f5133e913179c274c3e03c"
+    },
+    {
+      "path": "roost/frontend/src/components/messenger/ChatComposer.jsx",
+      "sha256": "6c0e13d0501e63d2cbadbf7396481da55d22e60e95b9e880bfcd612ec106e7b4"
+    },
+    {
+      "path": "roost/frontend/src/components/messenger/ChatGallery.jsx",
+      "sha256": "b3fa5a108381862eb36c9db53a2e58c0cb89227fca499f629738a968dfd7460e"
+    },
+    {
+      "path": "roost/frontend/src/components/messenger/ChatView.jsx",
+      "sha256": "bd5a925906abf88ce9bf87291f78d33be7d6a28c7d44d5a1433cf37c7ab64252"
+    },
+    {
+      "path": "roost/frontend/src/components/messenger/ConversationList.jsx",
+      "sha256": "d81bf646183ef8cba13291eae1c058719aa036f454f69815da66f58be10aa10c"
+    },
+    {
+      "path": "roost/frontend/src/components/messenger/GroupModals.jsx",
+      "sha256": "6f7e8c112ebc5abb002ad732b2499764ca46e68db5d09f6b4f50327d7cd83ad2"
+    },
+    {
+      "path": "roost/frontend/src/components/messenger/RoostSupport.jsx",
+      "sha256": "7f7fc843ec8e93983646068dbc782aabe653638582f1a03bbf8db882583125b0"
+    },
+    {
+      "path": "roost/frontend/src/components/stories/StoriesBar.jsx",
+      "sha256": "c3f55889e70b45a13718c458b8ada2976d6b409bb8226e0b56f05b4ff9232a34"
+    },
+    {
+      "path": "roost/frontend/src/components/stories/StoryCreator.jsx",
+      "sha256": "de6cb06183737fd4e81f16231d115ee4cc90d60504f73a8be8fb650c9845d625"
+    },
+    {
+      "path": "roost/frontend/src/components/stories/StoryViewer.jsx",
+      "sha256": "d790d2d938c2f0df04950f630cc13b3b1e7d1f7536a168f3afa119482c346e1a"
+    },
+    {
+      "path": "roost/frontend/src/config.js",
+      "sha256": "d27bd58d828f05b09a3e31cf59e9c0dd6da47ac2f14791b2f066249ce861f5a7"
+    },
+    {
+      "path": "roost/frontend/src/e2e.js",
+      "sha256": "b236dd501b76c5a7eb2538ae574c08926cc9c696f0e23969281ef181f09f9281"
+    },
+    {
+      "path": "roost/frontend/src/e2eCrypto.js",
+      "sha256": "1fd05dd53510ce6b59d7775a708f79e79ef9518823478305450ea479a3f2abdc"
+    },
+    {
+      "path": "roost/frontend/src/hooks/usePhotoUploads.js",
+      "sha256": "a12345a9bc8595b2082ced242c756d0dd1dd2b2379515ec6e859de63a6570b02"
+    },
+    {
+      "path": "roost/frontend/src/hooks/usePostList.js",
+      "sha256": "a17b5f433bbe8e9e03b2fc2abf27846118f025df5027c6a1ce9579bd57f84178"
+    },
+    {
+      "path": "roost/frontend/src/hooks/useRealtimeEvent.js",
+      "sha256": "63e3bd417761ad4d33797cd6d4388e4a12e83e592f6295c7f436e73e91acc702"
+    },
+    {
+      "path": "roost/frontend/src/hooks/useRecorder.js",
+      "sha256": "6f601adbd1ea48fe1b238d3537e2030a6360e1dd6e98235f452a6d0624fcb31c"
+    },
+    {
+      "path": "roost/frontend/src/hooks/useVideoUpload.js",
+      "sha256": "bc102665a40cc94d16e74373f41e52650c42911dba603f3cc627ade5e187d424"
+    },
+    {
+      "path": "roost/frontend/src/hooks/useViewTracker.js",
+      "sha256": "324d7c4fd9f31bfd27acab3e9611174b220a9e0483ee28bf129afa78f7fb295d"
+    },
+    {
+      "path": "roost/frontend/src/main.jsx",
+      "sha256": "647cedc49e72e1c9431550e3b9aac5d2be4838037a8aae2ed1e246f3d2df3809"
+    },
+    {
+      "path": "roost/frontend/src/pages/CommunitiesPage.jsx",
+      "sha256": "bc553dab6ea486e9e189fb121ca6739d24f314233e5dfbff45ad7e484ec393dc"
+    },
+    {
+      "path": "roost/frontend/src/pages/CommunityPage.jsx",
+      "sha256": "abc3bfe5a2c35455e4bd2e8f89732c3f379d7a465267b5685b5f035b6bcee654"
+    },
+    {
+      "path": "roost/frontend/src/pages/FeedPage.jsx",
+      "sha256": "a60028ffcfb88a52282dd819ca8fa5dfc6052ac7a215ffcc4b56573724ed8104"
+    },
+    {
+      "path": "roost/frontend/src/pages/ForgotPasswordPage.jsx",
+      "sha256": "1bb854fcc87b7fa6915910364f9819003d4f436f52af11ee1eaba32c34e56fdd"
+    },
+    {
+      "path": "roost/frontend/src/pages/ForumsPage.jsx",
+      "sha256": "9332f64d9ce0d4d67737ab320faade26e247126b3f8330852c44adcd39297ad4"
+    },
+    {
+      "path": "roost/frontend/src/pages/FriendsPage.jsx",
+      "sha256": "ee336f7d0fc54838d0a95eb950170d13f1f944d53ebff18ca17d9446cfcde460"
+    },
+    {
+      "path": "roost/frontend/src/pages/LegalContactPage.jsx",
+      "sha256": "410692700c057c023fb7ce25d418e21fb2aa60dff5707df76cb5a89ed5c0c75e"
+    },
+    {
+      "path": "roost/frontend/src/pages/LoginPage.jsx",
+      "sha256": "094d6307bde4e8570e73b9ccd3d59379d31d59e615ea83dfb8c00e1b71479720"
+    },
+    {
+      "path": "roost/frontend/src/pages/MessagesPage.jsx",
+      "sha256": "59cccfde361f8a9fb253eaa5b5becf2b6c8a5d08c7d43980f075ed286a719066"
+    },
+    {
+      "path": "roost/frontend/src/pages/ModerationPage.jsx",
+      "sha256": "90ae7e7cb10eed7c7b26ea4e6a1d2ef9f229f23b37fe587c0ada1e34a739a288"
+    },
+    {
+      "path": "roost/frontend/src/pages/NotificationsPage.jsx",
+      "sha256": "8cc219abadcc822f618ff6e649cc86dd76dc540516b43dd23866bc1411e845f4"
+    },
+    {
+      "path": "roost/frontend/src/pages/PostPage.jsx",
+      "sha256": "942e0a569559d9dbee4514da2f9d008ab3b7cb1ee032d62b38feda95918e4598"
+    },
+    {
+      "path": "roost/frontend/src/pages/PrivacyPolicyPage.jsx",
+      "sha256": "ae9fd13c83e692de65863b38cff8d4f7dc15dc47ed3deda0fb4a1a6733a0afcd"
+    },
+    {
+      "path": "roost/frontend/src/pages/ProfilePage.jsx",
+      "sha256": "963362708500379f74eb989c9866d514b4bb395b22eec3dac30d15c6c47c368e"
+    },
+    {
+      "path": "roost/frontend/src/pages/RecoverPage.jsx",
+      "sha256": "e94f66827d5cd185fdb9fe80354a03b57ecf93bc87d1744e4a584afa147ba6ed"
+    },
+    {
+      "path": "roost/frontend/src/pages/RegisterPage.jsx",
+      "sha256": "f96918d289e2f14c570311d4111e7b9ff2cad9cfeabd217991a596291c33eb3a"
+    },
+    {
+      "path": "roost/frontend/src/pages/SearchPage.jsx",
+      "sha256": "85261c4bcfef04b52f53bad29620f78a61353acaf7f072aa4bf5a32fe35d5f99"
+    },
+    {
+      "path": "roost/frontend/src/pages/SettingsPage.jsx",
+      "sha256": "5915efdc3cd44b7da83ad87b20f1a86eca993537d54233702b0949ebda757bff"
+    },
+    {
+      "path": "roost/frontend/src/pages/SignupPage.jsx",
+      "sha256": "1ac8a573d9286c736f0f9bf4c3f8b0420fd13fb3ed4067f0833352383e0248b7"
+    },
+    {
+      "path": "roost/frontend/src/pages/StatsPage.jsx",
+      "sha256": "3ca7bb5e1cc730a9f7a3b8fa1a81c5994cf7d6d9af5cc5a9ab24251d47f6e836"
+    },
+    {
+      "path": "roost/frontend/src/pages/StoriesArchivePage.jsx",
+      "sha256": "9637f9b5d1b60a2727ccd8a11cf3888b4e26262e17bef385f50691f07b81a384"
+    },
+    {
+      "path": "roost/frontend/src/pages/TermsPage.jsx",
+      "sha256": "c1041e25af31c5089c6d321998831db2439a8dfb04ab77b216a507fc4fe104a6"
+    },
+    {
+      "path": "roost/frontend/src/pages/WelcomePage.jsx",
+      "sha256": "cac5977850ee808d8025d5cc132f492b16c204a9a59adb220994eb95332eeab6"
+    },
+    {
+      "path": "roost/frontend/src/passwordRules.js",
+      "sha256": "37ea99b057b46e54e47a08ab26952cb2d934e584c973e350b98d7d4d58ac38fb"
+    },
+    {
+      "path": "roost/frontend/src/personal.js",
+      "sha256": "31bd34feec58c445c35786914c07bf90fa876e035523674ac12c5abf77939085"
+    },
+    {
+      "path": "roost/frontend/src/privacyText.js",
+      "sha256": "bbb04c1f0c137fa182bb2cfb8ed2336bf4d4feeb85120abf480515155a91f9e1"
+    },
+    {
+      "path": "roost/frontend/src/pwa.js",
+      "sha256": "cb280d3281d2f39108cf4d2c81a1c9db80442830264d51e53b1d49d1c29c5a32"
+    },
+    {
+      "path": "roost/frontend/src/realtime.js",
+      "sha256": "3677ed39a2dc693ebf39cb1b1eb0142efce190944e79f54a62cbdcde1cde1705"
+    },
+    {
+      "path": "roost/frontend/src/scrollLock.js",
+      "sha256": "ae11978bb8d0f339701d5e6c8d736266800523faf73b78c4416caea2a2fa099a"
+    },
+    {
+      "path": "roost/frontend/src/styles.css",
+      "sha256": "ddb537f9d77f9358b50604ba327ac298e8e35e20f573820864e98256a74f1e23"
+    },
+    {
+      "path": "roost/frontend/src/styles.css.bak-appearance",
+      "sha256": "4f601fa0c253dad0489fc404cdc14c5d67b07853840794e6effd62413f451db4"
+    },
+    {
+      "path": "roost/frontend/src/styles.css.bak-fullscreen-chat",
+      "sha256": "3388ef5ffa5052d835b54845e9e00df17f6d977ac98da99249bee6c1d33d571e"
+    },
+    {
+      "path": "roost/frontend/src/textSafe.js",
+      "sha256": "c04bb0483df957150bf064213a125771c8b3403ed328231ddc581372336135db"
+    },
+    {
+      "path": "roost/frontend/src/theme.js",
+      "sha256": "373c5a90605ccde23ef289b942ed6698f9c128e438fdf3238a1eab11ceb3d9d3"
+    },
+    {
+      "path": "roost/frontend/src/utils.js",
+      "sha256": "b0c7bfd35c950900f753fdeb98ac99f948e9f2e54213b413f4bda9842eb28195"
+    },
+    {
+      "path": "roost/frontend/vite.config.js",
+      "sha256": "7481dea828a182829e097570791f63bfcf1604008caa330b2d1641dcdefafa3c"
+    },
+    {
+      "path": "roost/install_posts_upgrade.py",
+      "sha256": "0278a7f2e943dbb132360fddb8442f21ac6d0e4554c6c693df063a6cd61105a6"
+    },
+    {
+      "path": "roost/install_suggestions.py",
+      "sha256": "60fe9e7c1855a399fd73792d1c889ac82e3b8251fa849c7dcee5eb7b1c1ad83c"
+    },
+    {
+      "path": "roost/package-lock.json",
+      "sha256": "6d8847e0c314685f659c64825f187b2f5984b5fef53288a346797dc7bae42d9c"
+    },
+    {
+      "path": "roost/package.json",
+      "sha256": "998e7f8f090084b9c9f2042fa1de46547e86b85974e3547de29e320b5d44f969"
+    },
+    {
+      "path": "roost/restore_mod_tabs.py",
+      "sha256": "e88c58276707382bf20a537b82037975fb606781d9d7ae69be0e7a9c26747a3c"
+    },
+    {
+      "path": "roost/start-backend.bat",
+      "sha256": "41b3d26adc5080f4bffbf0a03d8cde3f4048ea3917265a315708ec282f8a900d"
+    },
+    {
+      "path": "roost/start-frontend.bat",
+      "sha256": "3e6ad5a20c6a49a1eb14856a91e4f7cb7e09532538da574919896c8a50fbdc0b"
+    },
+    {
+      "path": "roost/start.bat",
+      "sha256": "d05ad183de9d8bc4a1463e0ea08262cee183e775042946a985de22ded191ccc0"
+    },
+    {
+      "path": "roost/stop.bat",
+      "sha256": "fab928ab05fa12e25c3846bde8b2d812778e381682bbf1e152ed0f776ca7a4d4"
+    },
+    {
+      "path": "roost/update-server.bat",
+      "sha256": "0d27ca103031a82c5725123f01d27e3a1e63156149ae0da1299b631b8194c3a5"
+    }
+  ],
+  "changes": [
+    {
+      "file": "EU_DEPLOYMENT_AND_GDPR_CHECKLIST.md",
+      "status": "modified"
+    },
+    {
+      "file": "OPERATOR_ACTIONS.md",
+      "status": "new"
+    },
+    {
+      "file": "README.md",
+      "status": "modified"
+    },
+    {
+      "file": "ROOST_UPDATE.md",
+      "status": "new"
+    },
+    {
+      "file": "VERIFICATION.txt",
+      "status": "new"
+    },
+    {
+      "file": "backend/.env.example",
+      "status": "modified"
+    },
+    {
+      "file": "backend/app/main.py",
+      "status": "modified"
+    },
+    {
+      "file": "backend/app/models.py",
+      "status": "modified"
+    },
+    {
+      "file": "backend/app/routers/auth.py",
+      "status": "modified"
+    },
+    {
+      "file": "backend/app/routers/files.py",
+      "status": "new"
+    },
+    {
+      "file": "backend/app/routers/moderation.py",
+      "status": "modified"
+    },
+    {
+      "file": "backend/app/routers/settings.py",
+      "status": "modified"
+    },
+    {
+      "file": "backend/app/routers/users.py",
+      "status": "modified"
+    },
+    {
+      "file": "backend/app/schemas.py",
+      "status": "modified"
+    },
+    {
+      "file": "backend/app/services/erasure.py",
+      "status": "new"
+    },
+    {
+      "file": "backend/app/services/export.py",
+      "status": "modified"
+    },
+    {
+      "file": "backend/app/services/video_queue.py",
+      "status": "modified"
+    },
+    {
+      "file": "backend/migrations/versions/20261117_0036_registration_rules.py",
+      "status": "new"
+    },
+    {
+      "file": "backend/tests/helpers.py",
+      "status": "modified"
+    },
+    {
+      "file": "backend/tests/test_anonymous.py",
+      "status": "modified"
+    },
+    {
+      "file": "backend/tests/test_compliance.py",
+      "status": "new"
+    },
+    {
+      "file": "backend/tests/test_flow.py",
+      "status": "modified"
+    },
+    {
+      "file": "backend/tests/test_migrations.py",
+      "status": "modified"
+    },
+    {
+      "file": "backend/tests/test_security.py",
+      "status": "modified"
+    },
+    {
+      "file": "backend/tests/test_social_additions.py",
+      "status": "modified"
+    },
+    {
+      "file": "deploy/Caddyfile",
+      "status": "modified"
+    },
+    {
+      "file": "deploy/gmail-relay.gs",
+      "status": "modified"
+    },
+    {
+      "file": "frontend/src/App.jsx",
+      "status": "modified"
+    },
+    {
+      "file": "frontend/src/api.js",
+      "status": "modified"
+    },
+    {
+      "file": "frontend/src/components/PolicyContent.jsx",
+      "status": "modified"
+    },
+    {
+      "file": "frontend/src/components/RegistrationRules.jsx",
+      "status": "new"
+    },
+    {
+      "file": "frontend/src/components/Report.jsx",
+      "status": "modified"
+    },
+    {
+      "file": "frontend/src/config.js",
+      "status": "modified"
+    },
+    {
+      "file": "frontend/src/pages/LegalContactPage.jsx",
+      "status": "new"
+    },
+    {
+      "file": "frontend/src/pages/LoginPage.jsx",
+      "status": "modified"
+    },
+    {
+      "file": "frontend/src/pages/ModerationPage.jsx",
+      "status": "modified"
+    },
+    {
+      "file": "frontend/src/pages/RegisterPage.jsx",
+      "status": "modified"
+    },
+    {
+      "file": "frontend/src/pages/SignupPage.jsx",
+      "status": "modified"
+    },
+    {
+      "file": "frontend/src/pages/TermsPage.jsx",
+      "status": "new"
+    },
+    {
+      "file": "frontend/src/privacyText.js",
+      "status": "modified"
+    }
+  ]
+}

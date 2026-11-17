@@ -7,7 +7,7 @@ def auth(token: str) -> dict:
 
 
 def signup(client, username: str, **extra):
-    return client.post("/auth/signup", json={"username": username, "password": PASSWORD, **extra})
+    return client.post("/auth/signup", json={"age_confirmed": True, "accepted_terms": True, "username": username, "password": PASSWORD, **extra})
 
 
 def test_signup_without_email_is_private_and_anonymous(client):
@@ -37,7 +37,7 @@ def test_signup_validation(client):
     assert signup(client, "anon_dup").status_code == 201
     assert signup(client, "ANON_DUP").status_code == 409  # имя занято (без учёта регистра)
     assert signup(client, "admin").status_code == 409  # зарезервировано
-    r = client.post("/auth/signup", json={"username": "anon_weak", "password": "12345678"})
+    r = client.post("/auth/signup", json={"age_confirmed": True, "accepted_terms": True, "username": "anon_weak", "password": "12345678"})
     assert r.status_code == 422
 
 
@@ -169,11 +169,11 @@ def test_email_signup_is_private_and_mailbox_unique(client):
     assert s["profile_visibility"] == "nobody" and s["searchable"] is False
 
     # Тот же ящик без тега и точек — второй аккаунт не создать
-    r = client.post("/auth/register/start", json={
+    r = client.post("/auth/register/start", json={"age_confirmed": True, "accepted_terms": True, 
         "username": "mail_b", "email": "ownername@gmail.com", "password": PASSWORD, "display_name": "B"})
     assert r.status_code == 409
     # Одноразовая почта — не принимается
-    r = client.post("/auth/register/start", json={
+    r = client.post("/auth/register/start", json={"age_confirmed": True, "accepted_terms": True, 
         "username": "mail_c", "email": "x@mailinator.com", "password": PASSWORD, "display_name": "C"})
     assert r.status_code == 422
 
@@ -214,7 +214,7 @@ def test_username_availability_and_conflict_messages(client, make_user):
     result = signup(client, "NICKNAME_HOLDER")
     assert result.status_code == 409
     assert result.json()["detail"] == "Этот никнейм занят"
-    result = client.post("/auth/register/start", json={
+    result = client.post("/auth/register/start", json={"age_confirmed": True, "accepted_terms": True, 
         "username": "NICKNAME_HOLDER", "email": "nickname_unique@example.com",
         "display_name": "Nickname test", "password": "Vy9!kQ-pLm-28",
     })

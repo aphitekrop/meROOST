@@ -61,6 +61,19 @@ async def _process(media_id: int) -> None:
             jpg.unlink(missing_ok=True)
         finally:
             src.unlink(missing_ok=True)
+        # После ffmpeg владелец мог удалить аккаунт. Не оставляем результат на диске.
+        await db.rollback()
+        media = await db.get(Media, media_id)
+        if media is None:
+            mp4.unlink(missing_ok=True)
+            jpg.unlink(missing_ok=True)
+            return
+        if mp4.is_file():
+            media.path, media.poster_path = mp4_rel, jpg_rel
+            media.width, media.height, media.duration = width, height, duration
+            media.status = "ready"
+        else:
+            media.status = "failed"
         await db.commit()
         await db.refresh(media)
         from app.schemas import MediaOut

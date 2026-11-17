@@ -1,3 +1,4 @@
+import RegistrationRules from "../components/RegistrationRules.jsx";
 import UsernameAvailability, { useUsernameAvailability } from "../components/UsernameAvailability.jsx";
 import AuthLanguage from "../components/AuthLanguage.jsx";
 import { useState } from "react";
@@ -22,10 +23,11 @@ import { passwordOk } from "../passwordRules.js";
 // Регистрация в два шага, как на сервере:
 //   1) данные + пароль → письмо с кодом;  2) код → аккаунт создан, сразу вход.
 export default function RegisterPage() {
-  const [language, setLanguage] = useState(() => localStorage.getItem("roost-auth-language") || "en");
+  const [language, setLanguage] = useState(() => localStorage.getItem("roost-auth-language") || "ru");
   const t = (ru, en) => language === "en" ? en : ru;
   const { loginWithToken } = useAuth();
   const config = useAuthConfig();
+  const [ageConfirmed, setAgeConfirmed] = useState(false);
   const [form, setForm] = useState({ display_name: "", username: "", email: "", password: "", password2: "" });
   const [step, setStep] = useState("form"); // form | code
   const [code, setCode] = useState("");
@@ -40,6 +42,8 @@ export default function RegisterPage() {
   const usernameCheck = useUsernameAvailability(form.username);
   const who = { username: form.username, email: form.email, displayName: form.display_name };
   const payload = () => ({
+    age_confirmed: ageConfirmed,
+    accepted_terms: acceptedPrivacy,
     username: form.username.trim(),
     email: form.email.trim(),
     password: form.password,
@@ -47,6 +51,7 @@ export default function RegisterPage() {
   });
 
   function validate() {
+    if (!ageConfirmed) return "Регистрация доступна с 16 лет";
     if (!/^[a-zA-Z0-9_]{3,32}$/.test(form.username.trim()))
       return "Имя пользователя: 3–32 символа, латиница, цифры и _";
     if (!passwordOk(form.password, who)) return "Пароль не подходит — посмотрите подсказки под полем";
@@ -96,7 +101,7 @@ export default function RegisterPage() {
     }
     setError(null);
     try {
-      const { access_token, new_account } = await api.googleLogin(credential);
+      const { access_token, new_account } = await api.googleLogin(credential, { age_confirmed: ageConfirmed, accepted_terms: acceptedPrivacy });
       await loginWithToken(access_token, new_account ? "/welcome" : "/");
     } catch (err) {
       setError(err.message);
@@ -135,20 +140,7 @@ export default function RegisterPage() {
                 <input className="input" type="password" required autoComplete="new-password" value={form.password2} onChange={set("password2")} />
               </label>
               <Honeypot value={honeypot} onChange={setHoneypot} />
-              <label className="check-row">
-                <input
-                  type="checkbox"
-                  required
-                  checked={acceptedPrivacy}
-                  onChange={(e) => setAcceptedPrivacy(e.target.checked)}
-                />
-                <span>
-                  {t("Я ознакомился(ась) с ", "I have read the ")}
-                  <Link to="/privacy-policy" target="_blank" rel="noopener noreferrer">
-                    {t("политикой конфиденциальности", "Privacy Policy")}
-                  </Link>
-                </span>
-              </label>
+              <RegistrationRules age={ageConfirmed} setAge={setAgeConfirmed} accepted={acceptedPrivacy} setAccepted={setAcceptedPrivacy} />
               <Captcha siteKey={config?.turnstile_site_key} onToken={setCaptcha} />
               {error && <div className="alert alert-error">{error}</div>}
               <button className="btn btn-primary btn-block" disabled={busy || Boolean(usernameCheck.message)}>

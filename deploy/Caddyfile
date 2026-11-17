@@ -7,14 +7,8 @@
 	# Журнал доступа (с IP посетителей) НЕ включаем: директиву `log` не добавляйте —
 	# так мы не храним, откуда приходили пользователи.
 
-	# Фото и видео — напрямую с диска: быстро, с перемоткой видео (Range) и кешем.
-	# Имена файлов случайные, поэтому их можно кешировать навсегда.
-	handle_path /api/files/* {
-		root * /opt/socnet/data/uploads
-		header Cache-Control "public, max-age=31536000, immutable"
-		header X-Content-Type-Options "nosniff"
-		file_server
-	}
+	# /api/files/ проходит через API: только он проверяет доступ к вложениям.
+	# Нельзя добавлять file_server для uploads — это обойдёт приватность.
 
 	# API и WebSocket — бэкенду (без приставки /api)
 	handle_path /api/* {
@@ -41,6 +35,8 @@
 		Strict-Transport-Security "max-age=31536000"
 		X-Content-Type-Options "nosniff"
 		Referrer-Policy "strict-origin-when-cross-origin"
+		X-Frame-Options "DENY"
+		Permissions-Policy "camera=(self), microphone=(self), geolocation=()"
 		-Server
 	}
 }

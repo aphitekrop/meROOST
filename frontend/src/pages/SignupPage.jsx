@@ -1,3 +1,4 @@
+import RegistrationRules from "../components/RegistrationRules.jsx";
 import UsernameAvailability, { useUsernameAvailability } from "../components/UsernameAvailability.jsx";
 import { useState } from "react";
 import { Link } from "react-router-dom";
@@ -15,6 +16,7 @@ import { ANON_PROMISE } from "../privacyText.js";
 export default function SignupPage() {
   const { loginWithToken } = useAuth();
   const config = useAuthConfig();
+  const [ageConfirmed, setAgeConfirmed] = useState(false);
   const [form, setForm] = useState({ display_name: "", username: "", password: "", password2: "" });
   const [accepted, setAccepted] = useState(false);
   const [captcha, setCaptcha] = useState(null);
@@ -28,6 +30,7 @@ export default function SignupPage() {
   const who = { username: form.username, email: "", displayName: form.display_name };
 
   function validate() {
+    if (!ageConfirmed) return "Регистрация доступна с 16 лет";
     if (!/^[a-zA-Z0-9_]{3,32}$/.test(form.username.trim()))
       return "Имя пользователя: 3–32 символа, латиница, цифры и _";
     if (!passwordOk(form.password, who)) return "Пароль не подходит — посмотрите подсказки под полем";
@@ -47,6 +50,8 @@ export default function SignupPage() {
     try {
       setCreated(
         await api.signup({
+          age_confirmed: ageConfirmed,
+          accepted_terms: accepted,
           username: form.username.trim(),
           password: form.password,
           display_name: form.display_name.trim(),
@@ -64,7 +69,7 @@ export default function SignupPage() {
   async function google(credential) {
     setError(null);
     try {
-      const { access_token, new_account } = await api.googleLogin(credential);
+      const { access_token, new_account } = await api.googleLogin(credential, { age_confirmed: ageConfirmed, accepted_terms: accepted });
       await loginWithToken(access_token, new_account ? "/welcome" : "/");
     } catch (err) {
       setError(err.message);
@@ -112,12 +117,7 @@ export default function SignupPage() {
               </label>
               <Honeypot value={honeypot} onChange={setHoneypot} />
               <Captcha siteKey={config?.turnstile_site_key} onToken={setCaptcha} />
-              <label className="check-row">
-                <input type="checkbox" checked={accepted} onChange={(e) => setAccepted(e.target.checked)} />
-                <span>
-                  Я ознакомился(ась) с <Link to="/privacy-policy" target="_blank">политикой конфиденциальности</Link>
-                </span>
-              </label>
+              <RegistrationRules age={ageConfirmed} setAge={setAgeConfirmed} accepted={accepted} setAccepted={setAccepted} />
               {error && <div className="alert alert-error">{error}</div>}
               <button className="btn btn-primary btn-block" disabled={busy || Boolean(usernameCheck.message)}>
                 {busy ? "Создаём аккаунт…" : "Создать аккаунт"}

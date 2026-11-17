@@ -23,7 +23,7 @@ from app.models import (
 )
 from app.routers.auth import USERNAME_TAKEN, ensure_username_available
 from app.config import settings
-from app.services import email_policy, recovery
+from app.services import email_policy, recovery, erasure
 from app.services.export import build_export
 from app.services.privacy import apply_preset, privacy_mode
 from app.schemas import (
@@ -277,8 +277,10 @@ async def delete_account(data: PasswordConfirm, me: CurrentUser, db: DB):
     await db.execute(delete(Conversation).where(Conversation.id.in_(
         select(Forum.conversation_id).where(Forum.author_id == me.id)
     )))
+    await erasure.queue_user_files(db, me)
     await db.delete(me)
     await db.commit()
+    await erasure.drain(db)
 
 
 # ---------- Чёрный список ----------

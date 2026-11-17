@@ -50,7 +50,7 @@ def limits_on(monkeypatch):
 # ---------- Регистрация ----------
 
 def test_registration_requires_email_code(client):
-    data = {"username": "reg_a", "email": "reg_a@example.com", "password": PASSWORD, "display_name": "Рег"}
+    data = {"age_confirmed": True, "accepted_terms": True, "username": "reg_a", "email": "reg_a@example.com", "password": PASSWORD, "display_name": "Рег"}
 
     # Слабый пароль отклоняется сразу, с объяснением
     r = client.post("/auth/register/start", json={**data, "password": "password123"})
@@ -83,7 +83,7 @@ def test_registration_requires_email_code(client):
 
 
 def test_code_attempts_are_limited(client):
-    data = {"username": "reg_b", "email": "reg_b@example.com", "password": PASSWORD, "display_name": "Б"}
+    data = {"age_confirmed": True, "accepted_terms": True, "username": "reg_b", "email": "reg_b@example.com", "password": PASSWORD, "display_name": "Б"}
     code = client.post("/auth/register/start", json=data).json()["dev_code"]
     wrong = str((int(code) + 7) % 1000000).zfill(6)
     for _ in range(5):
@@ -94,7 +94,7 @@ def test_code_attempts_are_limited(client):
 
 
 def test_honeypot_fools_bots(client):
-    data = {"username": "bot_x", "email": "bot_x@example.com", "password": PASSWORD,
+    data = {"age_confirmed": True, "accepted_terms": True, "username": "bot_x", "email": "bot_x@example.com", "password": PASSWORD,
             "display_name": "Бот", "website": "http://spam.example"}
     r = client.post("/auth/register/start", json=data)
     assert r.status_code == 200 and r.json()["dev_code"] is None  # «успех», но письма нет
@@ -176,14 +176,14 @@ def test_google_login(client, monkeypatch):
     claims = {"sub": "g-1001", "email": "Masha.Petrova@gmail.com", "email_verified": True, "name": "Маша"}
     monkeypatch.setattr(bots, "verify_google_token", lambda credential: claims)
 
-    r = client.post("/auth/google", json={"credential": "x" * 20})
+    r = client.post("/auth/google", json={"age_confirmed": True, "accepted_terms": True, "credential": "x" * 20})
     assert r.status_code == 200 and r.json()["new_account"] is True
     me = client.get("/users/me", headers=auth(r.json()["access_token"])).json()
     assert me["username"] == "mashapetrova" and me["display_name"] == "Маша"
     assert me["has_password"] is False and me["email_verified"] is True
 
     # Повторный вход — тот же аккаунт
-    r = client.post("/auth/google", json={"credential": "x" * 20})
+    r = client.post("/auth/google", json={"age_confirmed": True, "accepted_terms": True, "credential": "x" * 20})
     assert r.json()["new_account"] is False
     # Пароля нет — обычный вход подсказывает, что делать
     r = login(client, "mashapetrova", "Anything-123")
@@ -194,14 +194,14 @@ def test_google_links_existing_account(client, monkeypatch):
     register(client, "linked")
     claims = {"sub": "g-2002", "email": "linked@example.com", "email_verified": True, "name": "L"}
     monkeypatch.setattr(bots, "verify_google_token", lambda credential: claims)
-    r = client.post("/auth/google", json={"credential": "x" * 20})
+    r = client.post("/auth/google", json={"age_confirmed": True, "accepted_terms": True, "credential": "x" * 20})
     assert r.json()["new_account"] is False
     assert client.get("/users/me", headers=auth(r.json()["access_token"])).json()["username"] == "linked"
 
     # Неподтверждённая почта у Google — не привязываем и не создаём
     claims2 = {"sub": "g-3003", "email": "x3@example.com", "email_verified": False}
     monkeypatch.setattr(bots, "verify_google_token", lambda credential: claims2)
-    assert client.post("/auth/google", json={"credential": "x" * 20}).status_code == 400
+    assert client.post("/auth/google", json={"age_confirmed": True, "accepted_terms": True, "credential": "x" * 20}).status_code == 400
 
 
 # ---------- Жалобы и модерация ----------
@@ -496,8 +496,8 @@ def test_done_tab_includes_dismissed_and_resolved(client, make_user):
     for pid in (p1, p2):
         r = client.post("/reports", json={"target_type": "post", "target_id": pid, "reason": "spam", "comment": ""}, headers=reporter)
         assert r.status_code == 201, r.text
-    client.post("/moderation/resolve", json={"target_type": "post", "target_id": p1, "action": "dismiss"}, headers=mod)
-    client.post("/moderation/resolve", json={"target_type": "post", "target_id": p2, "action": "remove"}, headers=mod)
+    client.post("/moderation/resolve", json={"reason": "Нарушение правил: тестовое обоснование", "target_type": "post", "target_id": p1, "action": "dismiss"}, headers=mod)
+    client.post("/moderation/resolve", json={"reason": "Нарушение правил: тестовое обоснование", "target_type": "post", "target_id": p2, "action": "remove"}, headers=mod)
 
     open_ids = {i["target_id"] for i in client.get("/moderation/reports", headers=mod).json()}
     assert p1 not in open_ids and p2 not in open_ids

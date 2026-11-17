@@ -280,6 +280,11 @@ def _check_can_ban(me: User, target: User) -> None:
 @router.post("/moderation/resolve", status_code=status.HTTP_204_NO_CONTENT)
 async def resolve(data: ModerationAction, me: Moderator, db: DB):
     """Решение по всем открытым жалобам на объект."""
+    if not data.reason.strip():
+        raise HTTPException(422, "Укажите конкретное основание решения и применённое правило")
+    reporters = (await db.scalars(select(Report.reporter_id).where(
+        Report.target_type == data.target_type, Report.target_id == data.target_id,
+        Report.status == "open"))).all()
     obj = await _load_target(db, data.target_type, data.target_id)
     owner_id = None
     if obj is not None:
@@ -319,6 +324,23 @@ async def resolve(data: ModerationAction, me: Moderator, db: DB):
     await db.commit()
     if wants_ban:
         await ban(db, owner, data.ban_days, data.reason or "нарушение правил", me.id)
+    decision = {"dismiss": "жалоба отклонена", "remove": "материал удалён",
+                "ban": "аккаунт ограничен", "remove_ban": "материал удалён, аккаунт ограничен"}[data.action]
+    duration = ""
+    if wants_ban:
+        duration = f"Срок ограничения: {data.ban_days} дней. " if data.ban_days else "Срок ограничения: бессрочно. "
+    message = (f"Решение модерации: {decision}. Объект: {data.target_type} #{data.target_id}. "
+               f"Основание: {data.reason.strip()}. Решение принято модератором вручную. "
+               f"{duration}"
+               "Запросить пересмотр: Aphitekrop@gmail.com, укажите объект и причины несогласия. "
+               "Другие предусмотренные законом способы защиты сохраняются.")
+    recipients = set(reporters)
+    if owner_id and data.action != "dismiss":
+        recipients.add(owner_id)
+    for user_id in recipients:
+        recipient = await db.get(User, user_id)
+        if recipient:
+            await _notify_user(db, recipient, message)
     if old_avatar:
         storage.delete_by_url(old_avatar)
 

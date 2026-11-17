@@ -15,6 +15,8 @@ import ModerationPage from "./pages/ModerationPage.jsx";
 import NotificationsPage from "./pages/NotificationsPage.jsx";
 import PostPage from "./pages/PostPage.jsx";
 import ProfilePage from "./pages/ProfilePage.jsx";
+import TermsPage from "./pages/TermsPage.jsx";
+import LegalContactPage from "./pages/LegalContactPage.jsx";
 import PrivacyPolicyPage from "./pages/PrivacyPolicyPage.jsx";
 import RecoverPage from "./pages/RecoverPage.jsx";
 import RegisterPage from "./pages/RegisterPage.jsx";
@@ -62,6 +64,8 @@ export default function App() {
         <Route path="/login" element={me ? <Navigate to={destination} replace /> : <LoginPage />} />
         <Route path="/register" element={me ? <Navigate to={destination} replace /> : <RegisterPage />} />
         <Route path="/recover" element={me ? <Navigate to="/" replace /> : <RecoverPage />} />
+        <Route path="/terms" element={<TermsPage />} />
+        <Route path="/legal-contact" element={<LegalContactPage />} />
         <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
         {/* Доступна и после входа: так задают пароль аккаунты из Google */}
         <Route path="/forgot" element={<ForgotPasswordPage />} />

@@ -82,6 +82,7 @@ export default function LoginPage() {
         <div className="auth-foot">
           {t("Нет аккаунта?", "New to Roost?")} <Link to="/register">{t("Зарегистрироваться", "Create an account")}</Link>
         </div>
+        <p className="small"><Link to="/terms">Правила</Link> · <Link to="/legal-contact">Обращения и жалобы</Link></p>
       </div>
     </div>
   );

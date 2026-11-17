@@ -16,7 +16,7 @@ from sqlalchemy.exc import IntegrityError
 
 from app.config import settings
 from app.deps import DB, OptionalUser
-from app.models import User
+from app.models import User, utcnow
 from app.schemas import (
     AuthConfig,
     AuthResult,
@@ -92,7 +92,21 @@ async def auth_config():
 # ---------- Регистрация ----------
 
 
+RULES_VERSION = "2026-11-17"
+
+
+def confirm_registration(data, user: User | None = None) -> None:
+    if not data.age_confirmed:
+        raise HTTPException(422, "Регистрация доступна с 16 лет. Подтвердите возраст")
+    if not data.accepted_terms:
+        raise HTTPException(422, "Для регистрации необходимо принять условия использования")
+    if user is not None:
+        user.rules_accepted_at = user.age_confirmed_at = utcnow()
+        user.rules_version = RULES_VERSION
+
+
 async def _validate_new_account(db: DB, data: UserCreate) -> tuple[str, str]:
+    confirm_registration(data)
     username = data.username.lower()
     email = data.email.lower()
     await ensure_username_available(db, username)
@@ -119,6 +133,7 @@ async def signup(data: SignupIn, request: Request, db: DB):
     Аккаунт создаётся приватным (см. services/privacy.PRIVATE_PRESET): о человеке сервис знает
     только имя пользователя и хэш пароля. Взамен почты выдаётся код восстановления — его
     показывают один раз. Почту, имя и прочее человек добавляет сам, если захочет."""
+    confirm_registration(data)
     if not settings.allow_anonymous_signup:
         raise HTTPException(
             status.HTTP_403_FORBIDDEN, "Регистрация без почты отключена. Зарегистрируйтесь с почтой"
@@ -143,6 +158,7 @@ async def signup(data: SignupIn, request: Request, db: DB):
         recovery_hash=recovery.hash_code(code),
         privacy_chosen=False,  # покажем стартовую анкету с выбором приватности
     )
+    confirm_registration(data, user)
     apply_preset(user, "private")
     db.add(user)
     try:
@@ -221,6 +237,7 @@ async def register(data: RegisterComplete, request: Request, db: DB):
         privacy_chosen=False,  # покажем стартовую анкету с выбором приватности
     )
     email_policy.apply_email(user, email)
+    confirm_registration(data, user)
     apply_preset(user, "private")  # новый аккаунт приватный; открыть его можно только самому
     db.add(user)
     try:
@@ -312,6 +329,7 @@ async def google_login(data: GoogleLogin, request: Request, db: DB):
             user.google_sub = sub
             user.email_verified = True
     if user is None:
+        confirm_registration(data)
         if not email_ok:
             raise HTTPException(status.HTTP_400_BAD_REQUEST, "У аккаунта Google нет подтверждённой почты")
         if settings.block_disposable_email and email_policy.is_disposable(email):
@@ -328,6 +346,7 @@ async def google_login(data: GoogleLogin, request: Request, db: DB):
             privacy_chosen=False,
         )
         email_policy.apply_email(user, email)
+        confirm_registration(data, user)
         apply_preset(user, "private")
         db.add(user)
         new_account = True

@@ -9,5 +9,9 @@ export const API_URL = import.meta.env.VITE_API_URL || "/api";
 // Внешние ссылки (https://...) оставляем как есть.
 export function mediaUrl(url) {
   if (!url) return null;
+  if (url.startsWith("/files/")) {
+    // Прежняя версия кешировала вложения надолго. Новый адрес запрашивает проверку доступа.
+    return API_URL + url + (url.includes("?") ? "&" : "?") + "access=2";
+  }
   return url.startsWith("/") ? API_URL + url : url;
 }

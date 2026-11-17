@@ -7,7 +7,7 @@ def register(client, username: str, password: str = PASSWORD, email: str | None 
     """Регистрация как на сайте: данные → код на почту → код → аккаунт.
     Новые аккаунты приватные; public=True переводит тестового пользователя в публичный режим,
     чтобы остальные тесты могли с ним взаимодействовать."""
-    data = {
+    data = {"age_confirmed": True, "accepted_terms": True, 
         "username": username,
         "email": email or f"{username}@example.com",
         "password": password,

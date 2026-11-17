@@ -22,6 +22,7 @@ export const tokenStore = {
   clear() {
     try {
       localStorage.removeItem(TOKEN_KEY);
+      fetch(`${API_URL}/auth/media-session`, { method: "DELETE", credentials: "include" }).catch(() => {});
     } catch {
       /* ничего */
     }
@@ -102,7 +103,7 @@ async function request(path, { method = "GET", body, form, formData, params } = 
 
   let response;
   try {
-    response = await fetch(url, { method, headers, body: payload });
+    response = await fetch(url, { method, headers, body: payload, credentials: "include" });
   } catch {
     throw new ApiError(0, "Сервер недоступен. Проверьте, что бэкенд запущен.");
   }
@@ -188,7 +189,7 @@ export const api = {
   register: (data) => request("/auth/register", { method: "POST", body: data }),
   login: (username, password) =>
     request("/auth/login", { method: "POST", form: { username, password } }),
-  googleLogin: (credential) => request("/auth/google", { method: "POST", body: { credential } }),
+  googleLogin: (credential, rules = {}) => request("/auth/google", { method: "POST", body: { credential, ...rules } }),
   forgotPassword: (data) => request("/auth/password/forgot", { method: "POST", body: data }),
   resetPassword: (email, code, newPassword) =>
     request("/auth/password/reset", {

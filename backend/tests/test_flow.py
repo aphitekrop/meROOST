@@ -10,7 +10,7 @@ def test_auth(client, make_user):
     # Повторная регистрация того же имени — конфликт (ещё до отправки кода)
     r = client.post(
         "/auth/register/start",
-        json={"username": "Alice", "email": "x@example.com", "password": "Vy9!kQ-pLm-28",
+        json={"age_confirmed": True, "accepted_terms": True, "username": "Alice", "email": "x@example.com", "password": "Vy9!kQ-pLm-28",
               "display_name": "X"},
     )
     assert r.status_code == 409

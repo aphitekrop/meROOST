@@ -5,7 +5,6 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.staticfiles import StaticFiles
 
 from app.config import settings
 from app.db import engine
@@ -33,9 +32,8 @@ from app.routers import (
 from app.services import archive as archive_service
 from app.services import roost as roost_service
 from app.services import roost_assistant
-from app.services import video_queue
-from app.services.storage import media_root
-from app.routers import forums, roost, stickers, wall
+from app.services import video_queue, erasure
+from app.routers import forums, roost, stickers, wall, files
 
 log = logging.getLogger("uvicorn.error")
 
@@ -57,10 +55,12 @@ async def lifespan(_: FastAPI):
     await roost_service.ensure_roost_for_all()
     await video_queue.resume_after_restart()
     cleanup = asyncio.create_task(archive_service.archive_loop())
+    erasures = asyncio.create_task(erasure.cleanup_loop())
     reminders = asyncio.create_task(roost_assistant.reminders_loop())
     yield
     cleanup.cancel()
     reminders.cancel()
+    erasures.cancel()
     await engine.dispose()
 
 
@@ -88,6 +88,11 @@ async def security_headers(request, call_next):
     response.headers.setdefault("X-Content-Type-Options", "nosniff")
     response.headers.setdefault("X-Frame-Options", "DENY")
     response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    authorization = request.headers.get("authorization", "")
+    if authorization.lower().startswith("bearer ") and response.status_code < 400:
+        response.set_cookie("roost_media", authorization[7:], httponly=True,
+                            secure=not settings.dev_mode, samesite="lax", path="/",
+                            max_age=settings.access_token_ttl_minutes * 60)
     return response
 
 
@@ -115,7 +120,7 @@ app.include_router(ws.router)
 app.include_router(roost.router)
 
 # Загруженные фото отдаются по адресу /files/...
-app.mount("/files", StaticFiles(directory=media_root()), name="files")
+app.include_router(files.router)
 
 
 @app.get("/health", tags=["Служебное"])

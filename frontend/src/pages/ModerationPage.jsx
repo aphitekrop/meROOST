@@ -73,9 +73,11 @@ function ReportCard({ item, onResolved }) {
   const toast = useToast();
   const [banning, setBanning] = useState(null); // null | "ban" | "remove_ban"
   const [busy, setBusy] = useState(false);
+  const [decisionReason, setDecisionReason] = useState("");
   const open = item.reports_count > 0 && onResolved;
 
   async function resolve(action, ban = {}) {
+    if (!(ban.reason || decisionReason).trim()) { toast("Укажите основание решения и правило"); return; }
     setBusy(true);
     try {
       await api.moderationResolve({
@@ -83,7 +85,7 @@ function ReportCard({ item, onResolved }) {
         target_id: item.target_id,
         action,
         ban_days: ban.days ?? null,
-        reason: ban.reason || "",
+        reason: ban.reason || decisionReason.trim(),
       });
       toast(
         { dismiss: "Отмечено: нарушения нет", remove: "Удалено", ban: "Автор заблокирован", remove_ban: "Удалено, автор заблокирован" }[action]
@@ -136,6 +138,9 @@ function ReportCard({ item, onResolved }) {
         </Link>
       )}
 
+      {open && <label className="field"><span className="field-label">Основание решения и применённое правило (увидят стороны)</span>
+        <textarea className="textarea" maxLength={500} value={decisionReason} onChange={(e) => setDecisionReason(e.target.value)} />
+      </label>}
       <div className="mod-reasons">
         {Object.entries(item.reasons).map(([reason, n]) => (
           <span key={reason} className="chip">

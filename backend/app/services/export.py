@@ -11,7 +11,8 @@ scope="public" — только то, что видно всем (открыта
 """
 from datetime import datetime, timezone
 
-from sqlalchemy import select
+from fastapi import HTTPException
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import (
@@ -20,6 +21,7 @@ from app.models import (
     Follow,
     Like,
     Message,
+    Media,
     ModEvent,
     Post,
     ProfileField,
@@ -47,10 +49,14 @@ async def _usernames(db: AsyncSession, ids: list[int]) -> dict[int, str]:
 
 
 async def build_export(db: AsyncSession, user: User, scope: str) -> dict:
+    for model, owner in ((Post, Post.author_id), (Comment, Comment.author_id),
+                         (Message, Message.sender_id), (Like, Like.user_id)):
+        if await db.scalar(select(func.count()).select_from(model).where(owner == user.id)) > MAX_ROWS:
+            raise HTTPException(409, "Объём данных превышает лимит самостоятельной выгрузки. Для полной копии напишите на Aphitekrop@gmail.com; данные не обрезаны")
     fields = (await db.scalars(select(ProfileField).where(ProfileField.user_id == user.id))).all()
     fields = [f for f in fields if f.key in BY_KEY and f.value]
     profile_open = user.profile_visibility == "everyone"
-    posts_open = user.posts_visibility == "everyone"
+    posts_open = profile_open and user.posts_visibility == "everyone"
 
     if scope == "public":
         posts = []
@@ -97,12 +103,13 @@ async def build_export(db: AsyncSession, user: User, scope: str) -> dict:
             select(ModEvent).where(ModEvent.user_id == user.id, ModEvent.kind != "note").order_by(ModEvent.id)
         )
     ).all()
+    media = (await db.scalars(select(Media).where(Media.owner_id == user.id))).all()
     reports_filed = (await db.scalars(select(Report).where(Report.reporter_id == user.id))).all()
     names = await _usernames(db, [*following, *followers, *blocked, *(n.target_id for n in notes)])
 
     return {
         "scope": "all",
-        "note": "Все данные о вас, которые хранит сервис. Чужие данные не включены.",
+        "note": "Самостоятельная копия основных данных аккаунта. Файлы перечислены отдельно; для дополнительных данных и копий файлов обратитесь к оператору. Это не исчерпывающий ответ на запрос по статье 15 GDPR.",
         "exported_at": _iso(datetime.now(timezone.utc)),
         "account": {
             "username": user.username,
@@ -120,6 +127,13 @@ async def build_export(db: AsyncSession, user: User, scope: str) -> dict:
             "restricted_until": _iso(user.banned_until) if user.is_banned else None,
             "restriction_reason": user.ban_reason if user.is_banned else None,
         },
+        "registration": {
+            "rules_version": user.rules_version,
+            "rules_accepted_at": _iso(user.rules_accepted_at),
+            "age_confirmed_at": _iso(user.age_confirmed_at),
+        },
+        "media": [{"id": m.id, "path": m.path, "poster_path": m.poster_path,
+                   "kind": m.kind, "archived": m.archived, "created_at": _iso(m.created_at)} for m in media],
         "privacy_settings": {
             "mode": privacy_mode(user),
             "profile_visibility": user.profile_visibility,
@@ -151,6 +165,7 @@ async def build_export(db: AsyncSession, user: User, scope: str) -> dict:
                 # секретные чаты: сервер хранит только шифротекст, прочитать его он не может
                 "text": m.text if not m.secret_payload else None,
                 "end_to_end_encrypted": bool(m.secret_payload),
+                "encrypted_payload": m.secret_payload,
                 "created_at": _iso(m.created_at),
             }
             for m in messages
@@ -164,4 +179,6 @@ async def build_export(db: AsyncSession, user: User, scope: str) -> dict:
             {"kind": e.kind, "text": e.text, "created_at": _iso(e.created_at)} for e in events
         ],
         "reports_filed_count": len(reports_filed),
+        "reports_filed": [{"id": x.id, "target_type": x.target_type, "target_id": x.target_id,
+                          "reason": x.reason, "comment": x.comment} for x in reports_filed],
     }

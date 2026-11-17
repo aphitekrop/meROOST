@@ -51,6 +51,8 @@ async def get_me(me: MessengerUser):
 
 @router.patch("/me", response_model=UserMe)
 async def update_me(data: UserUpdate, me: CurrentUser, db: DB):
+    if "avatar_url" in data.model_fields_set:
+        raise HTTPException(422, "Измените аватар через загрузку изображения, а не прямой адрес файла")
     for field, value in data.model_dump(exclude_unset=True).items():
         setattr(me, field, value)
     await db.commit()

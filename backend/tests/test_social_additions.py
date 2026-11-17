@@ -123,7 +123,7 @@ def test_sticker_pack_lifecycle_and_review_history(client, make_user):
     queue = client.get("/moderation/reports", headers=mod).json()
     assert any(item["target_type"] == "sticker_pack" and item["reasons"] == {"review": 1} for item in queue)
     assert client.post("/reports", headers=viewer, json={**target, "reason": "other"}).status_code == 201
-    resolved = client.post("/moderation/resolve", headers=mod, json={**target, "action": "remove"})
+    resolved = client.post("/moderation/resolve", headers=mod, json={**target, "action": "remove", "reason": "Нарушение правил: материал стикерпака"})
     assert resolved.status_code == 204, resolved.text
     assert client.get(image_url).status_code == 404
     assert client.get(f"/stickers/{pack_id}", headers=viewer).status_code == 404

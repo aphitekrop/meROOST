@@ -8,7 +8,7 @@
 """
 from datetime import date, datetime, timezone
 
-from sqlalchemy import Column, Date, DateTime, ForeignKey, Integer, JSON, LargeBinary, String, Table, Text, UniqueConstraint, false
+from sqlalchemy import Column, Date, DateTime, ForeignKey, Float, Integer, JSON, LargeBinary, String, Table, Text, UniqueConstraint, false
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db import Base
@@ -41,6 +41,11 @@ class User(Base):
     # Номер «поколения» токенов. Смена пароля или «выйти на всех устройствах»
     # увеличивает его — и все ранее выданные токены перестают работать.
     token_version: Mapped[int] = mapped_column(Integer, default=0)
+
+    # Сохраняем факт подтверждения, а не дату рождения. Для старых аккаунтов — NULL.
+    rules_accepted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), default=None)
+    rules_version: Mapped[str | None] = mapped_column(String(32), default=None)
+    age_confirmed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), default=None)
 
     # ---- Безопасность ----
     email_verified: Mapped[bool] = mapped_column(default=False)
@@ -149,7 +154,7 @@ class Media(Base):
     height: Mapped[int] = mapped_column(Integer)
     kind: Mapped[str] = mapped_column(String(8), default="image")  # image | video | voice | circle
     status: Mapped[str] = mapped_column(String(12), default="ready")  # processing | ready | failed
-    duration: Mapped[float | None] = mapped_column(default=None)  # секунды (для видео)
+    duration: Mapped[float | None] = mapped_column(Float, default=None)  # секунды (для видео)
     poster_path: Mapped[str | None] = mapped_column(String(255), default=None)  # обложка видео
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     # Архив: видео в чатах и истории через 24 часа убираются с сайта в закрытую папку.
@@ -893,3 +898,11 @@ class ModEvent(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
     actor: Mapped["User | None"] = relationship(foreign_keys=[actor_id])
+
+
+class FileDeletion(Base):
+    """Задание переживает удаление владельца и перезапуск сервера."""
+    __tablename__ = "file_deletions"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    path: Mapped[str] = mapped_column(String(500))
+    area: Mapped[str] = mapped_column(String(16), default="media")

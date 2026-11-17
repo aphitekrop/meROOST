@@ -11,7 +11,13 @@ from pydantic import AliasChoices, BaseModel, ConfigDict, EmailStr, Field
 Audience = Literal["everyone", "followers", "friends", "close", "nobody"]
 
 
-class UserCreate(BaseModel):
+class RegistrationRules(BaseModel):
+    # Подтверждение возраста без сбора даты рождения или документов.
+    age_confirmed: bool = False
+    accepted_terms: bool = False
+
+
+class UserCreate(RegistrationRules):
     username: str = Field(min_length=3, max_length=32, pattern=r"^[a-zA-Z0-9_]+$")
     email: EmailStr
     # Требования к паролю проверяет services/passwords.py (с понятными сообщениями)
@@ -26,7 +32,7 @@ class BotCheck(BaseModel):
     website: str | None = None  # невидимое поле-ловушка: человек его не заполняет
 
 
-class SignupIn(BotCheck):
+class SignupIn(BotCheck, RegistrationRules):
     """Регистрация без почты: только имя пользователя и пароль."""
 
     username: str = Field(min_length=3, max_length=32, pattern=r"^[a-zA-Z0-9_]+$")
@@ -94,7 +100,7 @@ class ResetPassword(BaseModel):
     new_password: str = Field(min_length=1, max_length=128)
 
 
-class GoogleLogin(BaseModel):
+class GoogleLogin(RegistrationRules):
     credential: str = Field(min_length=10, max_length=8000)  # ID-токен от кнопки Google
 
 
