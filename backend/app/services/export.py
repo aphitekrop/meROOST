@@ -16,6 +16,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import (
+    AndroidPushSubscription,
     Block,
     Comment,
     Follow,
@@ -106,6 +107,7 @@ async def build_export(db: AsyncSession, user: User, scope: str) -> dict:
         )
     ).all()
     media = (await db.scalars(select(Media).where(Media.owner_id == user.id))).all()
+    android_devices = (await db.scalars(select(AndroidPushSubscription).where(AndroidPushSubscription.user_id == user.id))).all()
     privacy_requests = (await db.scalars(select(PrivacyRequest).where(PrivacyRequest.user_id == user.id))).all()
     privacy_events = (await db.scalars(select(PrivacyRequestEvent).where(
         PrivacyRequestEvent.request_id.in_([r.id for r in privacy_requests])).order_by(PrivacyRequestEvent.id))).all()
@@ -183,6 +185,7 @@ async def build_export(db: AsyncSession, user: User, scope: str) -> dict:
         "moderation_record": [
             {"kind": e.kind, "text": e.text, "created_at": _iso(e.created_at)} for e in events
         ],
+        "android_push_devices": [{"id": d.id, "provider": "Google FCM", "created_at": _iso(d.created_at), "updated_at": _iso(d.updated_at)} for d in android_devices],
         "privacy_requests": [{"id": r.id, "kind": r.kind, "details": r.details, "contact": r.contact,
                               "status": r.status, "response": r.response, "due_at": _iso(r.due_at),
                               "created_at": _iso(r.created_at), "extension_reason": r.extension_reason} for r in privacy_requests],

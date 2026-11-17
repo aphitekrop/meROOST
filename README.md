@@ -72,3 +72,5 @@ ruff check --select F821,F822,F823,E9 app tests
 Кастомные страницы ошибок: [подключение и проверка](docs/CUSTOM_ERROR_PAGES.md).
 
 Android APK beta: [установка, сборка и смена домена](docs/ANDROID.md).
+
+Android push Firebase: [настройка сервера и телефона](docs/ANDROID_PUSH.md).

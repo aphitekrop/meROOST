@@ -655,7 +655,7 @@ function DeviceSection() {
   useEffect(() => {
     if (!supported) return setSubscribed(false);
     currentSubscription()
-      .then((sub) => setSubscribed(Boolean(sub) && Notification.permission === "granted"))
+      .then((sub) => setSubscribed(Boolean(sub) && (isAndroidApp() || Notification.permission === "granted")))
       .catch(() => setSubscribed(false));
   }, [supported]);
 
@@ -678,10 +678,10 @@ function DeviceSection() {
   }
 
   let pushHint = "О новых сообщениях и событиях, даже когда приложение закрыто. Чаты «без звука» не беспокоят.";
-  if (isAndroidApp()) pushHint = "В тестовом Android APK фоновые push пока не подключены. Уведомления доступны внутри открытого приложения; для браузерных push используйте PWA.";
+  if (isAndroidApp()) pushHint = "Android push сообщений, событий и обновлений Roost доставляются через Google Firebase. Требуются Google Play Services и разрешение Android. В push передаётся только нейтральный текст, без содержания личных сообщений.";
   else if (!supported) pushHint = "Этот браузер не умеет получать push-уведомления. Попробуйте Chrome, Яндекс Браузер, Firefox или Safari.";
   else if (needsInstall) pushHint = "На iPhone уведомления работают только в установленном приложении — сначала добавьте его на экран «Домой» (см. выше).";
-  else if (Notification.permission === "denied") pushHint = "Браузер запретил уведомления для этого сайта. Разрешите их в настройках сайта (значок замка в адресной строке).";
+  else if (!isAndroidApp() && Notification.permission === "denied") pushHint = "Браузер запретил уведомления для этого сайта. Разрешите их в настройках сайта (значок замка в адресной строке).";
 
   return (
     <>
@@ -712,7 +712,7 @@ function DeviceSection() {
         {!isAndroidApp() && (
           <>
             <a className="btn btn-soft self-start" href="/android/roost-beta.apk" download="Roost.beta.apk">Скачать для Android (.apk, beta)</a>
-            <p className="muted small">Android 7+. Тестовая сборка использует тот же аккаунт и сервер. Вход выполняется отдельно. Фоновые push пока не подключены. Android может попросить разрешить установку из браузера.</p>
+            <p className="muted small">Android 7+. Тестовая сборка использует тот же аккаунт и сервер. Вход выполняется отдельно. Push можно включить после входа. Android может попросить разрешить установку из браузера.</p>
           </>
         )}
       </Section>

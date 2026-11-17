@@ -23,8 +23,10 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(RoostFilesPlugin.class);
+        registerPlugin(RoostPushPlugin.class);
         super.onCreate(savedInstanceState);
         updates = new AppUpdates(this);
+        openPush(getIntent());
         WebView view = bridge.getWebView();
         view.getSettings().setAllowFileAccess(false);
         view.getSettings().setJavaScriptCanOpenWindowsAutomatically(false);
@@ -73,12 +75,32 @@ public class MainActivity extends BridgeActivity {
 
     @Override public void onResume() {
         super.onResume();
+        RoostMessagingService.foreground = true;
         if (updates != null) updates.start();
     }
 
     @Override public void onPause() {
+        RoostMessagingService.foreground = false;
         if (updates != null) updates.stop();
         super.onPause();
+    }
+
+    @Override protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        openPush(intent);
+    }
+
+    private void openPush(Intent intent) {
+        String path = intent.getStringExtra("roost_path");
+        String binding = intent.getStringExtra("roost_binding");
+        android.content.SharedPreferences prefs = getSharedPreferences("roost_push", 0);
+        if (path != null && prefs.getBoolean("enabled", false) && binding != null
+            && binding.equals(prefs.getString("binding", ""))) {
+            bridge.getWebView().loadUrl(bridge.getConfig().getServerUrl() + RoostMessagingService.safePath(path));
+        }
+        intent.removeExtra("roost_path");
+        intent.removeExtra("roost_binding");
     }
 
     @Override public void onDestroy() {

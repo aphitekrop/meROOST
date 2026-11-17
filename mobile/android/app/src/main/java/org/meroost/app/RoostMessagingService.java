@@ -1,0 +1,41 @@
+package org.meroost.app;
+
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.os.Build;
+import androidx.core.app.NotificationCompat;
+import androidx.core.app.NotificationManagerCompat;
+import com.google.firebase.messaging.FirebaseMessagingService;
+import com.google.firebase.messaging.RemoteMessage;
+
+public class RoostMessagingService extends FirebaseMessagingService {
+    static volatile boolean foreground;
+    static String safePath(String path) {
+        return PushPolicy.path(path);
+    }
+    @Override public void onNewToken(String token) {
+        getSharedPreferences("roost_push", 0).edit().putString("token", token).apply();
+    }
+    @Override public void onMessageReceived(RemoteMessage message) {
+        SharedPreferences prefs = getSharedPreferences("roost_push", 0);
+        String binding = message.getData().get("binding");
+        boolean test = "test".equals(message.getData().get("kind"));
+        if (!PushPolicy.display(prefs.getBoolean("enabled", false), prefs.getString("binding", ""), binding, foreground, test)) return;
+        if (!NotificationManagerCompat.from(this).areNotificationsEnabled()) return;
+        NotificationManager manager = getSystemService(NotificationManager.class);
+        if (Build.VERSION.SDK_INT >= 26) manager.createNotificationChannel(new NotificationChannel("roost_events", "Сообщения и события Roost", NotificationManager.IMPORTANCE_DEFAULT));
+        int id = (int) (System.currentTimeMillis() & 0x7fffffff);
+        Intent intent = new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            .putExtra("roost_path", safePath(message.getData().get("url"))).putExtra("roost_binding", binding);
+        PendingIntent open = PendingIntent.getActivity(this, id, intent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        String body = "update".equals(message.getData().get("kind")) ? "Roost обновлён. Откройте приложение." : "Новое уведомление в Roost";
+        try {
+            manager.notify(id, new NotificationCompat.Builder(this, "roost_events").setSmallIcon(org.meroost.app.R.drawable.ic_push)
+                .setContentTitle("Roost.beta").setContentText(body).setContentIntent(open).setAutoCancel(true)
+                .setVisibility(NotificationCompat.VISIBILITY_PRIVATE).build());
+        } catch (SecurityException ignored) { }
+    }
+}

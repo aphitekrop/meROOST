@@ -16,7 +16,7 @@ from app.config import settings
 from app.db import SessionLocal
 from app.models import PushSubscription
 from app.realtime import manager
-from app.services import webpush
+from app.services import webpush, fcm
 
 log = logging.getLogger("uvicorn.error")
 
@@ -103,18 +103,25 @@ def send(user_ids, payload: dict, *, only_offline: bool = True) -> None:
     if not settings.push_enabled:
         return
     targets = [u for u in set(user_ids) if not (only_offline and manager.is_online(u))]
-    if not targets:
+    native_targets = list(set(user_ids))
+    if not targets and not fcm.enabled():
         return
-    task = asyncio.create_task(_safe(targets, payload))
+    task = asyncio.create_task(_safe(targets, payload, native_targets))
     _tasks.add(task)
     task.add_done_callback(_tasks.discard)
 
 
-async def _safe(user_ids: list[int], payload: dict) -> None:
+async def _safe(user_ids: list[int], payload: dict, native_user_ids=None) -> None:
     try:
-        await _send_now(user_ids, payload)
+        if user_ids:
+            await _send_now(user_ids, payload)
     except Exception:
         log.exception("Ошибка отправки push-уведомлений")
+
+    try:
+        await fcm.send_to(native_user_ids or [], payload)
+    except Exception:
+        log.warning("FCM: отправка не выполнена")
 
 
 def snippet(text: str, limit: int = 140) -> str:

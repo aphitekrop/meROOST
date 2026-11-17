@@ -1,3 +1,5 @@
+import { disableNativePush, syncNativePush } from "./nativePush.js";
+import { isAndroidApp } from "./native.js";
 // Кто сейчас вошёл и его настройки. Доступно в любом компоненте через useAuth().
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { api, setUnauthorizedHandler, tokenStore } from "./api.js";
@@ -17,6 +19,7 @@ export function AuthProvider({ children }) {
   const [afterLogin, setAfterLogin] = useState("/");
 
   const logout = useCallback(() => {
+    if (isAndroidApp()) void disableNativePush().catch(() => {});
     stopAppearanceSync();
     tokenStore.clear();
     setMe(null);
@@ -91,6 +94,7 @@ export function AuthProvider({ children }) {
   const replaceToken = useCallback((token) => {
     tokenStore.set(token);
     setTokenVersion((v) => v + 1);
+    if (isAndroidApp()) void syncNativePush().catch(() => {});
   }, []);
 
   const value = useMemo(

@@ -401,6 +401,8 @@ export const api = {
   // Push-уведомления
   pushKey: () => request("/push/key"),
   pushSubscribe: (subscription) => request("/push/subscribe", { method: "POST", body: subscription }),
+  androidPushConfig: () => request("/push/android/config"),
+  androidPushSubscribe: (device) => request("/push/android/subscribe", { method: "POST", body: device }),
   pushUnsubscribe: (endpoint) => request("/push/unsubscribe", { method: "POST", body: { endpoint } }),
   pushTest: () => request("/push/test", { method: "POST" }),
 

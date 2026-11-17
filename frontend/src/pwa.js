@@ -1,3 +1,4 @@
+import { nativePushState, enableNativePush, disableNativePush, syncNativePush } from "./nativePush.js";
 // Приложение на телефоне (PWA): установка иконкой и push-уведомления.
 import { useEffect, useState } from "react";
 import { isAndroidApp } from "./native.js";
@@ -8,7 +9,7 @@ export const isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "Mac
 export const isStandalone = () =>
   window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
 export const pushSupported = () =>
-  !isAndroidApp() && "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+  isAndroidApp() || ("serviceWorker" in navigator && "PushManager" in window && "Notification" in window);
 
 // ---------- Service worker ----------
 
@@ -109,6 +110,7 @@ function keyToBytes(base64url) {
 }
 
 export async function currentSubscription() {
+  if (isAndroidApp()) return nativePushState();
   const reg = await getRegistration();
   return reg ? reg.pushManager.getSubscription() : null;
 }
@@ -116,6 +118,7 @@ export async function currentSubscription() {
 // Включить push на этом устройстве. Вызывать только по нажатию кнопки:
 // браузеры (особенно iPhone) спрашивают разрешение лишь в ответ на действие человека.
 export async function enablePush() {
+  if (isAndroidApp()) return enableNativePush();
   if (!pushSupported()) throw new Error("Этот браузер не поддерживает push-уведомления");
   if (isIOS && !isStandalone()) {
     throw new Error("На iPhone уведомления работают только в установленном приложении — сначала добавьте сайт на экран «Домой»");
@@ -137,6 +140,7 @@ export async function enablePush() {
 }
 
 export async function disablePush() {
+  if (isAndroidApp()) return disableNativePush();
   const sub = await currentSubscription();
   if (!sub) return;
   await api.pushUnsubscribe(sub.endpoint).catch(() => {});
@@ -146,6 +150,7 @@ export async function disablePush() {
 // После входа: если на устройстве уже есть подписка — привязываем её к этому аккаунту
 export async function syncPush() {
   try {
+    if (isAndroidApp()) return await syncNativePush();
     if (!pushSupported() || Notification.permission !== "granted") return;
     const sub = await currentSubscription();
     if (sub) await api.pushSubscribe(sub.toJSON());
@@ -158,6 +163,7 @@ export async function syncPush() {
 // уведомления аккаунта, из которого вышли
 export async function forgetPushOnLogout() {
   try {
+    if (isAndroidApp()) return await disableNativePush();
     const sub = await currentSubscription();
     if (sub) await api.pushUnsubscribe(sub.endpoint);
   } catch {

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "624640138118",
+    "project_id": "meroost-dd126",
+    "storage_bucket": "meroost-dd126.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:624640138118:android:c481a5724c827e94feaa07",
+        "android_client_info": {
+          "package_name": "org.meroost.app.beta"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBjJzy4LablyqBzwZ4DLX53ad625ZwM7Io"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

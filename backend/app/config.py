@@ -100,6 +100,10 @@ class Settings(BaseSettings):
 
     # ---- Push-уведомления ----
     push_enabled: bool = True
+    fcm_enabled: bool = False
+    fcm_notify_updates: bool = True
+    fcm_project_id: str = "meroost-dd126"
+    fcm_credentials_file: str = ""
     # Ключи VAPID. Не заданы — создаются сами и хранятся в файле vapid.json
     # рядом с папкой фото (на сервере: /opt/socnet/data/vapid.json).
     vapid_private_key: str = ""

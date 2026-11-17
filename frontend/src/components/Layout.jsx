@@ -221,6 +221,9 @@ export default function Layout() {
   // Подписка этого устройства на push привязывается к вошедшему аккаунту
   useEffect(() => {
     syncPush();
+    const refreshPush = () => { if (!document.hidden) syncPush(); };
+    document.addEventListener("visibilitychange", refreshPush);
+    return () => document.removeEventListener("visibilitychange", refreshPush);
   }, [me.id]);
   const reports = useModerationCount(isModerator);
   const { pathname } = useLocation();

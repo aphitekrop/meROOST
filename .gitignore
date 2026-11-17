@@ -29,3 +29,8 @@ Thumbs.db
 *.jks
 *.keystore
 mobile/android/local.properties
+
+# Server-side Firebase credentials are private; google-services.json is client configuration
+*-firebase-adminsdk-*.json
+firebase-service-account*.json
+service-account*.json
