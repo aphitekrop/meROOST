@@ -1,0 +1,27 @@
+[Unit]
+Description=Roost (бэкенд соцсети)
+After=network.target
+
+[Service]
+User=socnet
+Group=socnet
+WorkingDirectory=/opt/socnet/app/backend
+EnvironmentFile=/opt/socnet/data/socnet.env
+# --no-access-log (ниже): журнал доступа с IP каждого запроса не ведём — приватность пользователей.
+# Лимиты запросов хранят адреса только в памяти и только в виде хэша.
+# Один процесс: «кто в сети» и лимиты запросов живут в памяти.
+# --proxy-headers: настоящий адрес клиента берётся от Caddy (только с 127.0.0.1)
+ExecStart=/opt/socnet/app/backend/.venv/bin/uvicorn app.main:app \
+    --host 127.0.0.1 --port 8000 --proxy-headers --forwarded-allow-ips 127.0.0.1 --no-access-log
+Restart=always
+RestartSec=3
+
+# Защита: процесс не может менять систему, видит только свои папки
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/opt/socnet/data /opt/socnet/backups
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,167 @@
+"""Выгрузка данных пользователя (право на доступ и переносимость: GDPR ст. 15 и 20,
+152-ФЗ ст. 14).
+
+scope="all"    — всё, что сервис хранит о человеке: аккаунт, настройки, анкета, записи,
+                 комментарии, свои сообщения, подписки, чёрный список, заметки,
+                 напоминания и журнал модерации по его аккаунту;
+scope="public" — только то, что видно всем (открытая часть профиля и открытые записи).
+
+Чужие данные не выгружаются: в сообщениях — только написанные самим человеком,
+в подписках — только имена пользователей, внутренние заметки модераторов — не включаются.
+"""
+from datetime import datetime, timezone
+
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.models import (
+    Block,
+    Comment,
+    Follow,
+    Like,
+    Message,
+    ModEvent,
+    Post,
+    ProfileField,
+    Report,
+    RoostReminder,
+    Story,
+    User,
+    UserNote,
+)
+from app.services.privacy import privacy_mode
+from app.services.profile_fields import BY_KEY
+
+MAX_ROWS = 20000  # предохранитель для очень старых аккаунтов
+
+
+def _iso(value: datetime | None) -> str | None:
+    return value.isoformat() if value else None
+
+
+async def _usernames(db: AsyncSession, ids: list[int]) -> dict[int, str]:
+    if not ids:
+        return {}
+    rows = await db.execute(select(User.id, User.username).where(User.id.in_(set(ids))))
+    return dict(rows.all())
+
+
+async def build_export(db: AsyncSession, user: User, scope: str) -> dict:
+    fields = (await db.scalars(select(ProfileField).where(ProfileField.user_id == user.id))).all()
+    fields = [f for f in fields if f.key in BY_KEY and f.value]
+    profile_open = user.profile_visibility == "everyone"
+    posts_open = user.posts_visibility == "everyone"
+
+    if scope == "public":
+        posts = []
+        if posts_open:
+            rows = (
+                await db.scalars(
+                    select(Post)
+                    .where(Post.author_id == user.id, Post.audience.is_(None), Post.community_id.is_(None))
+                    .order_by(Post.id)
+                    .limit(MAX_ROWS)
+                )
+            ).all()
+            posts = [{"id": p.id, "title": p.title, "text": p.text, "created_at": _iso(p.created_at)} for p in rows]
+        return {
+            "scope": "public",
+            "note": "Только то, что видно всем пользователям сервиса.",
+            "exported_at": _iso(datetime.now(timezone.utc)),
+            "profile": {
+                "username": user.username,
+                "display_name": user.display_name,
+                "bio": user.bio if profile_open else None,
+                "avatar_url": user.avatar_url,
+                "fields": (
+                    {BY_KEY[f.key].label: f.value for f in fields if f.visibility == "everyone"}
+                    if profile_open
+                    else {}
+                ),
+            },
+            "posts": posts,
+        }
+
+    posts = (await db.scalars(select(Post).where(Post.author_id == user.id).order_by(Post.id).limit(MAX_ROWS))).all()
+    comments = (await db.scalars(select(Comment).where(Comment.author_id == user.id).order_by(Comment.id).limit(MAX_ROWS))).all()
+    likes = (await db.scalars(select(Like.post_id).where(Like.user_id == user.id).limit(MAX_ROWS))).all()
+    messages = (await db.scalars(select(Message).where(Message.sender_id == user.id).order_by(Message.id).limit(MAX_ROWS))).all()
+    stories = (await db.scalars(select(Story).where(Story.author_id == user.id).order_by(Story.id))).all()
+    reminders = (await db.scalars(select(RoostReminder).where(RoostReminder.user_id == user.id))).all()
+    notes = (await db.scalars(select(UserNote).where(UserNote.owner_id == user.id))).all()
+    following = (await db.scalars(select(Follow.followee_id).where(Follow.follower_id == user.id))).all()
+    followers = (await db.scalars(select(Follow.follower_id).where(Follow.followee_id == user.id))).all()
+    blocked = (await db.scalars(select(Block.blocked_id).where(Block.blocker_id == user.id))).all()
+    events = (
+        await db.scalars(
+            select(ModEvent).where(ModEvent.user_id == user.id, ModEvent.kind != "note").order_by(ModEvent.id)
+        )
+    ).all()
+    reports_filed = (await db.scalars(select(Report).where(Report.reporter_id == user.id))).all()
+    names = await _usernames(db, [*following, *followers, *blocked, *(n.target_id for n in notes)])
+
+    return {
+        "scope": "all",
+        "note": "Все данные о вас, которые хранит сервис. Чужие данные не включены.",
+        "exported_at": _iso(datetime.now(timezone.utc)),
+        "account": {
+            "username": user.username,
+            "display_name": user.display_name,
+            "bio": user.bio,
+            "email": user.email,
+            "email_verified": user.email_verified,
+            "avatar_url": user.avatar_url,
+            "cover_url": user.cover_url,
+            "created_at": _iso(user.created_at),
+            "last_seen_at": _iso(user.last_seen_at),
+            "role": user.role,
+            "has_password": user.has_password,
+            "has_recovery_code": bool(user.recovery_hash),
+            "restricted_until": _iso(user.banned_until) if user.is_banned else None,
+            "restriction_reason": user.ban_reason if user.is_banned else None,
+        },
+        "privacy_settings": {
+            "mode": privacy_mode(user),
+            "profile_visibility": user.profile_visibility,
+            "posts_visibility": user.posts_visibility,
+            "messages_from": user.messages_from,
+            "comments_from": user.comments_from,
+            "show_online": user.show_online,
+            "read_receipts": user.read_receipts,
+            "searchable": user.searchable,
+            "discoverable": user.discoverable,
+        },
+        "profile_fields": [
+            {"key": f.key, "label": BY_KEY[f.key].label, "value": f.value, "visibility": f.visibility} for f in fields
+        ],
+        "posts": [
+            {"id": p.id, "title": p.title, "text": p.text, "audience": p.audience,
+             "community_id": p.community_id, "repost_of_id": p.repost_of_id, "created_at": _iso(p.created_at)}
+            for p in posts
+        ],
+        "comments": [
+            {"id": c.id, "post_id": c.post_id, "text": c.text, "created_at": _iso(c.created_at)} for c in comments
+        ],
+        "liked_post_ids": list(likes),
+        "stories": [{"id": s.id, "caption": s.caption, "audience": s.audience, "created_at": _iso(s.created_at)} for s in stories],
+        "messages_sent": [
+            {
+                "id": m.id,
+                "conversation_id": m.conversation_id,
+                # секретные чаты: сервер хранит только шифротекст, прочитать его он не может
+                "text": m.text if not m.secret_payload else None,
+                "end_to_end_encrypted": bool(m.secret_payload),
+                "created_at": _iso(m.created_at),
+            }
+            for m in messages
+        ],
+        "following": sorted(names.get(i, "") for i in following),
+        "followers": sorted(names.get(i, "") for i in followers),
+        "blocked": sorted(names.get(i, "") for i in blocked),
+        "personal_notes": [{"about": names.get(n.target_id), "alias": n.alias, "note": n.note} for n in notes],
+        "reminders": [{"text": r.text, "remind_at": _iso(r.remind_at), "fired_at": _iso(r.fired_at)} for r in reminders],
+        "moderation_record": [
+            {"kind": e.kind, "text": e.text, "created_at": _iso(e.created_at)} for e in events
+        ],
+        "reports_filed_count": len(reports_filed),
+    }

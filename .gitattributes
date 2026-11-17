@@ -1,0 +1,5 @@
+# Скрипты для сервера (Linux) — всегда с переводами строк LF, даже на Windows
+*.sh text eol=lf
+deploy/* text eol=lf
+*.bat text eol=crlf
+*.png binary

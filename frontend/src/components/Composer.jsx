@@ -1,0 +1,201 @@
+import MentionField from "./Mentions.jsx";
+import { useRef, useState } from "react";
+import { api } from "../api.js";
+import { useAuth } from "../auth.jsx";
+import { AudienceSelect } from "../audience.jsx";
+import { usePhotoUploads } from "../hooks/usePhotoUploads.js";
+import { useVideoUpload } from "../hooks/useVideoUpload.js";
+import AttachList from "./AttachList.jsx";
+import { ExpressionPicker, ExpressionToggle, useInsertAtCursor } from "./ExpressionPicker.jsx";
+import Avatar from "./Avatar.jsx";
+import { CloseIcon, ImageIcon, VideoIcon } from "./Icons.jsx";
+
+const MAX_LENGTH = 4000;
+
+// Поле «Что у вас нового?» над лентой, на своей стене и на стене сообщества
+// (communityId). avatarUser — чей аватар показать слева (по умолчанию свой).
+export default function Composer({ onCreated, communityId = null, placeholder, avatarUser, forum = false }) {
+  const { me } = useAuth();
+  const [anonymous, setAnonymous] = useState(false);
+  const [text, setText] = useState("");
+  const [title, setTitle] = useState("");
+  const [sending, setSending] = useState(false);
+  const [sendError, setSendError] = useState(null);
+  const [dragOver, setDragOver] = useState(false);
+  const fileInput = useRef(null);
+  const uploads = usePhotoUploads(10);
+  const clip = useVideoUpload();
+  const videoInput = useRef(null);
+  const [audience, setAudience] = useState("followers");
+  // Видео — только в личных записях и без фото: оно видно лишь своим
+  const videoAllowed = !communityId;
+  const textarea = useRef(null);
+  const [picker, setPicker] = useState(false);
+  const pickerToggle = useRef(null);
+  const insert = useInsertAtCursor(textarea, text, setText);
+
+  const value = text.trim();
+  const hasVideo = Boolean(clip.video);
+  const mediaIds = hasVideo ? (clip.mediaId ? [clip.mediaId] : []) : uploads.mediaIds;
+  const canSend = (forum ? title.trim() && value : value || mediaIds.length > 0) && !uploads.uploading && !clip.busy && !sending;
+  const error = sendError || uploads.error || clip.error;
+
+  async function submit(e) {
+    e?.preventDefault();
+    if (!canSend) return;
+    setSending(true);
+    setSendError(null);
+    try {
+      const post = forum
+        ? await api.createForum({ title: title.trim(), description: value, media_ids: mediaIds, anonymous })
+        : await api.createPost(value, null, mediaIds, communityId, hasVideo ? audience : null, title.trim());
+      uploads.clear();
+      clip.clear();
+      setText("");
+      setTitle("");
+      onCreated(post);
+    } catch (err) {
+      setSendError(err.message);
+    } finally {
+      setSending(false);
+    }
+  }
+
+  return (
+    <form
+      className={`card card-pad composer ${dragOver ? "drag-over" : ""}`}
+      onSubmit={submit}
+      onDragOver={(e) => {
+        if (e.dataTransfer.types.includes("Files")) {
+          e.preventDefault();
+          setDragOver(true);
+        }
+      }}
+      onDragLeave={() => setDragOver(false)}
+      onDrop={(e) => {
+        e.preventDefault();
+        setDragOver(false);
+        const files = [...e.dataTransfer.files];
+        const vid = files.find((f) => f.type.startsWith("video/"));
+        if (vid && videoAllowed && !uploads.photos.length) clip.add(vid);
+        else uploads.addFiles(files);
+      }}
+    >
+      {!forum && <Avatar user={avatarUser || me} size={40} />}
+      <div className="composer-main">
+        <MentionField as="input"
+          className="input composer-title"
+          aria-label={forum ? "Название форума" : "Название записи"}
+          placeholder={forum ? "Название форума" : "Название (необязательно)"}
+          required={forum}
+          value={title}
+          maxLength={forum ? 64 : 120}
+          onChange={(e) => setTitle(e.target.value)}
+        />
+        <MentionField
+          ref={textarea}
+          className="textarea"
+          aria-label={forum ? "Описание форума" : undefined}
+          placeholder={forum ? "Описание форума" : placeholder || "Что у вас нового?"}
+          required={forum}
+          value={text}
+          maxLength={MAX_LENGTH}
+          onChange={(e) => setText(e.target.value)}
+          onPaste={(e) => {
+            // Вставка скриншота из буфера обмена (Ctrl+V)
+            if (e.clipboardData.files.length) {
+              e.preventDefault();
+              uploads.addFiles(e.clipboardData.files);
+            }
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) submit(e);
+          }}
+        />
+
+        <AttachList photos={uploads.photos} onRemove={uploads.remove} />
+        {clip.video && (
+          <div className="attach-video">
+            <video src={clip.video.preview} muted playsInline preload="metadata" />
+            <span className="attach-video-status">
+              {clip.video.status === "uploading" && "Загружаем видео…"}
+              {clip.video.status === "processing" && "Сжимаем видео…"}
+              {clip.video.status === "done" && "Видео готово"}
+              {clip.video.status === "error" && "Ошибка"}
+            </span>
+            {clip.busy && <span className="attach-spinner" />}
+            <button type="button" className="attach-remove" onClick={clip.clear} aria-label="Убрать видео">
+              <CloseIcon size={14} />
+            </button>
+          </div>
+        )}
+        {forum && <label className="row-gap forum-anonymous">
+          <input type="checkbox" checked={anonymous} onChange={(e) => setAnonymous(e.target.checked)} />
+          Скрыть имя автора форума
+        </label>}
+        {forum && anonymous && <p className="small muted">В чате сообщения будут подписаны вашим именем.</p>}
+        {hasVideo && !forum && (
+          <div className="composer-audience">
+            <AudienceSelect value={audience} onChange={setAudience} />
+            <span className="muted small">Видео видят только свои, в рекомендации оно не попадает</span>
+          </div>
+        )}
+        {error && <div className="alert alert-error">{error}</div>}
+
+        <div className="composer-foot">
+          <div className="composer-tools">
+            <button
+              type="button"
+              className="action"
+              onClick={() => fileInput.current.click()}
+              disabled={uploads.full || hasVideo}
+              title="Прикрепить фото"
+            >
+              <ImageIcon size={18} /> <span className="action-label">Фото</span>
+            </button>
+            {videoAllowed && (
+              <button
+                type="button"
+                className="action"
+                onClick={() => videoInput.current.click()}
+                disabled={hasVideo || uploads.photos.length > 0}
+                title="Видео до минуты — только для подписчиков и друзей"
+              >
+                <VideoIcon size={18} /> <span className="action-label">Видео</span>
+              </button>
+            )}
+            <ExpressionToggle ref={pickerToggle} open={picker} onClick={() => setPicker((v) => !v)} />
+            {picker && <ExpressionPicker anchorRef={pickerToggle} preferBelow gifs={false} onEmoji={insert} onClose={() => setPicker(false)} />}
+            <input
+              ref={fileInput}
+              type="file"
+              accept="image/*"
+              multiple
+              hidden
+              onChange={(e) => {
+                uploads.addFiles(e.target.files);
+                e.target.value = ""; // чтобы можно было выбрать тот же файл ещё раз
+              }}
+            />
+            <input
+              ref={videoInput}
+              type="file"
+              accept="video/*"
+              hidden
+              onChange={(e) => {
+                clip.add(e.target.files[0]);
+                e.target.value = "";
+              }}
+            />
+            <span className="muted composer-hint">
+              {text.length > MAX_LENGTH - 500 ? `${text.length} / ${MAX_LENGTH}` : "Ctrl+Enter — опубликовать"}
+            </span>
+          </div>
+          <button className="btn btn-primary" disabled={!canSend}>
+            {sending ? "Публикуем…" : uploads.uploading ? "Загружаем фото…" : clip.busy ? "Готовим видео…" : "Опубликовать"}
+          </button>
+        </div>
+      </div>
+    </form>
+  );
+}

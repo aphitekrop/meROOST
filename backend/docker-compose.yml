@@ -1,0 +1,21 @@
+# Необязательно для старта: по умолчанию бэкенд работает на SQLite.
+# Запуск PostgreSQL и Redis:  docker compose up -d
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: socnet
+      POSTGRES_PASSWORD: socnet
+      POSTGRES_DB: socnet
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  redis:  # понадобится для мессенджера (онлайн-статусы, рассылка событий)
+    image: redis:7
+    ports:
+      - "6379:6379"
+
+volumes:
+  pgdata:

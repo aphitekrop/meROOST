@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#ffffff" />
+    <meta name="description" content="Roost — лента, сообщения и сообщества для своих" />
+    <!-- Сайт сам поддерживает тёмную тему: браузер не должен перекрашивать его автоматически -->
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      // Ставим тему до загрузки стилей, чтобы страница не мигала белым.
+      try {
+        var t = localStorage.getItem("socnet_theme");
+        if (t !== "light" && t !== "dark") {
+          t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        document.documentElement.dataset.theme = t;
+        document.querySelector('meta[name="theme-color"]').content = t === "dark" ? "#152031" : "#ffffff";
+      } catch (e) {}
+    </script>
+    <!-- Приложение на телефоне: иконка, имя, полноэкранный режим -->
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="/icons/favicon.svg" />
+    <link rel="icon" type="image/png" href="/icons/favicon-64.png" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Roost" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <title>Roost</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+*.db
+.pytest_cache/
+node_modules/
+uploads/
+vapid.json
+deploy/server.txt
+
+*.db-shm
+*.db-wal
+*.db-journal

@@ -1,0 +1,385 @@
+import { useCallback, useEffect, useState } from "react";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import { api } from "../api.js";
+import { useAuth } from "../auth.jsx";
+import Avatar from "../components/Avatar.jsx";
+import AvatarUploader from "../components/AvatarUploader.jsx";
+import Composer from "../components/Composer.jsx";
+import { Choice, Menu, Switch } from "../components/Controls.jsx";
+import { SettingsIcon } from "../components/Icons.jsx";
+import Modal from "../components/Modal.jsx";
+import PostList from "../components/PostList.jsx";
+import { useReport } from "../components/Report.jsx";
+import { useToast } from "../components/Toast.jsx";
+import { usePostList } from "../hooks/usePostList.js";
+import { KindBadge, membersText } from "./CommunitiesPage.jsx";
+import UserName from "../components/UserName.jsx";
+
+const ROLE_LABELS = { owner: "владелец", admin: "администратор" };
+
+function EditCommunityForm({ community, onSaved, onCancel }) {
+  const [form, setForm] = useState({ name: community.name, description: community.description });
+  const [error, setError] = useState(null);
+  const [saving, setSaving] = useState(false);
+  const set = (field) => (e) => setForm({ ...form, [field]: e.target.value });
+
+  async function submit(e) {
+    e.preventDefault();
+    setSaving(true);
+    try {
+      onSaved(
+        await api.updateCommunity(community.slug, {
+          name: form.name.trim(),
+          description: form.description.trim(),
+        })
+      );
+    } catch (err) {
+      setError(err.message);
+      setSaving(false);
+    }
+  }
+
+  return (
+    <form className="edit-form" onSubmit={submit}>
+      <label className="field">
+        <span className="field-label">Название</span>
+        <input className="input" required maxLength={64} value={form.name} onChange={set("name")} />
+      </label>
+      <label className="field">
+        <span className="field-label">Описание</span>
+        <textarea className="textarea" rows={3} maxLength={1000} value={form.description} onChange={set("description")} />
+      </label>
+      {error && <div className="alert alert-error">{error}</div>}
+      <div className="row-gap">
+        <button className="btn btn-primary" disabled={saving}>
+          {saving ? "Сохраняем…" : "Сохранить"}
+        </button>
+        <button type="button" className="btn btn-ghost" onClick={onCancel}>
+          Отмена
+        </button>
+      </div>
+    </form>
+  );
+}
+
+function MembersTab({ community }) {
+  const { me } = useAuth();
+  const toast = useToast();
+  const [members, setMembers] = useState(null);
+  const myRole = community.my_role;
+
+  const load = useCallback(() => {
+    api
+      .communityMembers(community.slug)
+      .then(setMembers)
+      .catch((e) => toast(e.message));
+  }, [community.slug, toast]);
+  useEffect(load, [load]);
+
+  async function act(fn, done) {
+    try {
+      await fn();
+      toast(done);
+      load();
+    } catch (e) {
+      toast(e.message);
+    }
+  }
+
+  if (!members) return <div className="spinner" />;
+
+  return (
+    <section className="card">
+      <ul className="member-list">
+        {members.map(({ user, role }) => {
+          const isMe = user.id === me.id;
+          const canSetRole = myRole === "owner" && role !== "owner";
+          const canRemove =
+            !isMe && role !== "owner" && (myRole === "owner" || (myRole === "admin" && role === "member"));
+          return (
+            <li key={user.id} className="member">
+              <Link to={`/u/${user.username}`} className="member-user">
+                <Avatar user={user} size={40} />
+                <div>
+                  <div className="name"><UserName user={user} /></div>
+                  <div className="handle">
+                    @{user.username}
+                    {ROLE_LABELS[role] && <span className="role-badge">{ROLE_LABELS[role]}</span>}
+                  </div>
+                </div>
+              </Link>
+              <div className="member-actions">
+                {canSetRole && (
+                  <button
+                    className="btn btn-ghost btn-sm"
+                    onClick={() =>
+                      act(
+                        () => api.setCommunityRole(community.slug, user.username, role === "admin" ? "member" : "admin"),
+                        role === "admin" ? "Права администратора сняты" : "Назначен администратором"
+                      )
+                    }
+                  >
+                    {role === "admin" ? "Снять админа" : "Сделать админом"}
+                  </button>
+                )}
+                {canRemove && (
+                  <button
+                    className="btn btn-ghost btn-sm danger-text"
+                    onClick={() =>
+                      window.confirm(`Исключить ${user.display_name}?`) &&
+                      act(() => api.removeCommunityMember(community.slug, user.username), "Участник исключён")
+                    }
+                  >
+                    Исключить
+                  </button>
+                )}
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
+// Настройки сообщества: мои (показывать в ленте) и для админов (комментарии, удаление)
+function CommunitySettingsModal({ community, onClose, onChanged }) {
+  const { me } = useAuth();
+  const toast = useToast();
+  const navigate = useNavigate();
+  const isAdmin = community.my_role === "owner" || community.my_role === "admin";
+
+  const isForum = community.kind === "forum";
+  const canDelete = community.my_role === "owner" || (isForum && ["moderator", "admin"].includes(me.role));
+
+  async function run(fn, done) {
+    try {
+      const result = await fn();
+      if (result) onChanged(result);
+      if (done) toast(done);
+    } catch (e) {
+      toast(e.message);
+    }
+  }
+
+  return (
+    <Modal title="Настройки сообщества" onClose={onClose}>
+      <div className="group-info">
+        {community.my_role && (
+          <Switch
+            label="Показывать записи в моей ленте"
+            hint="Можно скрыть из ленты, оставаясь участником."
+            checked={community.show_in_feed}
+            onChange={(v) => run(() => api.communitySettings(community.slug, { show_in_feed: v }), "Сохранено")}
+          />
+        )}
+        {isAdmin && (
+          <Choice
+            label="Кто может комментировать"
+            value={community.comments_policy}
+            options={[["everyone", "Все"], ["members", "Участники"], ["nobody", "Никто"]]}
+            onChange={(v) => run(() => api.updateCommunity(community.slug, { comments_policy: v }), "Сохранено")}
+          />
+        )}
+        {canDelete && (
+          <button
+            className="btn btn-soft danger-text self-start"
+            onClick={() => {
+              const answer = window.prompt(`Удалить ${isForum ? "форум" : "сообщество"} со всеми записями? Введите его адрес «${community.slug}» для подтверждения.`);
+              if (answer?.trim().toLowerCase() !== community.slug) return;
+              api
+                .deleteCommunity(community.slug)
+                .then(() => {
+                  toast(isForum ? "Форум удалён" : "Сообщество удалено");
+                  navigate(isForum ? "/?tab=forums" : "/communities", { replace: true });
+                })
+                .catch((e) => toast(e.message));
+            }}
+          >
+            {isForum ? "Удалить форум" : "Удалить сообщество"}
+          </button>
+        )}
+      </div>
+    </Modal>
+  );
+}
+
+export default function CommunityPage() {
+  const { me } = useAuth();
+  const { slug } = useParams();
+  const toast = useToast();
+  const report = useReport();
+  const [community, setCommunity] = useState(null);
+  const [notFound, setNotFound] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [tab, setTab] = useState("posts");
+  const [showSettings, setShowSettings] = useState(false);
+  const list = usePostList((startFrom) => api.communityPosts(slug, startFrom), [slug]);
+
+  useEffect(() => {
+    let alive = true;
+    setCommunity(null);
+    setNotFound(false);
+    setEditing(false);
+    setTab("posts");
+    api
+      .community(slug)
+      .then((c) => alive && setCommunity(c))
+      .catch((e) => alive && (e.status === 404 ? setNotFound(true) : toast(e.message)));
+    return () => {
+      alive = false;
+    };
+  }, [slug, toast]);
+
+  async function toggleJoin() {
+    setBusy(true);
+    try {
+      setCommunity(await (community.my_role ? api.leaveCommunity(slug) : api.joinCommunity(slug)));
+    } catch (e) {
+      toast(e.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (notFound) {
+    return (
+      <div className="card empty">
+        <h3>Сообщество не найдено</h3>
+        <p>
+          <Link to="/communities">К списку сообществ</Link>
+        </p>
+      </div>
+    );
+  }
+  if (!community) return <div className="spinner" />;
+
+  const isAdmin = community.my_role === "owner" || community.my_role === "admin";
+  const asUser = { avatar_url: community.avatar_url, display_name: community.name };
+  const isChannel = community.kind === "channel";
+
+  return (
+    <>
+      <section className="card">
+        <div className="profile-cover" />
+        <div className="profile-body">
+          <div className="profile-top">
+            <AvatarUploader
+              user={asUser}
+              disabled={!isAdmin}
+              upload={(file) => api.uploadCommunityAvatar(slug, file)}
+              onUploaded={setCommunity}
+            />
+            <div className="row-gap">
+              {isAdmin && !editing && (
+                <button className="btn btn-soft" onClick={() => setEditing(true)}>
+                  Редактировать
+                </button>
+              )}
+              {(community.my_role || (community.kind === "forum" && ["moderator", "admin"].includes(me.role))) && (
+                <button
+                  className="btn btn-soft icon-btn btn-round"
+                  onClick={() => setShowSettings(true)}
+                  title="Настройки сообщества"
+                  aria-label="Настройки сообщества"
+                >
+                  <SettingsIcon size={18} />
+                </button>
+              )}
+              {community.my_role === "owner" ? (
+                <span className="btn btn-soft is-static">Вы владелец</span>
+              ) : (
+                <button
+                  className={`btn ${community.my_role ? "btn-soft" : "btn-primary"}`}
+                  onClick={toggleJoin}
+                  disabled={busy}
+                >
+                  {community.my_role
+                    ? isChannel ? "Вы подписаны" : "Вы участник"
+                    : isChannel ? "Подписаться" : "Вступить"}
+                </button>
+              )}
+              {community.my_role !== "owner" && (
+                <Menu label="Действия" items={[{ label: "Пожаловаться", onClick: () => report("community", community.id) }]} />
+              )}
+            </div>
+          </div>
+
+          {editing ? (
+            <EditCommunityForm
+              community={community}
+              onSaved={(c) => {
+                setCommunity(c);
+                setEditing(false);
+                toast("Сохранено");
+              }}
+              onCancel={() => setEditing(false)}
+            />
+          ) : (
+            <>
+              <div className="profile-name">
+                <h1>{community.name}</h1>
+                <span className="muted">
+                  @{community.slug} · <KindBadge kind={community.kind} />
+                </span>
+              </div>
+              {community.description && <p className="profile-bio">{community.description}</p>}
+            </>
+          )}
+          <div className="stats">
+            <button className="stat stat-btn" onClick={() => setTab("members")}>
+              <b>{community.members_count}</b>
+              <span>{membersText(community.members_count, community.kind).replace(/^\d+ /, "")}</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <div className="tabs card" role="tablist">
+        <button className={`tab ${tab === "posts" ? "active" : ""}`} onClick={() => setTab("posts")}>
+          {community.kind === "forum" ? "Темы" : "Записи"}
+        </button>
+        <button className={`tab ${tab === "members" ? "active" : ""}`} onClick={() => setTab("members")}>
+          {isChannel ? "Подписчики" : "Участники"}
+        </button>
+      </div>
+
+      {showSettings && (
+        <CommunitySettingsModal
+          community={community}
+          onClose={() => setShowSettings(false)}
+          onChanged={setCommunity}
+        />
+      )}
+
+      {tab === "members" ? (
+        <MembersTab community={community} />
+      ) : (
+        <>
+          {community.can_post && (
+            <Composer
+              communityId={community.id}
+              avatarUser={isChannel ? asUser : undefined}
+              placeholder={community.kind === "forum" ? "Начать обсуждение…" : isChannel ? "Новая публикация в канале" : "Написать в сообщество…"}
+              onCreated={(post) => list.setItems((prev) => [post, ...prev])}
+            />
+          )}
+          {!community.my_role && !isChannel && (
+            <div className="card card-pad muted center">Вступите в группу, чтобы писать на её стене.</div>
+          )}
+          <PostList
+            list={list}
+            viewSource="community"
+            empty={
+              <div className="card empty">
+                <h3>Записей пока нет</h3>
+                <p>{community.can_post ? "Опубликуйте первую запись." : "Здесь появятся записи сообщества."}</p>
+              </div>
+            }
+          />
+        </>
+      )}
+    </>
+  );
+}
