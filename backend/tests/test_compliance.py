@@ -82,7 +82,7 @@ def test_failed_erasure_is_retried(monkeypatch):
             await erasure.drain(db)
             assert await db.get(FileDeletion, job.id) is not None
             monkeypatch.setattr(storage, 'delete_rel', real_delete)
-            await erasure.drain(db)
+            await erasure.drain(db, retry_now=True)
             assert await db.get(FileDeletion, job.id) is None
     asyncio.run(run())
     assert not (storage.media_root() / rel).exists()

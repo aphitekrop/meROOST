@@ -275,15 +275,11 @@ async def export_my_data(
 async def delete_account(data: PasswordConfirm, me: CurrentUser, db: DB):
     """Удалить аккаунт со всеми записями, сообщениями и подписками. Необратимо."""
     _check_password(me, data.password)
-    await db.execute(delete(Conversation).where(Conversation.id.in_(
-        select(Forum.conversation_id).where(Forum.author_id == me.id)
-    )))
     user_id = me.id
-    await erasure.queue_user_files(db, me)
-    await db.delete(me)
-    await db.commit()
+    receipt = await erasure.erase_user(db, me)
     await manager.drop_user(user_id)
     await erasure.drain(db)
+    return Response(status_code=204, headers={"X-Erasure-Receipt": receipt.id, "Cache-Control": "no-store"})
 
 
 # ---------- Чёрный список ----------

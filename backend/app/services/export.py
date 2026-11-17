@@ -25,6 +25,8 @@ from app.models import (
     ModEvent,
     Post,
     ProfileField,
+    PrivacyRequest,
+    PrivacyRequestEvent,
     Report,
     RoostReminder,
     Story,
@@ -104,6 +106,9 @@ async def build_export(db: AsyncSession, user: User, scope: str) -> dict:
         )
     ).all()
     media = (await db.scalars(select(Media).where(Media.owner_id == user.id))).all()
+    privacy_requests = (await db.scalars(select(PrivacyRequest).where(PrivacyRequest.user_id == user.id))).all()
+    privacy_events = (await db.scalars(select(PrivacyRequestEvent).where(
+        PrivacyRequestEvent.request_id.in_([r.id for r in privacy_requests])).order_by(PrivacyRequestEvent.id))).all()
     reports_filed = (await db.scalars(select(Report).where(Report.reporter_id == user.id))).all()
     names = await _usernames(db, [*following, *followers, *blocked, *(n.target_id for n in notes)])
 
@@ -178,6 +183,11 @@ async def build_export(db: AsyncSession, user: User, scope: str) -> dict:
         "moderation_record": [
             {"kind": e.kind, "text": e.text, "created_at": _iso(e.created_at)} for e in events
         ],
+        "privacy_requests": [{"id": r.id, "kind": r.kind, "details": r.details, "contact": r.contact,
+                              "status": r.status, "response": r.response, "due_at": _iso(r.due_at),
+                              "created_at": _iso(r.created_at), "extension_reason": r.extension_reason} for r in privacy_requests],
+        "privacy_request_history": [{"request_id": e.request_id, "status": e.status, "message": e.message,
+                                     "created_at": _iso(e.created_at)} for e in privacy_events],
         "reports_filed_count": len(reports_filed),
         "reports_filed": [{"id": x.id, "target_type": x.target_type, "target_id": x.target_id,
                           "reason": x.reason, "comment": x.comment} for x in reports_filed],

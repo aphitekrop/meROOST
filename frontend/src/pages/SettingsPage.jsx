@@ -1,3 +1,4 @@
+import PrivacyRequests from "../components/PrivacyRequests.jsx";
 import UsernameAvailability, { useUsernameAvailability } from "../components/UsernameAvailability.jsx";
 import { useCallback, useEffect, useState } from "react";
 import { Link, NavLink, Navigate, useNavigate, useParams } from "react-router-dom";
@@ -1001,7 +1002,8 @@ function SecuritySection() {
           fields={[{ name: "password", label: "Пароль для подтверждения", type: "password", autoComplete: "current-password" }]}
           onSubmit={async ({ password }) => {
             if (!window.confirm("Точно удалить аккаунт? Восстановить его будет невозможно.")) return;
-            await api.deleteAccount(password);
+            const result = await api.deleteAccount(password);
+            if (result?.receipt) window.alert(`Аккаунт удалён. Сохраните номер квитанции: ${result.receipt}`);
             logout();
             navigate("/login", { replace: true });
           }}
@@ -1061,10 +1063,11 @@ function DataSection() {
         <ul className="data-rights">
           <li>Исправить данные — «Профиль» и «Анкета».</li>
           <li>Убрать почту и отозвать согласие — «Аккаунт», «Анкета», «Уведомления».</li>
-          <li>Удалить аккаунт и все его данные — «Безопасность».</li>
+          <li>Удалить аккаунт — «Безопасность»; резервные копии очищаются отдельно по регламенту.</li>
           <li>Вопрос или возражение по обработке данных — чат поддержки Roost.</li>
         </ul>
       </Section>
+      <PrivacyRequests />
     </>
   );
 }

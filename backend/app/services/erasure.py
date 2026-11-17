@@ -5,15 +5,21 @@
 """
 import asyncio
 import logging
-from sqlalchemy import or_, select
+from datetime import timedelta
+from uuid import uuid4
+from sqlalchemy import delete, or_, select
 from app.db import SessionLocal
-from app.models import Community, Conversation, FileDeletion, Media, User
+from app.models import Community, Conversation, ErasureReceipt, FileDeletion, Forum, Media, User, utcnow
 from app.services import storage
 
 log = logging.getLogger("uvicorn.error")
 
 
-async def queue_user_files(db, user):
+async def queue_user_files(db, user, receipt=None):
+    if receipt is None:
+        receipt = ErasureReceipt(id=uuid4().hex, account_id=user.id, account_created_at=user.created_at)
+        db.add(receipt)
+    await db.flush()
     media = (await db.scalars(select(Media).where(Media.owner_id == user.id))).all()
     paths = {p for item in media for p in (item.path, item.poster_path) if p}
     # Аватар и обложка хранятся отдельно от таблицы media.
@@ -30,9 +36,21 @@ async def queue_user_files(db, user):
             if not any((other_media, other_user, shared, conversation)):
                 paths.add(rel)
     for path in paths:
-        db.add(FileDeletion(path=path, area="media"))
+        db.add(FileDeletion(path=path, area="media", receipt_id=receipt.id))
     for item in media:
-        db.add(FileDeletion(path=f"{item.id}.src", area="video_tmp"))
+        db.add(FileDeletion(path=f"{item.id}.src", area="video_tmp", receipt_id=receipt.id))
+
+    return receipt
+
+
+async def erase_user(db, user, receipt=None):
+    # Все записи БД и задания файлов фиксируются одной транзакцией.
+    receipt = await queue_user_files(db, user, receipt)
+    await db.execute(delete(Conversation).where(Conversation.id.in_(
+        select(Forum.conversation_id).where(Forum.author_id == user.id))))
+    await db.delete(user)
+    await db.commit()
+    return receipt
 
 
 def _remove(job):
@@ -46,12 +64,18 @@ def _remove(job):
         raise ValueError("Неизвестное хранилище")
 
 
-async def drain(db):
-    jobs = (await db.scalars(select(FileDeletion).order_by(FileDeletion.id).limit(500))).all()
+async def drain(db, *, retry_now=False):
+    stmt = select(FileDeletion)
+    if not retry_now:
+        stmt = stmt.where(or_(FileDeletion.next_attempt_at.is_(None), FileDeletion.next_attempt_at <= utcnow()))
+    jobs = (await db.scalars(stmt.order_by(FileDeletion.attempts, FileDeletion.id).limit(500))).all()
     for job in jobs:
         try:
             await asyncio.to_thread(_remove, job)
-        except OSError:
+        except (OSError, ValueError) as exc:
+            job.attempts += 1
+            job.last_error = type(exc).__name__  # без содержимого, имён и путей в журнале
+            job.next_attempt_at = utcnow() + timedelta(seconds=min(3600, 60 * 2 ** min(job.attempts - 1, 6)))
             log.warning("Не удалось удалить файл: задание %s будет повторено", job.id)
             continue
         await db.delete(job)

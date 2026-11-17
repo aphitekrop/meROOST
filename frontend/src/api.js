@@ -1,3 +1,4 @@
+import { HTTP_ERRORS } from "./httpErrors.js";
 // Всё общение с бэкендом — здесь. Компоненты вызывают api.xxx() и не думают о fetch.
 import { API_URL } from "./config.js";
 import { cleanDeep } from "./textSafe.js";
@@ -75,7 +76,7 @@ function errorMessage(data, status) {
       })
       .join("; ");
   }
-  return `Ошибка сервера (${status})`;
+  return `${HTTP_ERRORS[status] || "Не удалось выполнить запрос"} (HTTP ${status})`;
 }
 
 async function request(path, { method = "GET", body, form, formData, params } = {}) {
@@ -108,7 +109,10 @@ async function request(path, { method = "GET", body, form, formData, params } = 
     throw new ApiError(0, "Сервер недоступен. Проверьте, что бэкенд запущен.");
   }
 
-  if (response.status === 204) return null;
+  if (response.status === 204) {
+    const receipt = response.headers.get("X-Erasure-Receipt");
+    return receipt ? { receipt } : null;
+  }
   const data = await response.json().catch(() => null);
   if (!response.ok) {
     if (response.status === 401 && token) onUnauthorized();
@@ -161,6 +165,14 @@ function stickerForm(files, name) {
 }
 
 export const api = {
+  privacyRequests: () => request("/privacy/requests"),
+  privacyRequestCreate: (body) => request("/privacy/requests", { method: "POST", body }),
+  privacyRequestReply: (id, body) => request(`/privacy/requests/${encodeURIComponent(id)}/reply`, { method: "POST", body }),
+  privacyRequestQueue: () => request("/privacy/admin/requests"),
+  privacyRequestUpdate: (id, body) => request(`/privacy/admin/requests/${encodeURIComponent(id)}`, { method: "PATCH", body }),
+  privacyCleanup: () => request("/privacy/admin/cleanup"),
+  privacyCleanupRetry: () => request("/privacy/admin/cleanup/retry", { method: "POST" }),
+
   forums: (before) => request("/forums", { params: { before } }),
   forum: (id) => request(`/forums/${id}`),
   deleteForum: (id) => request(`/forums/${id}`, { method: "DELETE" }),

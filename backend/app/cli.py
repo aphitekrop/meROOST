@@ -3,6 +3,10 @@
     python -m app.cli make-admin ivan        — сделать ivan администратором
     python -m app.cli make-moderator ivan    — сделать модератором
     python -m app.cli unban ivan             — снять блокировку
+    python -m app.cli privacy-requests-purge 2026-01-01 [--apply] — очистка закрытых обращений
+    python -m app.cli privacy-ledger-export /secure/ledger.json — сохранить журнал отдельно от копии
+    python -m app.cli privacy-ledger-replay /secure/ledger.json — проверить восстановленную БД
+    python -m app.cli privacy-ledger-replay /secure/ledger.json --apply — повторить удаления
     python -m app.cli gen-secret             — случайный JWT_SECRET для .env
     python -m app.cli gen-key                — ключ шифрования DATA_KEYS для .env
     python -m app.cli reencrypt              — зашифровать старые данные текущим ключом
@@ -138,6 +142,26 @@ def main() -> None:
         print(__doc__)
         return
     cmd = args[0]
+    if cmd == "privacy-requests-purge" and len(args) >= 2:
+        from datetime import datetime
+        from app.services.privacy_records import purge_closed
+        async def run_purge():
+            await upgrade_database()
+            print(await purge_closed(datetime.fromisoformat(args[1]), apply="--apply" in args[2:]))
+            await engine.dispose()
+        asyncio.run(run_purge())
+        return
+    if cmd in ("privacy-ledger-export", "privacy-ledger-replay") and len(args) >= 2:
+        from app.services.erasure_ledger import export_ledger, replay_ledger
+        async def run_ledger():
+            await upgrade_database()
+            if cmd == "privacy-ledger-export":
+                print(f"Экспортировано квитанций: {await export_ledger(args[1])}")
+            else:
+                print(await replay_ledger(args[1], apply="--apply" in args[2:]))
+            await engine.dispose()
+        asyncio.run(run_ledger())
+        return
     if cmd == "gen-secret":
         print(f"JWT_SECRET={secrets.token_urlsafe(48)}")
     elif cmd == "gen-key":

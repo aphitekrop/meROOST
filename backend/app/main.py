@@ -33,7 +33,7 @@ from app.services import archive as archive_service
 from app.services import roost as roost_service
 from app.services import roost_assistant
 from app.services import video_queue, erasure
-from app.routers import forums, roost, stickers, wall, files
+from app.routers import forums, roost, stickers, wall, files, privacy_requests
 
 log = logging.getLogger("uvicorn.error")
 
@@ -66,7 +66,7 @@ async def lifespan(_: FastAPI):
 
 
 VERSION = "0.3"
-BUILD_ID = "roost-0.3"
+BUILD_ID = "roost-0.3-privacy"
 
 app = FastAPI(title="Roost API", version=VERSION, lifespan=lifespan)
 
@@ -78,6 +78,7 @@ app.add_middleware(
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
+    expose_headers=["X-Erasure-Receipt"],
 )
 
 
@@ -123,6 +124,7 @@ app.include_router(ws.router)
 
 # Загруженные фото отдаются по адресу /files/...
 app.include_router(files.router)
+app.include_router(privacy_requests.router)
 
 
 @app.get("/health", tags=["Служебное"])

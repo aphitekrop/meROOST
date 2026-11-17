@@ -1,3 +1,4 @@
+import HttpErrorsPage from "./pages/HttpErrorsPage.jsx";
 import { Navigate, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "./auth.jsx";
 import Modal from "./components/Modal.jsx";
@@ -68,6 +69,7 @@ export default function App() {
         <Route path="/register" element={me ? <Navigate to={destination} replace /> : <RegisterPage />} />
         <Route path="/recover" element={me ? <Navigate to="/" replace /> : <RecoverPage />} />
         {import.meta.env.DEV && <Route path="/diagnostics" element={<DiagnosticsPage />} />}
+        <Route path="/help/errors" element={<HttpErrorsPage />} />
         <Route path="/terms" element={<TermsPage />} />
         <Route path="/legal-contact" element={<LegalContactPage />} />
         <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
