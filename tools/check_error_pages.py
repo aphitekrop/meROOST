@@ -60,7 +60,8 @@ def main():
                     break
                 except OSError:
                     time.sleep(.05)
-            status, _, body = request('/settings/data?example=1')
+            status, headers, body = request('/settings/data?example=1')
+            assert 'must-revalidate' in headers['Cache-Control']
             assert status == 200 and b'<div id="root"' in body, (status, body[:300])
             assert not state['credentials'], 'health must not forward credentials'
             status, _, body = request('/api/private', 'application/json')

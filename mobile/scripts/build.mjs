@@ -16,7 +16,7 @@ function run(command, args, cwd = root) {
 run(process.execPath, ['scripts/configure.mjs']);
 run(process.platform === 'win32' ? 'npx.cmd' : 'npx', ['cap', 'sync', 'android']);
 run(process.platform === 'win32' ? 'gradlew.bat' : './gradlew', [mode === 'beta' ? 'assembleDebug' : 'assembleRelease', 'testDebugUnitTest', 'lint', '--no-daemon'], resolve(root, 'android'));
-const versionCode = Number(process.env.ROOST_VERSION_CODE || 3);
+const versionCode = Number(process.env.ROOST_VERSION_CODE || 4);
 if (!Number.isSafeInteger(versionCode) || versionCode < 1) throw new Error('Invalid ROOST_VERSION_CODE');
 const variant = mode === 'beta' ? 'debug' : 'release';
 const out = resolve(root, '../frontend/public/android');

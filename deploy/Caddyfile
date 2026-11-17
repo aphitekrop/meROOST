@@ -105,6 +105,14 @@
 		}
 	}
 
+	# HTML must revalidate; hashed assets and error handlers keep their own policies.
+	@htmlDocument {
+		method GET HEAD
+		header Accept *text/html*
+		not path /api/* /android/* /errors/*
+	}
+	header @htmlDocument ?Cache-Control "no-cache, max-age=0, must-revalidate"
+
 	# Service worker и манифест должны обновляться сразу — без кеша
 	@pwa path /sw.js /manifest.webmanifest
 	header @pwa Cache-Control "no-cache"

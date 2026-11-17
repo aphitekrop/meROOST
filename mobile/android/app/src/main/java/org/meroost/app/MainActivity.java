@@ -8,6 +8,9 @@ import android.webkit.PermissionRequest;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebView;
+import android.webkit.WebSettings;
+import androidx.webkit.WebViewCompat;
+import androidx.webkit.WebViewFeature;
 import androidx.activity.OnBackPressedCallback;
 import com.getcapacitor.BridgeActivity;
 import com.getcapacitor.BridgeWebChromeClient;
@@ -16,6 +19,7 @@ import java.util.Arrays;
 
 public class MainActivity extends BridgeActivity {
     private AppUpdates updates;
+    private boolean shellReloaded;
     boolean trusted(String url) {
         return OriginPolicy.trusted(url, bridge.getConfig().getServerUrl());
     }
@@ -28,9 +32,24 @@ public class MainActivity extends BridgeActivity {
         updates = new AppUpdates(this);
         openPush(getIntent());
         WebView view = bridge.getWebView();
+        // HTTP cache is disposable; cookies, localStorage and IndexedDB remain intact.
+        view.getSettings().setCacheMode(WebSettings.LOAD_NO_CACHE);
+        view.clearCache(true);
         view.getSettings().setAllowFileAccess(false);
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
+            WebViewCompat.addDocumentStartJavaScript(view, ShellRecovery.blockRegistration(),
+                java.util.Collections.singleton(bridge.getConfig().getServerUrl()));
+        }
         view.getSettings().setJavaScriptCanOpenWindowsAutomatically(false);
         view.setWebViewClient(new BridgeWebViewClient(bridge) {
+            @Override
+            public void onPageFinished(WebView webView, String url) {
+                super.onPageFinished(webView, url);
+                if (!trusted(url) || shellReloaded) return;
+                shellReloaded = true;
+                webView.evaluateJavascript(ShellRecovery.cleanup(), null);
+            }
+
             @Override
             public boolean shouldOverrideUrlLoading(WebView webView, WebResourceRequest request) {
                 Uri url = request.getUrl();
