@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 from urllib.request import urlopen
 
-BUILD = "roost-2026-11-17.2"
+BUILD = "roost-0.3"
 ROOT = Path(__file__).resolve().parent
 
 

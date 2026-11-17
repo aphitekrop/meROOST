@@ -136,3 +136,59 @@ def test_profile_cannot_publish_another_file_by_url(client, make_user):
     response = client.patch('/users/me', json={'avatar_url': media['url']}, headers=stranger)
     assert response.status_code == 422
     assert client.get(media['url'], headers=stranger).status_code == 404
+
+
+def test_blocked_contacts_do_not_receive_presence(client, make_user):
+    from app.services.messenger import contact_ids
+    a, b = make_user('presence_a'), make_user('presence_b')
+    a_id = client.get('/users/me', headers=a).json()['id']
+    b_id = client.get('/users/me', headers=b).json()['id']
+    client.post('/conversations/direct', json={'username': 'presence_b'}, headers=a)
+    assert client.post('/users/presence_b/block', headers=a).status_code == 204
+    async def run():
+        async with SessionLocal() as db:
+            assert b_id not in await contact_ids(db, a_id)
+            assert a_id not in await contact_ids(db, b_id)
+    asyncio.run(run())
+
+
+def test_revoking_sessions_closes_existing_sockets(client, make_user):
+    from app.realtime import manager
+    h = make_user('revoked_ws')
+    user_id = client.get('/users/me', headers=h).json()['id']
+    class Socket:
+        closed = False
+        async def close(self, code):
+            self.closed = True
+    socket = Socket()
+    manager.connect(user_id, socket)
+    result = client.post('/settings/logout-all', headers=h)
+    assert result.status_code == 200
+    assert socket.closed and not manager.is_online(user_id)
+    assert client.get('/users/me', headers=h).status_code == 401
+
+
+def test_production_does_not_log_unsent_email_codes(monkeypatch, caplog):
+    from app.config import settings
+    from app.services.mailer import send_email
+    monkeypatch.setattr(settings, 'dev_mode', False)
+    monkeypatch.setattr(settings, 'smtp_host', '')
+    monkeypatch.setattr(settings, 'email_relay_url', '')
+    with pytest.raises(RuntimeError):
+        asyncio.run(send_email('private@example.com', 'код 123456', 'секрет 654321'))
+    assert 'private@example.com' not in caplog.text
+    assert '654321' not in caplog.text
+
+
+def test_external_ai_needs_operator_enable_and_user_consent(client, make_user, monkeypatch):
+    from app.services import roost_ai
+    monkeypatch.setattr(roost_ai, '_FILES', ())
+    monkeypatch.setenv('OPENROUTER_API_KEY', 'test-placeholder-key')
+    monkeypatch.delenv('AI_ENABLED', raising=False)
+    h = make_user('ai_privacy')
+    assert client.get('/roost/ai', headers=h).json()['available'] is False
+    assert client.put('/roost/ai', json={'enabled': True, 'consent': True}, headers=h).status_code == 503
+    monkeypatch.setenv('AI_ENABLED', '1')
+    assert client.put('/roost/ai', json={'enabled': True}, headers=h).status_code == 422
+    assert client.put('/roost/ai', json={'enabled': True, 'consent': True}, headers=h).status_code == 200
+    assert client.put('/roost/ai', json={'enabled': False}, headers=h).json()['enabled'] is False

@@ -61,11 +61,12 @@ async def lifespan(_: FastAPI):
     cleanup.cancel()
     reminders.cancel()
     erasures.cancel()
+    await asyncio.gather(cleanup, reminders, erasures, return_exceptions=True)
     await engine.dispose()
 
 
-VERSION = "0.19.1"
-BUILD_ID = "roost-2026-11-17.2"
+VERSION = "0.3"
+BUILD_ID = "roost-0.3"
 
 app = FastAPI(title="Roost API", version=VERSION, lifespan=lifespan)
 
@@ -118,7 +119,7 @@ app.include_router(roost.router)
 app.include_router(announcements.router)
 app.include_router(discover.router)
 app.include_router(ws.router)
-app.include_router(roost.router)
+
 
 # Загруженные фото отдаются по адресу /files/...
 app.include_router(files.router)

@@ -9,6 +9,7 @@ from sqlalchemy.orm import selectinload
 
 from app.models import Block, Conversation, ConversationMember, Follow, Message, SecretChat, User, utcnow
 from app.realtime import manager
+from app.services.privacy import not_blocked_with
 from app.schemas import ConversationOut, MediaOut, MessageOut, MessageQuote, Peer, UserPublic
 
 MESSAGE_LOAD = (
@@ -86,6 +87,7 @@ async def contact_ids(db: AsyncSession, user_id: int) -> set[int]:
         .where(
             ConversationMember.conversation_id.in_(my_conversations),
             ConversationMember.user_id != user_id,
+            not_blocked_with(user_id, ConversationMember.user_id),
         )
         .distinct()
     )

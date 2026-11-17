@@ -4,7 +4,7 @@ title Соцсеть: фронтенд
 cd /d "%~dp0frontend"
 
 echo Папка frontend: %CD%
-echo Сборка: roost-2026-11-17.2
+echo Сборка: roost-0.3
 
 rem Проверяем зависимости и при обновлении поверх старого node_modules.
 echo Проверяю зависимости фронтенда...

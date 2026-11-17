@@ -17,6 +17,7 @@ from sqlalchemy.exc import IntegrityError
 from app.config import settings
 from app.deps import DB, OptionalUser
 from app.models import User, utcnow
+from app.realtime import manager
 from app.schemas import (
     AuthConfig,
     AuthResult,
@@ -201,6 +202,7 @@ async def recover_password(data: RecoverIn, request: Request, db: DB):
     user.token_version = (user.token_version or 0) + 1  # все старые сессии закрываются
     await db.commit()
     await db.refresh(user)
+    await manager.drop_user(user.id)
     for limit_name, key in keys:
         ratelimit.reset(limit_name, key)
     return SignupResult(access_token=create_access_token(user), recovery_code=new_code)
@@ -397,6 +399,7 @@ async def reset_password(data: ResetPassword, request: Request, db: DB):
     user.token_version = (user.token_version or 0) + 1
     await db.commit()
     await db.refresh(user)
+    await manager.drop_user(user.id)
     ratelimit.reset("login_fail_account", user.username)
     ratelimit.reset("login_fail_account", user.email)
     return Token(access_token=create_access_token(user))

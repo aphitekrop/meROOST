@@ -1,7 +1,7 @@
 @echo off
 chcp 65001 >nul
 rem Запускает бэкенд и фронтенд в двух отдельных окнах и открывает сайт.
-rem Чтобы остановить: закройте окна "Соцсеть: бэкенд" и "Соцсеть: фронтенд" или запустите stop.bat.
+rem Для остановки нажмите Ctrl+C в окнах backend и frontend.
 
 rem Не останавливаем чужие процессы и не открываем старую копию при занятом порте.
 powershell -NoProfile -Command "$busy = Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue | Where-Object { $_.LocalPort -in 8000,5173 }; if ($busy) { exit 1 }"
@@ -12,7 +12,7 @@ if errorlevel 1 (
     exit /b 1
 )
 echo Папка запуска: %~dp0
-echo Сборка: roost-2026-11-17.2
+echo Сборка: roost-0.3
 
 start "Соцсеть: бэкенд" cmd /k "%~dp0start-backend.bat"
 start "Соцсеть: фронтенд" cmd /k "%~dp0start-frontend.bat"

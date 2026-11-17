@@ -8,10 +8,10 @@ if not exist .venv (
     python -m venv .venv
 )
 echo Папка backend: %CD%
-echo Сборка: roost-2026-11-17.2
+echo Сборка: roost-0.3
 
 echo Проверяю библиотеки...
-".venv\Scripts\python.exe" -m pip install -q -r requirements.txt
+"%CD%\.venv\Scripts\python.exe" -m pip install -q -r requirements.txt
 if errorlevel 1 (
     echo Ошибка установки зависимостей.
     pause
@@ -22,5 +22,5 @@ echo.
 echo Бэкенд запускается: http://127.0.0.1:8000/docs
 echo Не закрывайте это окно, пока работаете с сайтом.
 echo.
-".venv\Scripts\python.exe" -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+"%CD%\.venv\Scripts\python.exe" -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 pause

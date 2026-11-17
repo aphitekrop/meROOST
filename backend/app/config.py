@@ -122,8 +122,8 @@ class Settings(BaseSettings):
         """Не мешает запуску, но стоит исправить."""
         if not self.email_configured:
             return [
-                "Почта не настроена (ни SMTP_HOST, ни EMAIL_RELAY_URL): письма с кодами не отправляются, а пишутся только"
-                " в журнал сервера (journalctl -u socnet). Чужим людям так не зарегистрироваться."
+                "Почта не настроена (ни SMTP_HOST, ни EMAIL_RELAY_URL): отправка писем недоступна. "
+                "В production коды не выводятся в журнал. Настройте почту для регистрации с email."
             ]
         return []
 

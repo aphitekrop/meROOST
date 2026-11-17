@@ -39,7 +39,7 @@ def test_direct_conversation_and_messages(client, make_user):
     assert client.post(f"/conversations/{cid}/messages", json={"text": "  "}, headers=mia).status_code == 422
 
     # Пустой диалог не виден в списке
-    assert [c for c in client.get("/conversations", headers=mia).json() if c["kind"] != "saved"] == []
+    assert [c for c in client.get("/conversations", headers=mia).json() if c["kind"] not in ("saved", "roost")] == []
 
     m1 = client.post(f"/conversations/{cid}/messages", json={"text": "Привет!"}, headers=mia)
     assert m1.status_code == 201, m1.text
@@ -47,7 +47,7 @@ def test_direct_conversation_and_messages(client, make_user):
     client.post(f"/conversations/{cid}/messages", json={"text": "Как дела?"}, headers=mia)
 
     # У Ноя: один диалог, два непрочитанных
-    lst = [c for c in client.get("/conversations", headers=noah).json() if c["kind"] != "saved"]
+    lst = [c for c in client.get("/conversations", headers=noah).json() if c["kind"] not in ("saved", "roost")]
     assert len(lst) == 1
     assert lst[0]["unread_count"] == 2
     assert lst[0]["last_message"]["text"] == "Как дела?"

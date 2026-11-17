@@ -105,8 +105,8 @@ def _int_env(name: str, default: int) -> int:
 
 
 def configured() -> bool:
-    """ИИ вообще возможен: в .env задан ключ и нет рубильника AI_ENABLED=0."""
-    return bool(cfg("OPENROUTER_API_KEY")) and cfg("AI_ENABLED", "1").lower() not in ("0", "false", "no")
+    """Внешний ИИ включается оператором явно, кроме личного согласия пользователя."""
+    return bool(cfg("OPENROUTER_API_KEY")) and cfg("AI_ENABLED", "0").lower() in ("1", "true", "yes")
 
 
 def key_hint() -> str:

@@ -75,6 +75,8 @@ def send_sync(to: str, subject: str, text: str) -> None:
 
 async def send_email(to: str, subject: str, text: str) -> None:
     if not settings.email_configured:
+        if not settings.dev_mode:
+            raise RuntimeError("Почтовый сервис не настроен")
         log.warning("\n===== ПИСЬМО (SMTP не настроен) =====\nКому: %s\nТема: %s\n\n%s\n" + "=" * 37,
                     to, subject, text)
         return

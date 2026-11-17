@@ -21,8 +21,9 @@
 import asyncio
 import json
 
+from anyio import CancelScope
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
-from sqlalchemy import update
+from sqlalchemy import select, update
 
 from app.db import SessionLocal
 from app.models import User, utcnow
@@ -49,6 +50,9 @@ async def _authenticate(ws: WebSocket) -> User | None:
 
 async def _broadcast_presence(user_id: int, online: bool, last_seen_at=None) -> None:
     async with SessionLocal() as db:
+        # Настройку могли изменить уже после открытия соединения.
+        if not await db.scalar(select(User.show_online).where(User.id == user_id)):
+            return
         contacts = await contact_ids(db, user_id)
     await manager.send_to_users(
         contacts,
@@ -110,11 +114,12 @@ async def websocket_endpoint(ws: WebSocket):
     except Exception:
         log.exception("Ошибка в WebSocket-соединении пользователя %s", user_id)
     finally:
-        if manager.disconnect(user_id, ws):
-            # Закрыта последняя вкладка — человек вышел из сети
-            now = utcnow()
-            async with SessionLocal() as db:
-                await db.execute(update(User).where(User.id == user_id).values(last_seen_at=now))
-                await db.commit()
-            if not hidden:
-                await _broadcast_presence(user_id, online=False, last_seen_at=now)
+        with CancelScope(shield=True):
+            if manager.disconnect(user_id, ws) or not manager.is_online(user_id):
+                # Закрыта последняя вкладка — человек вышел из сети
+                now = utcnow()
+                async with SessionLocal() as db:
+                    await db.execute(update(User).where(User.id == user_id).values(last_seen_at=now))
+                    await db.commit()
+                if not hidden:
+                    await _broadcast_presence(user_id, online=False, last_seen_at=now)

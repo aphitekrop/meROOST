@@ -137,7 +137,7 @@ def test_group_chats(client, make_user):
     assert conv["members_count"] == 3 and conv["my_role"] == "owner" and conv["peer"] is None
 
     # Новый чат сразу виден у участников, даже без сообщений
-    assert [c["id"] for c in client.get("/conversations", headers=hana).json() if c["kind"] != "saved"] == [cid]
+    assert [c["id"] for c in client.get("/conversations", headers=hana).json() if c["kind"] not in ("saved", "roost")] == [cid]
 
     # Неизвестные пользователи — понятная ошибка
     r = client.post("/conversations/group", json={"title": "X", "usernames": ["nobody_xyz"]}, headers=gleb)
@@ -146,7 +146,7 @@ def test_group_chats(client, make_user):
     # Сообщения в группе — с именем отправителя
     msg = client.post(f"/conversations/{cid}/messages", json={"text": "Кто идёт?"}, headers=hana).json()
     assert msg["sender"]["username"] == "hana_g"
-    assert [c for c in client.get("/conversations", headers=ivan).json() if c["kind"] != "saved"][0]["unread_count"] == 1
+    assert [c for c in client.get("/conversations", headers=ivan).json() if c["kind"] not in ("saved", "roost")][0]["unread_count"] == 1
 
     # Переименовать может только админ
     assert client.patch(f"/conversations/{cid}", json={"title": "Хак"}, headers=hana).status_code == 403

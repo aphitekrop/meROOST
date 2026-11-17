@@ -71,6 +71,7 @@ async def _revoke_sessions(db: DB, user: User) -> Token:
     user.token_version = (user.token_version or 0) + 1
     await db.commit()
     await db.refresh(user)
+    await manager.drop_user(user.id)
     return Token(access_token=create_access_token(user))
 
 
@@ -277,9 +278,11 @@ async def delete_account(data: PasswordConfirm, me: CurrentUser, db: DB):
     await db.execute(delete(Conversation).where(Conversation.id.in_(
         select(Forum.conversation_id).where(Forum.author_id == me.id)
     )))
+    user_id = me.id
     await erasure.queue_user_files(db, me)
     await db.delete(me)
     await db.commit()
+    await manager.drop_user(user_id)
     await erasure.drain(db)
 
 

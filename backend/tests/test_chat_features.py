@@ -19,7 +19,7 @@ def test_plain_messages_and_comments_still_work(client, make_user):
 
 def test_saved_messages(client, make_user):
     a = make_user("sv_a")
-    convs = client.get("/conversations", headers=a).json()
+    convs = [c for c in client.get("/conversations", headers=a).json() if c["kind"] == "saved"]
     assert convs[0]["kind"] == "saved" and convs[0]["title"] == "Избранное" and convs[0]["can_send"]
     saved = convs[0]["id"]
     assert client.get("/conversations/saved", headers=a).json()["id"] == saved

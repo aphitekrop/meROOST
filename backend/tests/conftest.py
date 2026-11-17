@@ -6,7 +6,7 @@ import pytest
 # Отдельная временная БД для тестов. Задаём ДО импорта приложения.
 _db_dir = tempfile.mkdtemp()
 os.environ["DATABASE_URL"] = f"sqlite+aiosqlite:///{_db_dir}/test.db"
-os.environ["JWT_SECRET"] = "test-secret"
+os.environ["JWT_SECRET"] = "test-secret-for-isolated-tests-only-32-characters"
 os.environ["MEDIA_DIR"] = f"{_db_dir}/media"
 os.environ["RATE_LIMIT_ENABLED"] = "false"  # лимиты проверяются в test_security.py
 os.environ["DEV_MODE"] = "true"  # коды из писем приходят прямо в ответе
@@ -24,13 +24,25 @@ from app.main import app  # noqa: E402
 from tests.helpers import PASSWORD, register  # noqa: E402
 
 
-@pytest.fixture(scope="session")
+@pytest.fixture
 def client():
+    from pathlib import Path
+    import asyncio
+    from app.db import engine
+    asyncio.run(engine.dispose())
+    from app.services import activity, spam, ratelimit
+    activity._seen.clear()
+    spam._recent.clear()
+    spam._new_limiter.clear()
+    ratelimit.limiter.clear()
+    # Это только созданная выше временная база тестов, не пользовательский .env.
+    for suffix in ("", "-wal", "-shm"):
+        Path(_db_dir, "test.db" + suffix).unlink(missing_ok=True)
     with TestClient(app) as c:
         yield c
 
 
-@pytest.fixture(scope="session")
+@pytest.fixture
 def make_user(client):
     """Регистрирует пользователя и возвращает заголовки с его токеном."""
 

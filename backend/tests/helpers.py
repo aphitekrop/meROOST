@@ -20,6 +20,12 @@ def register(client, username: str, password: str = PASSWORD, email: str | None 
     r = client.post("/auth/register", json={**data, "code": code})
     assert r.status_code == 201, r.text
     body = r.json()
+    headers = {"Authorization": f"Bearer {body['access_token']}"}
+    # Приветствие Roost реально существует; помечаем его прочитанным для сценариев переписки.
+    for conversation in client.get("/conversations", headers=headers).json():
+        if conversation["kind"] == "roost" and conversation.get("last_message"):
+            client.post(f"/conversations/{conversation['id']}/read",
+                        json={"message_id": conversation["last_message"]["id"]}, headers=headers)
     if public:
         client.post(
             "/settings/privacy/mode", json={"accepted_policy": True, "mode": "public"},
