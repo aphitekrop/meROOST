@@ -64,7 +64,8 @@ async def lifespan(_: FastAPI):
     await engine.dispose()
 
 
-VERSION = "0.19.0"
+VERSION = "0.19.1"
+BUILD_ID = "roost-2026-11-17.2"
 
 app = FastAPI(title="Roost API", version=VERSION, lifespan=lifespan)
 
@@ -126,4 +127,5 @@ app.include_router(files.router)
 @app.get("/health", tags=["Служебное"])
 async def health():
     # Номер версии помогает понять, какой код сейчас запущен
-    return {"status": "ok", "version": VERSION}
+    return {"status": "ok", "version": VERSION, "build": BUILD_ID,
+            "features": {"registration_min_age": 16, "protected_media": True}}

@@ -3,6 +3,9 @@ chcp 65001 >nul
 title Соцсеть: фронтенд
 cd /d "%~dp0frontend"
 
+echo Папка frontend: %CD%
+echo Сборка: roost-2026-11-17.2
+
 rem Проверяем зависимости и при обновлении поверх старого node_modules.
 echo Проверяю зависимости фронтенда...
 call npm install --prefer-offline --no-audit --no-fund

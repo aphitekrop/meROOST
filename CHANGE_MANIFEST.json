@@ -1,4 +1,5 @@
 {
+  "build": "roost-2026-11-17.2",
   "files": [
     {
       "path": "roost/.gitattributes",
@@ -13,12 +14,16 @@
       "sha256": "965b52e68a01ef81cb31f67d119922bf9ded07a708ea207569c77dc42ff35d89"
     },
     {
+      "path": "roost/LOCAL_CHECK.md",
+      "sha256": "26c3b38d30052459630218ce9ed1365ef2568101bb9be63ec73d889ff18bbae2"
+    },
+    {
       "path": "roost/OPERATOR_ACTIONS.md",
       "sha256": "21ad0066d289dac75a8108ad10a164185e75994ae7ce70e949e53ca06da89c25"
     },
     {
       "path": "roost/README.md",
-      "sha256": "7a69dd8988e2dbd4a0293aec52508161c4a3d8f91286df19d79800cfb74f5fb5"
+      "sha256": "63f9f943aeda77bf88df7e8f357df028233f7403fe103064a285bd8f0405e826"
     },
     {
       "path": "roost/ROOST_UPDATE.md",
@@ -26,7 +31,7 @@
     },
     {
       "path": "roost/VERIFICATION.txt",
-      "sha256": "f0d4ce9c1e6e68f6acbe8942b867db35a370bace8cc8fa4810200d30588ccad3"
+      "sha256": "23f542fe02b763152ee81155a66c9c473bdf07b8b09e27a6e175074e04436efe"
     },
     {
       "path": "roost/add_beta_badge.py",
@@ -102,7 +107,7 @@
     },
     {
       "path": "roost/backend/app/main.py",
-      "sha256": "ba364d1890dabd448fcd04bac768ca3b5c7d6ff9d2b5b31e3c7e28c2b1f57a54"
+      "sha256": "29b0803906c36a39c51f0062580956a3f5fa0059aa5dcd8d26bb3b9de4ebeb39"
     },
     {
       "path": "roost/backend/app/migrate.py",
@@ -661,6 +666,14 @@
       "sha256": "3e80138eece759efa0c8e6390ab8c563fb296bb9b3c9d9c5c5e029feac3c243e"
     },
     {
+      "path": "roost/check-local.bat",
+      "sha256": "2ba7fdca33190d49f53a1000ffd580aa69dcb5014a1102195e1b19e8732a24de"
+    },
+    {
+      "path": "roost/check_local.py",
+      "sha256": "86601902a38397f5f0a2bdb2b044c3623149e8e70881b5d48412625ff608174f"
+    },
+    {
       "path": "roost/collect_files.py",
       "sha256": "4523a503cc411686c1c1dbb0914945d11a5b6d1770422f8f3e3f503a5a635897"
     },
@@ -737,8 +750,8 @@
       "sha256": "ad35db7035a0fe9612047202a43b20ca27ca7b74e5b2bf2dc4010ab3cfd49932"
     },
     {
-      "path": "roost/frontend/dist/assets/index-CAC8kiPP.js",
-      "sha256": "6697c31be63b3a51110a924c598b5bf45c1b96881ff2acadf1bd8413e83c658f"
+      "path": "roost/frontend/dist/assets/index-CojUFsXU.js",
+      "sha256": "fb12d6d5907dac52445164d8d4b755d3e31cf5392e327472e559f6d8533752b8"
     },
     {
       "path": "roost/frontend/dist/assets/nunito-cyrillic-400-normal-D1j0u8EH.woff",
@@ -826,7 +839,7 @@
     },
     {
       "path": "roost/frontend/dist/index.html",
-      "sha256": "20c26885660f6f86392d346cb899cbffb06d0ac01ea9227225e027d99bef0991"
+      "sha256": "546239f98b7039eafbdea3af048120efd3e488092fb528c1675e305569980644"
     },
     {
       "path": "roost/frontend/dist/licenses/ibm-plex-mono.txt",
@@ -926,7 +939,7 @@
     },
     {
       "path": "roost/frontend/src/App.jsx",
-      "sha256": "f4a3fd2f4ec305f3d57e096de2e11c36ed72916b0a0d39344db1b29f01b63605"
+      "sha256": "e33f97a40b7113362809e94a364bca883f091784e7db9eabb4b0d18bf7d0f23b"
     },
     {
       "path": "roost/frontend/src/api.js",
@@ -947,6 +960,10 @@
     {
       "path": "roost/frontend/src/autosize.js",
       "sha256": "f2bbc8886a8429e986de9b219f5a8edfc967e8c06260fda136b37c25b42cee71"
+    },
+    {
+      "path": "roost/frontend/src/build.js",
+      "sha256": "43c5cc8a8c2c7354490768512ff30f846769a272bfa02dad184399ea850eca14"
     },
     {
       "path": "roost/frontend/src/chatViewport.js",
@@ -1221,6 +1238,10 @@
       "sha256": "abc3bfe5a2c35455e4bd2e8f89732c3f379d7a465267b5685b5f035b6bcee654"
     },
     {
+      "path": "roost/frontend/src/pages/DiagnosticsPage.jsx",
+      "sha256": "430d46ab75a64560b482272ed0965b730a91b3f49496b0c301f6dfc0d00dc24b"
+    },
+    {
       "path": "roost/frontend/src/pages/FeedPage.jsx",
       "sha256": "a60028ffcfb88a52282dd819ca8fa5dfc6052ac7a215ffcc4b56573724ed8104"
     },
@@ -1318,7 +1339,7 @@
     },
     {
       "path": "roost/frontend/src/pwa.js",
-      "sha256": "cb280d3281d2f39108cf4d2c81a1c9db80442830264d51e53b1d49d1c29c5a32"
+      "sha256": "e9acf3b58c395c33269424105ea6ed9d2f2c54fdef8b37ca282bf76c3da528c9"
     },
     {
       "path": "roost/frontend/src/realtime.js",
@@ -1354,7 +1375,7 @@
     },
     {
       "path": "roost/frontend/vite.config.js",
-      "sha256": "7481dea828a182829e097570791f63bfcf1604008caa330b2d1641dcdefafa3c"
+      "sha256": "9b334ba119700dd5e3f87150fcdff477ae95fda519f08e081ea53082fcd6bcef"
     },
     {
       "path": "roost/install_posts_upgrade.py",
@@ -1378,15 +1399,15 @@
     },
     {
       "path": "roost/start-backend.bat",
-      "sha256": "41b3d26adc5080f4bffbf0a03d8cde3f4048ea3917265a315708ec282f8a900d"
+      "sha256": "ff2186b08cc7d1612638bf52fa92f8e1f59beb831c25f129bb7cd2cb62fb48ed"
     },
     {
       "path": "roost/start-frontend.bat",
-      "sha256": "3e6ad5a20c6a49a1eb14856a91e4f7cb7e09532538da574919896c8a50fbdc0b"
+      "sha256": "badd2824b138dd2fd39b8eabdee024ab5b456b6e0363045077661dfe328f1ae9"
     },
     {
       "path": "roost/start.bat",
-      "sha256": "d05ad183de9d8bc4a1463e0ea08262cee183e775042946a985de22ded191ccc0"
+      "sha256": "2fd3aa9e38f735ccf9c074881fcc0dd6620a48f77f63ffeda08e5d7bf7839f5a"
     },
     {
       "path": "roost/stop.bat",
@@ -1395,168 +1416,6 @@
     {
       "path": "roost/update-server.bat",
       "sha256": "0d27ca103031a82c5725123f01d27e3a1e63156149ae0da1299b631b8194c3a5"
-    }
-  ],
-  "changes": [
-    {
-      "file": "EU_DEPLOYMENT_AND_GDPR_CHECKLIST.md",
-      "status": "modified"
-    },
-    {
-      "file": "OPERATOR_ACTIONS.md",
-      "status": "new"
-    },
-    {
-      "file": "README.md",
-      "status": "modified"
-    },
-    {
-      "file": "ROOST_UPDATE.md",
-      "status": "new"
-    },
-    {
-      "file": "VERIFICATION.txt",
-      "status": "new"
-    },
-    {
-      "file": "backend/.env.example",
-      "status": "modified"
-    },
-    {
-      "file": "backend/app/main.py",
-      "status": "modified"
-    },
-    {
-      "file": "backend/app/models.py",
-      "status": "modified"
-    },
-    {
-      "file": "backend/app/routers/auth.py",
-      "status": "modified"
-    },
-    {
-      "file": "backend/app/routers/files.py",
-      "status": "new"
-    },
-    {
-      "file": "backend/app/routers/moderation.py",
-      "status": "modified"
-    },
-    {
-      "file": "backend/app/routers/settings.py",
-      "status": "modified"
-    },
-    {
-      "file": "backend/app/routers/users.py",
-      "status": "modified"
-    },
-    {
-      "file": "backend/app/schemas.py",
-      "status": "modified"
-    },
-    {
-      "file": "backend/app/services/erasure.py",
-      "status": "new"
-    },
-    {
-      "file": "backend/app/services/export.py",
-      "status": "modified"
-    },
-    {
-      "file": "backend/app/services/video_queue.py",
-      "status": "modified"
-    },
-    {
-      "file": "backend/migrations/versions/20261117_0036_registration_rules.py",
-      "status": "new"
-    },
-    {
-      "file": "backend/tests/helpers.py",
-      "status": "modified"
-    },
-    {
-      "file": "backend/tests/test_anonymous.py",
-      "status": "modified"
-    },
-    {
-      "file": "backend/tests/test_compliance.py",
-      "status": "new"
-    },
-    {
-      "file": "backend/tests/test_flow.py",
-      "status": "modified"
-    },
-    {
-      "file": "backend/tests/test_migrations.py",
-      "status": "modified"
-    },
-    {
-      "file": "backend/tests/test_security.py",
-      "status": "modified"
-    },
-    {
-      "file": "backend/tests/test_social_additions.py",
-      "status": "modified"
-    },
-    {
-      "file": "deploy/Caddyfile",
-      "status": "modified"
-    },
-    {
-      "file": "deploy/gmail-relay.gs",
-      "status": "modified"
-    },
-    {
-      "file": "frontend/src/App.jsx",
-      "status": "modified"
-    },
-    {
-      "file": "frontend/src/api.js",
-      "status": "modified"
-    },
-    {
-      "file": "frontend/src/components/PolicyContent.jsx",
-      "status": "modified"
-    },
-    {
-      "file": "frontend/src/components/RegistrationRules.jsx",
-      "status": "new"
-    },
-    {
-      "file": "frontend/src/components/Report.jsx",
-      "status": "modified"
-    },
-    {
-      "file": "frontend/src/config.js",
-      "status": "modified"
-    },
-    {
-      "file": "frontend/src/pages/LegalContactPage.jsx",
-      "status": "new"
-    },
-    {
-      "file": "frontend/src/pages/LoginPage.jsx",
-      "status": "modified"
-    },
-    {
-      "file": "frontend/src/pages/ModerationPage.jsx",
-      "status": "modified"
-    },
-    {
-      "file": "frontend/src/pages/RegisterPage.jsx",
-      "status": "modified"
-    },
-    {
-      "file": "frontend/src/pages/SignupPage.jsx",
-      "status": "modified"
-    },
-    {
-      "file": "frontend/src/pages/TermsPage.jsx",
-      "status": "new"
-    },
-    {
-      "file": "frontend/src/privacyText.js",
-      "status": "modified"
     }
   ]
 }

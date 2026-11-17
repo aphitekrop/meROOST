@@ -14,7 +14,24 @@ export const pushSupported = () =>
 let registration = null;
 
 export function registerServiceWorker() {
-  if (!("serviceWorker" in navigator) || !import.meta.env.PROD) return; // в разработке не мешаем кешем
+  if (!("serviceWorker" in navigator)) return;
+  if (import.meta.env.DEV) {
+    if (["localhost", "127.0.0.1", "[::1]"].includes(location.hostname)) {
+      navigator.serviceWorker.getRegistrations().then(async (regs) => {
+        for (const reg of regs) {
+          const script = reg.active?.scriptURL || reg.waiting?.scriptURL || reg.installing?.scriptURL;
+          if (script && new URL(script).pathname === "/sw.js") await reg.unregister();
+        }
+        if ("caches" in window) {
+          for (const key of await caches.keys()) {
+            if (key.startsWith("shell-") || key.startsWith("assets-")) await caches.delete(key);
+          }
+        }
+      }).catch((e) => console.warn("Не удалось отключить локальный кеш Roost", e));
+    }
+    return;
+  }
+  if (!import.meta.env.PROD) return; // в разработке не мешаем кешем
   window.addEventListener("load", () => {
     navigator.serviceWorker
       .register("/sw.js")

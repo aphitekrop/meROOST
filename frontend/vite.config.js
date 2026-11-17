@@ -5,7 +5,7 @@ import react from "@vitejs/plugin-react";
 // Браузер ходит к нему через фронтенд: запросы на /api/... Vite пересылает
 // бэкенду. Поэтому телефону в той же Wi-Fi сети достаточно открыть адрес
 // фронтенда (http://192.168.x.x:5173) — бэкенд наружу открывать не нужно.
-const BACKEND = "http://127.0.0.1:8000";
+const BACKEND = process.env.ROOST_BACKEND_URL || "http://127.0.0.1:8000";
 
 export default defineConfig({
   plugins: [react()],

@@ -17,6 +17,8 @@ import PostPage from "./pages/PostPage.jsx";
 import ProfilePage from "./pages/ProfilePage.jsx";
 import TermsPage from "./pages/TermsPage.jsx";
 import LegalContactPage from "./pages/LegalContactPage.jsx";
+import DiagnosticsPage from "./pages/DiagnosticsPage.jsx";
+import { BUILD_ID } from "./build.js";
 import PrivacyPolicyPage from "./pages/PrivacyPolicyPage.jsx";
 import RecoverPage from "./pages/RecoverPage.jsx";
 import RegisterPage from "./pages/RegisterPage.jsx";
@@ -59,11 +61,13 @@ export default function App() {
   return (
     <ToastProvider>
       <ReportProvider>
+      {import.meta.env.DEV && <p className="muted small" style={{ margin: "8px 16px" }}>Локальная сборка: {BUILD_ID} · <a href="/diagnostics">Проверить версии</a></p>}
       <Routes location={postBackground || postLocation}>
         {/* Вход и регистрация — только для гостей */}
         <Route path="/login" element={me ? <Navigate to={destination} replace /> : <LoginPage />} />
         <Route path="/register" element={me ? <Navigate to={destination} replace /> : <RegisterPage />} />
         <Route path="/recover" element={me ? <Navigate to="/" replace /> : <RecoverPage />} />
+        {import.meta.env.DEV && <Route path="/diagnostics" element={<DiagnosticsPage />} />}
         <Route path="/terms" element={<TermsPage />} />
         <Route path="/legal-contact" element={<LegalContactPage />} />
         <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
