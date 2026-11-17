@@ -121,8 +121,7 @@ if ! grep -q "^SITE_NAME=" "$ENV_FILE"; then
 fi
 chmod 600 "$ENV_FILE"
 chown -R socnet:socnet /opt/socnet
-# Caddy отдаёт фото и видео напрямую (быстрее и с перемоткой видео):
-# ему можно заходить в data/ (но не читать список файлов) и читать uploads/
+# Вложения выдаёт backend с проверкой прав; прямую раздачу uploads не включаем.
 chmod 711 "$DATA"
 chmod 755 "$DATA/uploads"
 

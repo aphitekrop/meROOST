@@ -15,11 +15,84 @@
 		reverse_proxy 127.0.0.1:8000
 	}
 
-	# Всё остальное — собранный сайт; неизвестные адреса отдают index.html (React сам разберётся)
+	# Автономный просмотр страниц; этот путь не зависит от backend.
+	handle_path /errors/* {
+		header X-Frame-Options "SAMEORIGIN"
+		root * /opt/socnet/app/deploy/error-pages
+		header Cache-Control "no-store"
+		header X-Robots-Tag "noindex"
+		file_server
+	}
+
+	# Проверяем backend только при открытии HTML-страницы, не на каждый файл.
+	# Внутренний health-запрос не получает JWT, cookies и пользовательские данные.
+	@navigation {
+		method GET HEAD
+		header Accept *text/html*
+	}
+	handle @navigation {
+		reverse_proxy 127.0.0.1:8000 {
+			method GET
+			rewrite /health?
+			header_up -Authorization
+			header_up -Cookie
+			transport http {
+				dial_timeout 3s
+				response_header_timeout 5s
+			}
+			@ready status 2xx
+			handle_response @ready {
+				root * /opt/socnet/app/frontend/dist
+				try_files {path} /index.html
+				file_server
+			}
+			@status500 status 500
+			handle_response @status500 {
+				error 500
+			}
+			@status502 status 502
+			handle_response @status502 {
+				error 502
+			}
+			@status503 status 503
+			handle_response @status503 {
+				error 503
+			}
+			@status504 status 504
+			handle_response @status504 {
+				error 504
+			}
+			@status507 status 507
+			handle_response @status507 {
+				error 507
+			}
+			handle_response {
+				error 503
+			}
+		}
+	}
+
+	# Остальные запросы — статика и оболочка React.
 	handle {
 		root * /opt/socnet/app/frontend/dist
 		try_files {path} /index.html
 		file_server
+	}
+
+	# Ошибки самого прокси (включая недоступный backend).
+	handle_errors {
+		header Cache-Control "no-store"
+		header X-Robots-Tag "noindex"
+		@html header Accept *text/html*
+		handle @html {
+			root * /opt/socnet/app/deploy/error-pages
+			try_files /{err.status_code}.html /500.html
+			file_server
+		}
+		handle {
+			header Content-Type "application/json"
+			respond `{"detail":"Roost временно недоступен"}` {err.status_code}
+		}
 	}
 
 	# Service worker и манифест должны обновляться сразу — без кеша
@@ -31,11 +104,13 @@
 	@assets path /assets/*
 	header @assets Cache-Control "public, max-age=31536000, immutable"
 
+	@protectedFrame not path /errors/*
+	header @protectedFrame X-Frame-Options "DENY"
+
 	header {
 		Strict-Transport-Security "max-age=31536000"
 		X-Content-Type-Options "nosniff"
 		Referrer-Policy "strict-origin-when-cross-origin"
-		X-Frame-Options "DENY"
 		Permissions-Policy "camera=(self), microphone=(self), geolocation=()"
 		-Server
 	}

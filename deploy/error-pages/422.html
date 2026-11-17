@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>422 · Проверьте заполнение · Roost</title>
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9Im4iIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMxZjNhNWYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMxMjIyMzYiLz48L2xpbmVhckdyYWRpZW50Pgo8bGluZWFyR3JhZGllbnQgaWQ9InNreSIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2E5ZDBmNSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzRhOGZkOCIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiByeD0iMjQiIGZpbGw9InVybCgjbikiLz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgtNSAtMikiPjxwYXRoIGZpbGw9InVybCgjc2t5KSIgZD0iTTUwIDIyIEM2OCAyMiA4MCAzNSA4MCA1MSBDODAgNjcgNjggNzkgNTAgNzkgQzQ1IDc5IDQxIDc4IDM3IDc2IEwyMiA4MiBMMjYgNjkgQzIyIDY0IDIwIDU4IDIwIDUxIEMyMCAzNSAzMiAyMiA1MCAyMiBaIi8+CjxwYXRoIGZpbGw9IiNhOWQwZjUiIGQ9Ik03OCA0NiBMOTAgNTEgTDc4IDU2IFoiLz48Y2lyY2xlIGN4PSI2MiIgY3k9IjQ0IiByPSI0IiBmaWxsPSIjMTIyMjM2Ii8+CjxwYXRoIGQ9Ik0zNCA1NCBRNDQgNjYgNTggNjAiIHN0cm9rZT0iIzEyMjIzNiIgc3Ryb2tlLXdpZHRoPSI0IiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii41NSIvPjwvZz48L3N2Zz4=">
+<style>
+:root{color-scheme:dark;--bg:#101a27;--ink:#f1f7ff;--muted:#b1bfd1;--sky:#a9d0f5;--edge:#33465d}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:28px;background:radial-gradient(ellipse at 84% 14%,#203b5c 0%,#142234 36%,#101a27 72%);font-family:Inter,system-ui,-apple-system,sans-serif;color:var(--ink)}
+.shell{width:min(100%,1040px);padding:0 8px}
+.brand{display:flex;align-items:center;gap:11px;font-size:21px;font-weight:750;letter-spacing:-.035em;padding:0 0 30px}
+.brand img{width:34px;height:34px}
+.card{--accent:var(--sky);min-height:455px;position:relative;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:center;gap:36px;padding:52px;overflow:hidden;border:1px solid var(--edge);border-radius:32px;background:linear-gradient(145deg,#1d2e43,#162537 75%);box-shadow:0 32px 85px #03081555}
+.card[data-kind=action]{--accent:#ffd58c}
+.copy{position:relative;z-index:1;min-width:0}
+.code{display:inline-flex;align-items:center;gap:8px;margin:0 0 17px;color:var(--accent);font:600 12px/1.4 ui-monospace,monospace;letter-spacing:.08em}
+.code:before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor}
+h1{margin:0;max-width:14ch;font-size:clamp(36px,6vw,66px);line-height:1.03;letter-spacing:-.055em;text-wrap:balance}
+.copy>p:not(.code){margin:21px 0 27px;color:var(--muted);max-width:43ch;line-height:1.65;font-size:16px}
+.button{display:inline-flex;max-width:100%;border-radius:12px;padding:13px 18px;background:#a9d0f5;color:#102138;text-decoration:none;font-weight:750}
+.button:hover{background:#cee5fb}
+:focus-visible{outline:3px solid #f5e2aa;outline-offset:4px}
+.art{position:relative;display:grid;place-items:center;min-width:0;min-height:340px;isolation:isolate}
+.art:before{content:'';position:absolute;inset:2%;background:radial-gradient(ellipse,#5b9ee435,transparent 67%);z-index:-1}
+.art svg{width:100%;max-width:390px;height:auto;aspect-ratio:1;overflow:visible}
+.art .outline{fill:none;stroke:var(--accent);stroke-opacity:.58;stroke-width:1.5}
+.art .faint{stroke:#8eb3d8;stroke-opacity:.25;fill:none;stroke-width:1.1}
+.art .point{fill:var(--accent)}
+.art .speck{fill:#a9d0f5;opacity:.55}
+[data-kind=outage] .missing,[data-kind=outage] .action,[data-kind=missing] .outage,[data-kind=missing] .action,[data-kind=action] .missing,[data-kind=action] .outage{display:none}
+footer{margin:17px 0 0;text-align:right;color:#9eb2c7;font-size:12px;font-family:ui-monospace,monospace}
+@media(max-width:720px){body{padding:20px 13px}.shell{padding:0}.brand{padding-bottom:18px}.card{grid-template-columns:1fr;gap:10px;padding:27px;border-radius:25px;min-height:0}.art{grid-row:1;min-height:0}.art svg{width:min(100%,215px)}h1{font-size:clamp(36px,9vw,54px)}.copy>p:not(.code){margin:15px 0 21px}}
+</style>
+<div class="shell">
+<header class="brand"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9Im4iIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMxZjNhNWYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMxMjIyMzYiLz48L2xpbmVhckdyYWRpZW50Pgo8bGluZWFyR3JhZGllbnQgaWQ9InNreSIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2E5ZDBmNSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzRhOGZkOCIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiByeD0iMjQiIGZpbGw9InVybCgjbikiLz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgtNSAtMikiPjxwYXRoIGZpbGw9InVybCgjc2t5KSIgZD0iTTUwIDIyIEM2OCAyMiA4MCAzNSA4MCA1MSBDODAgNjcgNjggNzkgNTAgNzkgQzQ1IDc5IDQxIDc4IDM3IDc2IEwyMiA4MiBMMjYgNjkgQzIyIDY0IDIwIDU4IDIwIDUxIEMyMCAzNSAzMiAyMiA1MCAyMiBaIi8+CjxwYXRoIGZpbGw9IiNhOWQwZjUiIGQ9Ik03OCA0NiBMOTAgNTEgTDc4IDU2IFoiLz48Y2lyY2xlIGN4PSI2MiIgY3k9IjQ0IiByPSI0IiBmaWxsPSIjMTIyMjM2Ii8+CjxwYXRoIGQ9Ik0zNCA1NCBRNDQgNjYgNTggNjAiIHN0cm9rZT0iIzEyMjIzNiIgc3Ryb2tlLXdpZHRoPSI0IiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii41NSIvPjwvZz48L3N2Zz4=" alt="">Roost</header>
+<main class="card" data-kind="action">
+  <div class="copy">
+    <p class="code">HTTP 422</p>
+    <h1>Проверьте заполнение</h1>
+    <p>Вернитесь к форме и исправьте поля, которые не прошли проверку.</p>
+    <a class="button" href="/" data-action="back">Вернуться к форме</a>
+  </div>
+  
+<div class="art" aria-hidden="true"><svg viewBox="0 0 360 360" focusable="false">
+<defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#a9d0f5" opacity=".22"/></pattern></defs>
+<circle cx="180" cy="180" r="166" fill="url(#grid)"/>
+<g class="outage"><circle class="faint" cx="180" cy="180" r="143"/><circle class="outline" cx="180" cy="180" r="126" stroke-dasharray="600 192" transform="rotate(-54 180 180)"/><circle class="point" cx="303" cy="153" r="5"/></g>
+<g class="missing"><rect class="outline" x="53" y="62" width="254" height="236" rx="45" stroke-dasharray="5 8"/><path class="faint" d="M73 99v-15h15m184 0h15v15M73 263v15h15m184 0h15v-15"/><circle class="point" cx="284" cy="74" r="4"/></g>
+<g class="action"><circle class="faint" cx="180" cy="180" r="139"/><path class="outline" d="M64 137A124 124 0 0 1 282 112M293 230A124 124 0 0 1 77 249"/><circle class="point" cx="276" cy="96" r="6"/></g>
+<circle class="speck" cx="50" cy="219" r="3"/><circle class="speck" cx="309" cy="218" r="2.5"/><circle class="speck" cx="119" cy="309" r="2.5"/><circle class="speck" cx="221" cy="40" r="2.5"/>
+<image href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9Im4iIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMxZjNhNWYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMxMjIyMzYiLz48L2xpbmVhckdyYWRpZW50Pgo8bGluZWFyR3JhZGllbnQgaWQ9InNreSIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2E5ZDBmNSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzRhOGZkOCIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiByeD0iMjQiIGZpbGw9InVybCgjbikiLz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgtNSAtMikiPjxwYXRoIGZpbGw9InVybCgjc2t5KSIgZD0iTTUwIDIyIEM2OCAyMiA4MCAzNSA4MCA1MSBDODAgNjcgNjggNzkgNTAgNzkgQzQ1IDc5IDQxIDc4IDM3IDc2IEwyMiA4MiBMMjYgNjkgQzIyIDY0IDIwIDU4IDIwIDUxIEMyMCAzNSAzMiAyMiA1MCAyMiBaIi8+CjxwYXRoIGZpbGw9IiNhOWQwZjUiIGQ9Ik03OCA0NiBMOTAgNTEgTDc4IDU2IFoiLz48Y2lyY2xlIGN4PSI2MiIgY3k9IjQ0IiByPSI0IiBmaWxsPSIjMTIyMjM2Ii8+CjxwYXRoIGQ9Ik0zNCA1NCBRNDQgNjYgNTggNjAiIHN0cm9rZT0iIzEyMjIzNiIgc3Ryb2tlLXdpZHRoPSI0IiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii41NSIvPjwvZz48L3N2Zz4=" x="106" y="106" width="148" height="148"/>
+</svg></div>
+</main>
+
+</div>
+<script>
+const action = document.querySelector('.button');
+action.addEventListener('click', event => {
+  const kind = action.dataset.action;
+  if (kind === 'retry') {
+    event.preventDefault();
+    location.assign(location.href);
+  }
+  if (kind === 'back' && document.referrer) {
+    const previous = new URL(document.referrer);
+    if (previous.origin === location.origin && previous.href !== location.href) {
+      event.preventDefault();
+      history.back();
+    }
+  }
+});
+</script>
+</html>
