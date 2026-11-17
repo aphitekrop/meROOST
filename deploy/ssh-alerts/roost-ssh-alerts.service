@@ -1,0 +1,21 @@
+[Unit]
+Description=Roost SSH login alerts to Telegram
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=root
+ExecStart=/usr/bin/python3 /opt/roost-ssh-alerts/monitor.py run
+StateDirectory=roost-ssh-alerts
+StateDirectoryMode=0700
+UMask=0077
+TimeoutStartSec=55
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6

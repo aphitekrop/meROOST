@@ -74,3 +74,5 @@ ruff check --select F821,F822,F823,E9 app tests
 Android APK beta: [установка, сборка и смена домена](docs/ANDROID.md).
 
 Android push Firebase: [настройка сервера и телефона](docs/ANDROID_PUSH.md).
+
+Администратору сервера: [SSH-входы → Telegram](deploy/ssh-alerts/README.md), отдельный установщик без изменения SSH/PAM.
