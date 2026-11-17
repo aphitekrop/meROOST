@@ -14,5 +14,5 @@ const template = readFileSync(resolve(root, '../deploy/error-pages/503.html'), '
 const offline = template.replace(/<script>[\s\S]*?<\/script>/, `<script>document.querySelector('.button').addEventListener('click', event => { event.preventDefault(); location.replace(${JSON.stringify(origin.origin)}); });</script>`)
   .replace('HTTP 503', 'ROOST · OFFLINE').replaceAll('Roost временно недоступен', 'Нет связи с Roost')
   .replace('Попробуйте вернуться через несколько минут.', 'Проверьте подключение к интернету и попробуйте снова.');
-writeFileSync(resolve(root, 'web/offline.html'), offline);
+writeFileSync(resolve(root, 'web/offline.html'), offline.replace(/[ \t]+$/gm, ''));
 console.log('Android server:', origin.origin);
