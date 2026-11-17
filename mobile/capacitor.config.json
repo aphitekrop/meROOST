@@ -12,5 +12,11 @@
     "webContentsDebuggingEnabled": false,
     "backgroundColor": "#101a27"
   },
-  "loggingBehavior": "none"
+  "loggingBehavior": "none",
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "disable",
+      "style": "DARK"
+    }
+  }
 }

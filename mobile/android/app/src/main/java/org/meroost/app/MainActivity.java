@@ -19,6 +19,7 @@ import java.util.Arrays;
 
 public class MainActivity extends BridgeActivity {
     private AppUpdates updates;
+    private SystemChrome chrome;
     private boolean shellReloaded;
     boolean trusted(String url) {
         return OriginPolicy.trusted(url, bridge.getConfig().getServerUrl());
@@ -27,8 +28,10 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(RoostFilesPlugin.class);
+        registerPlugin(RoostChromePlugin.class);
         registerPlugin(RoostPushPlugin.class);
         super.onCreate(savedInstanceState);
+        chrome = new SystemChrome(getWindow());
         updates = new AppUpdates(this);
         openPush(getIntent());
         WebView view = bridge.getWebView();
@@ -45,6 +48,7 @@ public class MainActivity extends BridgeActivity {
             @Override
             public void onPageFinished(WebView webView, String url) {
                 super.onPageFinished(webView, url);
+                if (trusted(url)) webView.evaluateJavascript(ChromeThemeScript.observe(), null);
                 if (!trusted(url) || shellReloaded) return;
                 shellReloaded = true;
                 webView.evaluateJavascript(ShellRecovery.cleanup(), null);
@@ -92,8 +96,18 @@ public class MainActivity extends BridgeActivity {
         });
     }
 
+    void setChromeColor(String color) {
+        if (chrome != null) chrome.setColor(color);
+    }
+
+    @Override public void onConfigurationChanged(android.content.res.Configuration configuration) {
+        super.onConfigurationChanged(configuration);
+        if (chrome != null) chrome.restore();
+    }
+
     @Override public void onResume() {
         super.onResume();
+        if (chrome != null) chrome.restore();
         RoostMessagingService.foreground = true;
         if (updates != null) updates.start();
     }
