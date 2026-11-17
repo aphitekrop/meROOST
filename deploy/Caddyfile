@@ -29,7 +29,8 @@
 		root * /opt/socnet/app/frontend/dist/android
 		header Cache-Control "no-store"
 		header X-Robots-Tag "noindex"
-		header Content-Disposition "attachment"
+		@betaFile path /roost-beta.apk
+		header @betaFile Content-Disposition "attachment; filename=\"Roost.beta.apk\""
 		file_server
 	}
 

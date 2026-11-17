@@ -7,7 +7,7 @@ android {
         applicationId "org.meroost.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode Integer.parseInt(System.getenv("ROOST_VERSION_CODE") ?: "1")
+        versionCode Integer.parseInt(System.getenv("ROOST_VERSION_CODE") ?: "2")
         versionName "0.3"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
@@ -31,8 +31,8 @@ android {
             applicationIdSuffix ".beta"
             versionNameSuffix "-beta"
             debuggable false
-            resValue "string", "app_name", "Roost beta"
-            resValue "string", "title_activity_main", "Roost beta"
+            resValue "string", "app_name", "Roost.beta"
+            resValue "string", "title_activity_main", "Roost.beta"
         }
 
         release {

@@ -711,7 +711,7 @@ function DeviceSection() {
         )}
         {!isAndroidApp() && (
           <>
-            <a className="btn btn-soft self-start" href="/android/roost-beta.apk" download="roost-beta.apk">Скачать для Android (.apk, beta)</a>
+            <a className="btn btn-soft self-start" href="/android/roost-beta.apk" download="Roost.beta.apk">Скачать для Android (.apk, beta)</a>
             <p className="muted small">Android 7+. Тестовая сборка использует тот же аккаунт и сервер. Вход выполняется отдельно. Фоновые push пока не подключены. Android может попросить разрешить установку из браузера.</p>
           </>
         )}

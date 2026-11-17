@@ -16,6 +16,8 @@ function run(command, args, cwd = root) {
 run(process.execPath, ['scripts/configure.mjs']);
 run(process.platform === 'win32' ? 'npx.cmd' : 'npx', ['cap', 'sync', 'android']);
 run(process.platform === 'win32' ? 'gradlew.bat' : './gradlew', [mode === 'beta' ? 'assembleDebug' : 'assembleRelease', 'testDebugUnitTest', 'lint', '--no-daemon'], resolve(root, 'android'));
+const versionCode = Number(process.env.ROOST_VERSION_CODE || 2);
+if (!Number.isSafeInteger(versionCode) || versionCode < 1) throw new Error('Invalid ROOST_VERSION_CODE');
 const variant = mode === 'beta' ? 'debug' : 'release';
 const out = resolve(root, '../frontend/public/android');
 mkdirSync(out, { recursive: true });
@@ -23,4 +25,5 @@ const name = mode === 'beta' ? 'roost-beta.apk' : 'roost.apk';
 copyFileSync(resolve(root, `android/app/build/outputs/apk/${variant}/app-${variant}.apk`), resolve(out, name));
 const sha = createHash('sha256').update(readFileSync(resolve(out, name))).digest('hex');
 writeFileSync(resolve(out, name + '.sha256'), `${sha}  ${name}\n`);
+writeFileSync(resolve(out, 'apk.json'), JSON.stringify({ package: mode === 'beta' ? 'org.meroost.app.beta' : 'org.meroost.app', versionCode, versionName: mode === 'beta' ? '0.3-beta' : '0.3', apk: '/android/' + name, sha256: sha }, null, 2) + '\n');
 console.log('APK:', resolve(out, name), '\nSHA256:', sha);

@@ -15,6 +15,7 @@ import com.getcapacitor.BridgeWebViewClient;
 import java.util.Arrays;
 
 public class MainActivity extends BridgeActivity {
+    private AppUpdates updates;
     boolean trusted(String url) {
         return OriginPolicy.trusted(url, bridge.getConfig().getServerUrl());
     }
@@ -23,6 +24,7 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(RoostFilesPlugin.class);
         super.onCreate(savedInstanceState);
+        updates = new AppUpdates(this);
         WebView view = bridge.getWebView();
         view.getSettings().setAllowFileAccess(false);
         view.getSettings().setJavaScriptCanOpenWindowsAutomatically(false);
@@ -67,5 +69,20 @@ public class MainActivity extends BridgeActivity {
                 else super.onPermissionRequest(request);
             }
         });
+    }
+
+    @Override public void onResume() {
+        super.onResume();
+        if (updates != null) updates.start();
+    }
+
+    @Override public void onPause() {
+        if (updates != null) updates.stop();
+        super.onPause();
+    }
+
+    @Override public void onDestroy() {
+        if (updates != null) updates.destroy();
+        super.onDestroy();
     }
 }

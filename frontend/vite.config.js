@@ -1,4 +1,5 @@
 import { defineConfig } from "vite";
+import { androidUpdateManifest } from "./buildUpdates.js";
 import react from "@vitejs/plugin-react";
 
 // Бэкенд работает только на этом компьютере (127.0.0.1:8000).
@@ -8,7 +9,7 @@ import react from "@vitejs/plugin-react";
 const BACKEND = process.env.ROOST_BACKEND_URL || "http://127.0.0.1:8000";
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), androidUpdateManifest()],
   server: {
     // Слушаем все сетевые адреса компьютера: и 127.0.0.1, и адрес в Wi-Fi
     host: "0.0.0.0",
