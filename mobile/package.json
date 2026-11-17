@@ -1,0 +1,16 @@
+{
+  "name": "roost-android",
+  "private": true,
+  "version": "0.3.0",
+  "scripts": {
+    "sync": "cap sync android",
+    "open": "cap open android",
+    "apk:beta": "node scripts/build.mjs beta",
+    "apk:release": "node scripts/build.mjs release"
+  },
+  "dependencies": {
+    "@capacitor/android": "8.6.2",
+    "@capacitor/core": "8.6.2"
+  },
+  "devDependencies": { "@capacitor/cli": "8.6.2" }
+}

@@ -1,3 +1,4 @@
+import { isAndroidApp } from "../native.js";
 // Общие детали форм входа и регистрации: поле пароля с подсказками,
 // кнопка «Войти через Google», проверка «не робот», ввод кода из письма.
 import { useEffect, useId, useRef, useState } from "react";
@@ -207,7 +208,7 @@ export function GoogleButton({ clientId, onCredential, text = "signin_with" }) {
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
-    if (!clientId) return;
+    if (!clientId || isAndroidApp()) return;
     let cancelled = false;
     loadScript("https://accounts.google.com/gsi/client")
       .then(() => {
@@ -234,6 +235,7 @@ export function GoogleButton({ clientId, onCredential, text = "signin_with" }) {
   }, [clientId, resolved, text]);
 
   if (!clientId) return null;
+  if (isAndroidApp()) return <p className="muted small">В Android beta войдите по логину и паролю. Для аккаунта Google сначала задайте пароль через восстановление в браузере.</p>;
   return (
     <>
       <div className="auth-divider">

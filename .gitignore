@@ -24,3 +24,8 @@ deploy/server.txt
 *.bak-*
 .DS_Store
 Thumbs.db
+
+# Android signing keys must never enter Git or the distribution
+*.jks
+*.keystore
+mobile/android/local.properties

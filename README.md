@@ -70,3 +70,5 @@ ruff check --select F821,F822,F823,E9 app tests
 Тесты создают собственную временную БД. Production-сборка интерфейса: `npm run build` в `frontend`.
 
 Кастомные страницы ошибок: [подключение и проверка](docs/CUSTOM_ERROR_PAGES.md).
+
+Android APK beta: [установка, сборка и смена домена](docs/ANDROID.md).

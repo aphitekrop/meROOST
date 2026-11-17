@@ -24,6 +24,15 @@
 		file_server
 	}
 
+	# APK доступен без backend; отсутствующий файл возвращает 404, не index.html.
+	handle_path /android/* {
+		root * /opt/socnet/app/frontend/dist/android
+		header Cache-Control "no-store"
+		header X-Robots-Tag "noindex"
+		header Content-Disposition "attachment"
+		file_server
+	}
+
 	# Проверяем backend только при открытии HTML-страницы, не на каждый файл.
 	# Внутренний health-запрос не получает JWT, cookies и пользовательские данные.
 	@navigation {
@@ -99,6 +108,9 @@
 	@pwa path /sw.js /manifest.webmanifest
 	header @pwa Cache-Control "no-cache"
 	header /manifest.webmanifest Content-Type "application/manifest+json"
+
+	@apk path /android/*.apk
+	header @apk Content-Type "application/vnd.android.package-archive"
 
 	# Файлы сборки с хешем в имени можно кешировать надолго
 	@assets path /assets/*

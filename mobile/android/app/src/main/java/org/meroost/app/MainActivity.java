@@ -1,0 +1,71 @@
+package org.meroost.app;
+
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
+import android.net.Uri;
+import android.os.Bundle;
+import android.webkit.PermissionRequest;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
+import android.webkit.WebView;
+import androidx.activity.OnBackPressedCallback;
+import com.getcapacitor.BridgeActivity;
+import com.getcapacitor.BridgeWebChromeClient;
+import com.getcapacitor.BridgeWebViewClient;
+import java.util.Arrays;
+
+public class MainActivity extends BridgeActivity {
+    boolean trusted(String url) {
+        return OriginPolicy.trusted(url, bridge.getConfig().getServerUrl());
+    }
+
+    @Override
+    public void onCreate(Bundle savedInstanceState) {
+        registerPlugin(RoostFilesPlugin.class);
+        super.onCreate(savedInstanceState);
+        WebView view = bridge.getWebView();
+        view.getSettings().setAllowFileAccess(false);
+        view.getSettings().setJavaScriptCanOpenWindowsAutomatically(false);
+        view.setWebViewClient(new BridgeWebViewClient(bridge) {
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView webView, WebResourceRequest request) {
+                Uri url = request.getUrl();
+                if (trusted(url.toString())) return false;
+                if (url.toString().equals(bridge.getErrorUrl())) return false;
+                String scheme = url.getScheme();
+                if (request.hasGesture() && ("https".equals(scheme) || "http".equals(scheme)
+                    || "mailto".equals(scheme) || "tel".equals(scheme))) {
+                    try {
+                        startActivity(new Intent(Intent.ACTION_VIEW, url).addCategory(Intent.CATEGORY_BROWSABLE));
+                    } catch (ActivityNotFoundException ignored) { }
+                }
+                return true;
+            }
+
+            @Override
+            public void onReceivedHttpError(WebView webView, WebResourceRequest request, WebResourceResponse response) {
+                // Серверные HTML-страницы ошибок сохраняют оформление и исходный адрес.
+                // Локальная offline-страница нужна только при транспортном сбое.
+            }
+        });
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                if (view.canGoBack()) view.goBack();
+                else finish();
+            }
+        });
+        view.setWebChromeClient(new BridgeWebChromeClient(bridge) {
+            @Override
+            public void onPermissionRequest(PermissionRequest request) {
+                boolean allowed = trusted(request.getOrigin().toString()) && trusted(view.getUrl());
+                for (String resource : request.getResources()) {
+                    allowed &= Arrays.asList(PermissionRequest.RESOURCE_VIDEO_CAPTURE,
+                        PermissionRequest.RESOURCE_AUDIO_CAPTURE).contains(resource);
+                }
+                if (!allowed) request.deny();
+                else super.onPermissionRequest(request);
+            }
+        });
+    }
+}

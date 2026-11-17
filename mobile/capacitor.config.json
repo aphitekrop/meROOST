@@ -1,0 +1,16 @@
+{
+  "appId": "org.meroost.app",
+  "appName": "Roost",
+  "webDir": "web",
+  "server": {
+    "url": "https://meroost.duckdns.org",
+    "cleartext": false,
+    "errorPath": "offline.html"
+  },
+  "android": {
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": false,
+    "backgroundColor": "#101a27"
+  },
+  "loggingBehavior": "none"
+}

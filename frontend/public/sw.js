@@ -3,7 +3,7 @@
 //  • хранит оболочку сайта, чтобы приложение открывалось мгновенно и без сети.
 // Запросы к /api/ никогда не кешируются: лента и сообщения всегда свежие.
 
-const VERSION = "v9"; // меняйте при обновлении иконок и оболочки
+const VERSION = "v10"; // меняйте при обновлении иконок и оболочки
 const SHELL = `shell-${VERSION}`;
 const ASSETS = `assets-${VERSION}`;
 const SHELL_FILES = ["/", "/manifest.webmanifest", "/icons/logo.svg", "/icons/icon-192.png", "/icons/badge-96.png"];
@@ -31,7 +31,7 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(
       fetch(req, { cache: "no-cache" })
         .then((res) => {
-          if (res.ok && !url.pathname.startsWith("/errors/")) {
+          if (res.ok && !url.pathname.startsWith("/errors/") && !url.pathname.startsWith("/android/")) {
             const copy = res.clone();
             caches.open(SHELL).then((c) => c.put("/", copy));
           }

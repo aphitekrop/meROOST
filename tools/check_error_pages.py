@@ -81,9 +81,15 @@ def main():
             status, headers, body = request('/errors/preview.html')
             assert headers['X-Frame-Options'] == 'SAMEORIGIN'
             assert status == 200 and b'<title>' in body, (status, body[:100])
+            status, headers, body = request('/android/roost-beta.apk')
+            assert status == 200 and body == (ROOT / 'frontend/public/android/roost-beta.apk').read_bytes()
+            assert headers['Content-Type'] == 'application/vnd.android.package-archive'
+            assert headers['Content-Disposition'] == 'attachment'
+            status, _, body = request('/android/missing.apk', 'application/json')
+            assert status == 404 and b'<div id="root"' not in body
             status, _, body = request('/errors/404.html')
             assert status == 200 and b'HTTP 404' in body
-            print('PASS: healthy SPA, API JSON, credentials, 5 server statuses, backend offline, HEAD, independent previews')
+            print('PASS: healthy SPA, API JSON, credentials, 5 server statuses, backend offline, HEAD, independent previews, offline APK download')
         finally:
             proc.terminate()
             proc.wait(timeout=10)

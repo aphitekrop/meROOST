@@ -1,3 +1,4 @@
+import { isAndroidApp } from "../native.js";
 import PrivacyRequests from "../components/PrivacyRequests.jsx";
 import UsernameAvailability, { useUsernameAvailability } from "../components/UsernameAvailability.jsx";
 import { useCallback, useEffect, useState } from "react";
@@ -677,21 +678,24 @@ function DeviceSection() {
   }
 
   let pushHint = "О новых сообщениях и событиях, даже когда приложение закрыто. Чаты «без звука» не беспокоят.";
-  if (!supported) pushHint = "Этот браузер не умеет получать push-уведомления. Попробуйте Chrome, Яндекс Браузер, Firefox или Safari.";
+  if (isAndroidApp()) pushHint = "В тестовом Android APK фоновые push пока не подключены. Уведомления доступны внутри открытого приложения; для браузерных push используйте PWA.";
+  else if (!supported) pushHint = "Этот браузер не умеет получать push-уведомления. Попробуйте Chrome, Яндекс Браузер, Firefox или Safari.";
   else if (needsInstall) pushHint = "На iPhone уведомления работают только в установленном приложении — сначала добавьте его на экран «Домой» (см. выше).";
   else if (Notification.permission === "denied") pushHint = "Браузер запретил уведомления для этого сайта. Разрешите их в настройках сайта (значок замка в адресной строке).";
 
   return (
     <>
-      <Section title="Приложение на телефоне" hint="Сайт можно установить как приложение: иконка на экране, открывается без адресной строки, присылает уведомления.">
-        {install.installed ? (
+      <Section title="Приложение на телефоне" hint="Выберите веб-приложение PWA или отдельный установочный файл для Android.">
+        {isAndroidApp() ? (
+          <p className="muted">✓ Вы открыли Android-приложение Roost.</p>
+        ) : install.installed ? (
           <p className="muted">✓ Вы открыли установленное приложение.</p>
         ) : install.canPrompt ? (
           <button
             className="btn btn-primary self-start"
             onClick={async () => (await install.prompt()) && toast("Приложение установлено")}
           >
-            Установить приложение
+            Установить веб-приложение (PWA)
           </button>
         ) : isIOS ? (
           <ol className="install-steps">
@@ -704,6 +708,12 @@ function DeviceSection() {
             Откройте меню браузера (⋮) и выберите «Установить приложение» или «Добавить на главный экран».
             На компьютере в Chrome и Яндекс Браузере — значок установки в адресной строке.
           </p>
+        )}
+        {!isAndroidApp() && (
+          <>
+            <a className="btn btn-soft self-start" href="/android/roost-beta.apk" download="roost-beta.apk">Скачать для Android (.apk, beta)</a>
+            <p className="muted small">Android 7+. Тестовая сборка использует тот же аккаунт и сервер. Вход выполняется отдельно. Фоновые push пока не подключены. Android может попросить разрешить установку из браузера.</p>
+          </>
         )}
       </Section>
       <Section title="Push-уведомления на этом устройстве">

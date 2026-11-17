@@ -1,5 +1,6 @@
 // Приложение на телефоне (PWA): установка иконкой и push-уведомления.
 import { useEffect, useState } from "react";
+import { isAndroidApp } from "./native.js";
 import { api } from "./api.js";
 
 const ua = navigator.userAgent;
@@ -7,13 +8,14 @@ export const isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "Mac
 export const isStandalone = () =>
   window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
 export const pushSupported = () =>
-  "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+  !isAndroidApp() && "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
 
 // ---------- Service worker ----------
 
 let registration = null;
 
 export function registerServiceWorker() {
+  if (isAndroidApp()) return;
   if (!("serviceWorker" in navigator)) return;
   if (import.meta.env.DEV) {
     if (["localhost", "127.0.0.1", "[::1]"].includes(location.hostname)) {
