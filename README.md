@@ -76,3 +76,5 @@ Android APK beta: [установка, сборка и смена домена](
 Android push Firebase: [настройка сервера и телефона](docs/ANDROID_PUSH.md).
 
 Администратору сервера: [SSH-входы → Telegram](deploy/ssh-alerts/README.md), отдельный установщик без изменения SSH/PAM.
+
+Локальная проверка резервных баз без изменения текущих файлов: [DATABASE_RECOVERY.md](docs/DATABASE_RECOVERY.md).
