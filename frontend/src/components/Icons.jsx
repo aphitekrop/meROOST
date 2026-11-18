@@ -422,3 +422,5 @@ export function ThumbDownIcon({ size = 18 }) {
 export const ReplyIcon = (p) => (
   <Icon {...p}><path d="m9 5-6 6 6 6M3 11h11a6 6 0 0 1 6 6v2" /></Icon>
 );
+
+export const RefreshIcon = (p) => <Icon {...p}><path d="M20 11a8 8 0 1 0-2.3 6.7" /><path d="M20 4v7h-7" /></Icon>;

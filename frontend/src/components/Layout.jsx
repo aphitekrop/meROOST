@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useManagedGroups } from "../hooks/useManagedGroups.js";
+import PullToRefresh from "./PullToRefresh.jsx";
+import { isAndroidApp } from "../native.js";
+import { refreshPage } from "../refreshPage.js";
+import { RefreshIcon } from "./Icons.jsx";
 import { api } from "../api.js";
 import { useAuth } from "../auth.jsx";
 import { APP_NAME } from "../config.js";
@@ -198,6 +202,9 @@ function AccountMenu({ me, isModerator, reports, onLogout }) {
               <ChartIcon size={19} /> Статистика
             </Link>
           )}
+          {isAndroidApp() && <button type="button" role="menuitem" onClick={() => { setOpen(false); refreshPage(); }}>
+            <RefreshIcon size={19} /> Обновить страницу
+          </button>}
           <div className="account-sep" />
           <button type="button" role="menuitem" onClick={theme.toggle}>
             {theme.isDark ? <SunIcon size={19} /> : <MoonIcon size={19} />} {theme.label}
@@ -246,6 +253,7 @@ export default function Layout() {
 
   return (
     <div className={chatLayout ? "chat-layout" : "standard-layout"}>
+      <PullToRefresh />
       <header className="topbar">
         <div className="topbar-inner">
           <Logo />
