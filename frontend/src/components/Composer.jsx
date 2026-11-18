@@ -27,8 +27,7 @@ export default function Composer({ onCreated, communityId = null, placeholder, a
   const clip = useVideoUpload();
   const videoInput = useRef(null);
   const [audience, setAudience] = useState("followers");
-  // Видео — только в личных записях и без фото: оно видно лишь своим
-  const videoAllowed = !communityId;
+  // Одно видео без фото; в сообществе у него та же видимость, что у стены.
   const textarea = useRef(null);
   const [picker, setPicker] = useState(false);
   const pickerToggle = useRef(null);
@@ -37,7 +36,7 @@ export default function Composer({ onCreated, communityId = null, placeholder, a
   const value = text.trim();
   const hasVideo = Boolean(clip.video);
   const mediaIds = hasVideo ? (clip.mediaId ? [clip.mediaId] : []) : uploads.mediaIds;
-  const canSend = (forum ? title.trim() && value : value || mediaIds.length > 0) && !uploads.uploading && !clip.busy && !sending;
+  const canSend = (forum ? title.trim() && value : value || mediaIds.length > 0) && !uploads.uploading && !clip.busy && (!hasVideo || Boolean(clip.mediaId)) && !sending;
   const error = sendError || uploads.error || clip.error;
 
   async function submit(e) {
@@ -48,7 +47,7 @@ export default function Composer({ onCreated, communityId = null, placeholder, a
     try {
       const post = forum
         ? await api.createForum({ title: title.trim(), description: value, media_ids: mediaIds, anonymous })
-        : await api.createPost(value, null, mediaIds, communityId, hasVideo ? audience : null, title.trim());
+        : await api.createPost(value, null, mediaIds, communityId, hasVideo && !communityId ? audience : null, title.trim());
       uploads.clear();
       clip.clear();
       setText("");
@@ -75,9 +74,13 @@ export default function Composer({ onCreated, communityId = null, placeholder, a
       onDrop={(e) => {
         e.preventDefault();
         setDragOver(false);
+        if (hasVideo) {
+          setSendError("Сначала уберите прикреплённое видео, чтобы добавить другой файл");
+          return;
+        }
         const files = [...e.dataTransfer.files];
         const vid = files.find((f) => f.type.startsWith("video/"));
-        if (vid && videoAllowed && !uploads.photos.length) clip.add(vid);
+        if (vid && !uploads.photos.length) clip.add(vid);
         else uploads.addFiles(files);
       }}
     >
@@ -105,7 +108,8 @@ export default function Composer({ onCreated, communityId = null, placeholder, a
             // Вставка скриншота из буфера обмена (Ctrl+V)
             if (e.clipboardData.files.length) {
               e.preventDefault();
-              uploads.addFiles(e.clipboardData.files);
+              if (hasVideo) setSendError("Сначала уберите видео, чтобы прикрепить фото");
+              else uploads.addFiles(e.clipboardData.files);
             }
           }}
           onKeyDown={(e) => {
@@ -135,12 +139,13 @@ export default function Composer({ onCreated, communityId = null, placeholder, a
           Скрыть имя автора форума
         </label>}
         {forum && anonymous && <p className="small muted">В чате сообщения будут подписаны вашим именем.</p>}
-        {hasVideo && !forum && (
+        {hasVideo && !forum && !communityId && (
           <div className="composer-audience">
             <AudienceSelect value={audience} onChange={setAudience} />
             <span className="muted small">Видео видят только свои, в рекомендации оно не попадает</span>
           </div>
         )}
+        {hasVideo && communityId && <p className="field-hint">Видео будет доступно вместе с записью открытого сообщества. До 1 минуты, до 100 МБ; без фото.</p>}
         {error && <div className="alert alert-error">{error}</div>}
 
         <div className="composer-foot">
@@ -154,17 +159,15 @@ export default function Composer({ onCreated, communityId = null, placeholder, a
             >
               <ImageIcon size={18} /> <span className="action-label">Фото</span>
             </button>
-            {videoAllowed && (
-              <button
-                type="button"
-                className="action"
-                onClick={() => videoInput.current.click()}
-                disabled={hasVideo || uploads.photos.length > 0}
-                title="Видео до минуты — только для подписчиков и друзей"
-              >
-                <VideoIcon size={18} /> <span className="action-label">Видео</span>
-              </button>
-            )}
+            <button
+              type="button"
+              className="action"
+              onClick={() => videoInput.current.click()}
+              disabled={hasVideo || uploads.photos.length > 0}
+              title={communityId ? "Видео до минуты — видно вместе с записью сообщества" : "Видео до минуты"}
+            >
+              <VideoIcon size={18} /> <span className="action-label">Видео</span>
+            </button>
             <ExpressionToggle ref={pickerToggle} open={picker} onClick={() => setPicker((v) => !v)} />
             {picker && <ExpressionPicker anchorRef={pickerToggle} preferBelow gifs={false} onEmoji={insert} onClose={() => setPicker(false)} />}
             <input

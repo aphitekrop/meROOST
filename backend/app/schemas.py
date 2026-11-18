@@ -1,8 +1,8 @@
 """Схемы запросов и ответов API (что принимаем и что отдаём наружу)."""
 from datetime import date, datetime
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import AliasChoices, BaseModel, ConfigDict, EmailStr, Field
+from pydantic import AliasChoices, BaseModel, ConfigDict, EmailStr, Field, StringConstraints
 
 
 # ---------- Пользователи ----------
@@ -205,7 +205,7 @@ class PostCreate(BaseModel):
     media_ids: list[int] = Field(default_factory=list, max_length=MAX_PHOTOS_PER_POST)
     # Опубликовать на стене сообщества (иначе — на своей стене)
     community_id: int | None = None
-    # Кому видна запись. Для записей с видео обязательно (по умолчанию — подписчикам)
+    # Личное видео по умолчанию — подписчикам. В сообществе используется видимость стены.
     audience: Literal["followers", "friends", "close"] | None = None
 
 
@@ -476,15 +476,18 @@ class UnreadOut(BaseModel):
 
 # ---------- Сообщества ----------
 
+CommunityName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=64)]
+
+
 class CommunityCreate(BaseModel):
     slug: str = Field(min_length=3, max_length=32, pattern=r"^[a-zA-Z0-9_]+$")
-    name: str = Field(min_length=1, max_length=64)
+    name: CommunityName
     description: str = Field(default="", max_length=1000)
     kind: Literal["group", "channel"] = "group"
 
 
 class CommunityUpdate(BaseModel):
-    name: str | None = Field(default=None, min_length=1, max_length=64)
+    name: CommunityName | None = None
     description: str | None = Field(default=None, max_length=1000)
     comments_policy: Literal["everyone", "members", "nobody"] | None = None
 

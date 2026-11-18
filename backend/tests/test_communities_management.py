@@ -73,3 +73,12 @@ def test_parallel_membership_changes_are_idempotent(client, make_user):
         responses = list(pool.map(lambda _: client.delete(base + "/join", headers=member), range(4)))
     assert all(r.status_code == 200 for r in responses)
     assert client.get(base).json()["members_count"] == 1
+
+
+def test_community_names_cannot_be_blank(client, make_user):
+    owner = make_user("blank_owner")
+    assert client.post("/communities", headers=owner, json={"slug": "blank_group", "name": "   "}).status_code == 422
+    result = client.post("/communities", headers=owner, json={"slug": "blank_group", "name": "  Группа  "})
+    assert result.status_code == 201 and result.json()["name"] == "Группа"
+    assert client.patch("/communities/blank_group", headers=owner, json={"name": "\n\t"}).status_code == 422
+    assert client.get("/communities/blank_group").json()["name"] == "Группа"

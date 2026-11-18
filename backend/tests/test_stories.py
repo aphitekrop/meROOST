@@ -195,7 +195,7 @@ def test_video_posts_only_for_own_people(client, make_user, tmp_path):
     r = client.post("/posts", json={"repost_of_id": post["id"]}, headers=fan)
     assert r.status_code in (400, 403), r.text
 
-    # Видео + фото в одной записи и два видео — нельзя; видео в сообществе — нельзя
+    # Видео + фото в одной записи и два видео — нельзя
     clip2 = upload_video(client, a, tmp_path)
     photo = upload_photo(client, a)
     assert client.post("/posts", json={"media_ids": [clip2["id"], photo["id"]]}, headers=a).status_code == 400

@@ -14,10 +14,19 @@ function readDuration(file) {
   return new Promise((resolve) => {
     const el = document.createElement("video");
     const url = URL.createObjectURL(file);
+    let settled = false;
     const done = (value) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      el.onloadedmetadata = el.onerror = null;
+      el.removeAttribute("src");
+      el.load();
       URL.revokeObjectURL(url);
       resolve(value);
     };
+    // Some Android formats never emit loadedmetadata; the server can probe them.
+    const timer = setTimeout(() => done(null), 15000);
     el.preload = "metadata";
     el.onloadedmetadata = () => done(el.duration);
     el.onerror = () => done(null); // браузер не умеет этот формат — пусть решит сервер
@@ -30,9 +39,13 @@ export function useVideoUpload() {
   const [video, setVideo] = useState(null);
   const [error, setError] = useState(null);
   const current = useRef(null);
+  const generation = useRef(0);
   current.current = video;
 
-  useEffect(() => () => current.current && URL.revokeObjectURL(current.current.preview), []);
+  useEffect(() => () => {
+    generation.current += 1;
+    if (current.current) URL.revokeObjectURL(current.current.preview);
+  }, []);
 
   const finish = useCallback((media) => {
     setVideo((v) => {
@@ -64,24 +77,34 @@ export function useVideoUpload() {
     if (!file) return;
     if (!file.type.startsWith("video/")) return setError("Это не видео");
     if (file.size > MAX_VIDEO_MB * 1024 * 1024) return setError(`Видео больше ${MAX_VIDEO_MB} МБ`);
-    const duration = await readDuration(file);
-    if (duration && duration > MAX_VIDEO_SECONDS + 0.5) {
-      return setError(`Видео длиннее минуты (${Math.round(duration)} с). Обрежьте его до ${MAX_VIDEO_SECONDS} секунд`);
-    }
+    const key = ++generation.current;
     if (current.current) URL.revokeObjectURL(current.current.preview);
-    const item = { key: Date.now(), preview: URL.createObjectURL(file), status: "uploading" };
+    const item = { key, preview: URL.createObjectURL(file), status: "uploading" };
+    current.current = item;
     setVideo(item);
+    const duration = await readDuration(file);
+    if (key !== generation.current) return;
+    if (Number.isFinite(duration) && duration > MAX_VIDEO_SECONDS + 0.5) {
+      setVideo((v) => v?.key === key ? { ...v, status: "error" } : v);
+      setError(`Видео длиннее минуты (${Math.round(duration)} с). Обрежьте его до ${MAX_VIDEO_SECONDS} секунд`);
+      return;
+    }
     try {
       const media = await api.uploadVideo(file);
-      setVideo((v) => (v?.key === item.key ? { ...v, status: media.status === "ready" ? "done" : "processing", media } : v));
+      if (key !== generation.current) return;
+      if (media.status === "failed") setError("Не получилось обработать видео. Попробуйте другой файл");
+      setVideo((v) => (v?.key === item.key ? { ...v, status: media.status === "ready" ? "done" : media.status === "failed" ? "error" : "processing", media } : v));
     } catch (e) {
+      if (key !== generation.current) return;
       setVideo((v) => (v?.key === item.key ? { ...v, status: "error" } : v));
       setError(e.message);
     }
   }, []);
 
   const clear = useCallback(() => {
+    generation.current += 1;
     if (current.current) URL.revokeObjectURL(current.current.preview);
+    current.current = null;
     setVideo(null);
     setError(null);
   }, []);

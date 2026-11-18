@@ -68,7 +68,7 @@ async def create_post(data: PostCreate, me: CurrentUser, db: DB):
             raise HTTPException(status.HTTP_403_FORBIDDEN, detail)
 
     media_ids = await claim_media(
-        db, data.media_ids, me.id, allow_video=data.community_id is None and data.repost_of_id is None
+        db, data.media_ids, me.id, allow_video=data.repost_of_id is None
     )
     has_video = bool(media_ids) and bool(
         await db.scalar(select(func.count()).select_from(Media).where(Media.id.in_(media_ids), Media.kind == "video"))
@@ -76,8 +76,8 @@ async def create_post(data: PostCreate, me: CurrentUser, db: DB):
     audience = data.audience
     if audience is not None and data.community_id is not None:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "Ограничить видимость можно только для записи на своей стене")
-    if has_video and audience is None:
-        audience = "followers"  # видео — только для своих, в рекомендации не попадают
+    if has_video and audience is None and data.community_id is None:
+        audience = "followers"  # личное видео — только для своих, без рекомендаций
 
     original = None
     repost_of_id = None

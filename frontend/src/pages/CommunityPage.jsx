@@ -242,6 +242,8 @@ export default function CommunityPage() {
   const report = useReport();
   const [community, setCommunity] = useState(null);
   const [notFound, setNotFound] = useState(false);
+  const [loadError, setLoadError] = useState(null);
+  const [retry, setRetry] = useState(0);
   const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState(false);
   const [tab, setTab] = useState("posts");
@@ -252,16 +254,17 @@ export default function CommunityPage() {
     let alive = true;
     setCommunity(null);
     setNotFound(false);
+    setLoadError(null);
     setEditing(false);
     setTab("posts");
     api
       .community(slug)
       .then((c) => alive && setCommunity(c))
-      .catch((e) => alive && (e.status === 404 ? setNotFound(true) : toast(e.message)));
+      .catch((e) => alive && (e.status === 404 ? setNotFound(true) : setLoadError(e.message)));
     return () => {
       alive = false;
     };
-  }, [slug, toast]);
+  }, [slug, retry]);
 
   async function toggleJoin() {
     setBusy(true);
@@ -284,6 +287,10 @@ export default function CommunityPage() {
       </div>
     );
   }
+  if (loadError) return <div className="card card-pad">
+    <p className="alert alert-error">{loadError}</p>
+    <button className="btn btn-soft" onClick={() => setRetry((value) => value + 1)}>Повторить загрузку</button>
+  </div>;
   if (!community) return <div className="spinner" />;
 
   const isAdmin = community.my_role === "owner" || community.my_role === "admin";

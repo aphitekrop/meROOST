@@ -73,7 +73,7 @@ async def _candidate_ids(db: AsyncSession, me: User, since: datetime | None) -> 
     stmt = select(Post.id).where(
         Post.author_id != me.id,
         Post.repost_of_id.is_(None),  # рекомендуем оригиналы, а не репосты
-        Post.audience.is_(None),  # записи «только для своих» (в т. ч. все видео) — не рекомендуем
+        Post.audience.is_(None),  # записи «только для своих» (в т. ч. личные видео по умолчанию) — не рекомендуем
         # Не то, что и так есть в ленте подписок
         not_(and_(Post.community_id.is_(None), Post.author_id.in_(followees))),
         or_(Post.community_id.is_(None), Post.community_id.not_in(my_communities)),
