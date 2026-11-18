@@ -3881,7 +3881,7 @@ html.scroll-locked body { overflow: hidden !important; overscroll-behavior: none
 .mod-verdict.dismissed { color: #1f7a3d; background: rgba(40, 167, 69, 0.14); }
 .mod-verdict.resolved { color: var(--danger); background: var(--danger-soft); }
 
-.auth-language { position: fixed; top: 14px; left: 14px; display: flex; gap: 4px; padding: 4px; border: 1px solid var(--border); border-radius: 999px; background: var(--card); }
+.auth-language { position: fixed; top: 14px; left: 14px; display: flex; gap: 4px; padding: 4px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); }
 .auth-language button { border: 0; background: transparent; color: var(--text-muted); padding: 5px 10px; border-radius: 999px; cursor: pointer; font: inherit; font-size: 12px; }
 .auth-language button.active { background: #dff2fb; color: #174b65; }
 .language-demo { display:flex; gap:8px; margin-bottom:8px; }
@@ -4173,3 +4173,16 @@ html.scroll-locked body { overflow: hidden !important; overscroll-behavior: none
 .sticker-editor .sticker-pack-item { padding: 6px; border-radius: var(--radius-sm); background: var(--surface-soft); }
 
 .profile-tabs .tab { flex: 1 1 0; min-width: 0; white-space: normal; overflow-wrap: anywhere; text-align: center; }
+
+/* Publisher control stays beside the avatar without widening the editor. */
+.composer-publisher { position: relative; flex-shrink: 0; }
+.publisher-picker { position: absolute; right: -5px; top: 26px; width: 20px; height: 20px; border-radius: 50%; background: var(--surface); color: var(--text); border: 1px solid var(--border); text-align: center; }
+.publisher-picker select { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+.group-post-permissions { display: flex; flex-direction: column; gap: 8px; margin: 10px 0; font-size: .85rem; }
+.group-post-permissions label { display: flex; align-items: center; gap: 8px; }
+.post-permissions-editor { border: 0; padding: 0; min-width: 0; }
+.group-nav-mobile { display: none; }
+@media (max-width: 720px) {
+  .group-nav-desktop { display: none; }
+  .group-nav-mobile { display: inline; }
+}

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { useManagedGroups } from "../hooks/useManagedGroups.js";
 import { api } from "../api.js";
 import { useAuth } from "../auth.jsx";
 import { APP_NAME } from "../config.js";
@@ -178,7 +179,7 @@ function AccountMenu({ me, isModerator, reports, onLogout }) {
             <HeartHandIcon size={19} /> Друзья и подписчики
           </Link>
           <Link to="/communities" role="menuitem">
-            <UsersIcon size={19} /> Сообщества
+            <UsersIcon size={19} /> Группы
           </Link>
           <Link to="/stories/archive" role="menuitem">
             <ArchiveIcon size={19} /> Архив историй
@@ -212,6 +213,7 @@ function AccountMenu({ me, isModerator, reports, onLogout }) {
 
 export default function Layout() {
   const { me, logout, settings } = useAuth();
+  const ownedGroups = useManagedGroups().some(c => c.my_role === "owner");
   const unread = useUnreadCount(me.id);
   useDesktopNotifications(me.id, Boolean(settings?.desktop_notifications));
   const [notifications, setNotifications] = useNotificationCount();
@@ -288,8 +290,8 @@ export default function Layout() {
             Сообщения
           </NavLink>
           {/* На телефоне внизу только три быстрых раздела, остальное — в меню аватара */}
-          <NavLink to="/communities" className="nav-extra">
-            <UsersIcon /> Сообщества
+          <NavLink to={ownedGroups ? "/communities?tab=owned" : "/communities"} className={ownedGroups ? "nav-group-owner" : "nav-extra"}>
+            <UsersIcon /><span className="group-nav-desktop">Группы</span><span className="group-nav-mobile">Группа</span>
           </NavLink>
           <NavLink to={`/u/${me.username}`} className="nav-extra">
             <UserIcon /> Профиль

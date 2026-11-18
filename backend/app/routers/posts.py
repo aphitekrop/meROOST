@@ -7,7 +7,7 @@ from sqlalchemy.orm import selectinload
 
 from app.deps import DB, CurrentUser, OptionalUser
 from app.models import Comment, CommentReaction, Community, Like, Media, Post, PostDislike, PostView, RecFeedback, Sticker, User, post_media
-from app.schemas import CommentCreate, CommentOut, CommentPage, CommentReactionIn, GifOut, PostCreate, PostOut, ViewsIn
+from app.schemas import CommentCreate, CommentOut, CommentPage, CommentReactionIn, GifOut, PostPermissions, PostCreate, PostOut, ViewsIn
 from app.services import gifs, mentions, notifications
 from app.services.communities import can_post, get_role, is_admin
 from app.services.privacy import comment_permission, ensure_post_visible, is_blocked
@@ -55,6 +55,7 @@ async def create_post(data: PostCreate, me: CurrentUser, db: DB):
     """Новая запись. Фото сначала загружают через POST /media, затем передают их id в media_ids.
     community_id — опубликовать на стене сообщества (в канале — только администраторам)."""
     await spam.check_content(db, me, "post", data.text)
+    community = None
     if data.community_id is not None:
         community = await db.get(Community, data.community_id)
         if community is None:
@@ -67,8 +68,13 @@ async def create_post(data: PostCreate, me: CurrentUser, db: DB):
             )
             raise HTTPException(status.HTTP_403_FORBIDDEN, detail)
 
+    if community is None and (data.as_community or data.comments_members_only or data.reposts_members_only):
+        raise HTTPException(400, "Эти настройки доступны только для записи группы")
+    if community and data.as_community and not is_admin(await get_role(db, community.id, me.id)):
+        raise HTTPException(403, "Публиковать от имени группы могут только её администраторы")
+
     media_ids = await claim_media(
-        db, data.media_ids, me.id, allow_video=data.repost_of_id is None
+        db, data.media_ids, me.id, allow_video=True
     )
     has_video = bool(media_ids) and bool(
         await db.scalar(select(func.count()).select_from(Media).where(Media.id.in_(media_ids), Media.kind == "video"))
@@ -84,10 +90,14 @@ async def create_post(data: PostCreate, me: CurrentUser, db: DB):
     if data.repost_of_id is not None:
         original = await _get_post_or_404(db, data.repost_of_id)
         await ensure_post_visible(db, me, original)
+        if original.reposts_members_only and await get_role(db, original.community_id, me.id) is None:
+            raise HTTPException(403, "Репостить эту запись могут только участники группы")
         # Репост репоста указывает на самый первый оригинал (как в ВК).
         if original.repost_of_id:
             original = await _get_post_or_404(db, original.repost_of_id)
             await ensure_post_visible(db, me, original)
+        if original.reposts_members_only and await get_role(db, original.community_id, me.id) is None:
+            raise HTTPException(403, "Репостить эту запись могут только участники группы")
         if original.audience is not None:
             raise HTTPException(
                 status.HTTP_400_BAD_REQUEST, "Эту запись нельзя репостить — автор показывает её не всем"
@@ -104,6 +114,9 @@ async def create_post(data: PostCreate, me: CurrentUser, db: DB):
         repost_of_id=repost_of_id,
         is_repost=repost_of_id is not None,
         community_id=data.community_id,
+        as_community=bool(community and (community.kind == "channel" or data.as_community)),
+        comments_members_only=data.comments_members_only,
+        reposts_members_only=data.reposts_members_only,
         audience=audience,
     )
     db.add(post)
@@ -168,6 +181,19 @@ async def read_post(post_id: int, db: DB, viewer: OptionalUser):
     return (await serialize_posts(db, [post], viewer))[0]
 
 
+@router.patch("/{post_id}/permissions", response_model=PostOut)
+async def set_post_permissions(post_id: int, data: PostPermissions, me: CurrentUser, db: DB):
+    post = await _get_post_or_404(db, post_id)
+    if post.community_id is None:
+        raise HTTPException(400, "Эти настройки доступны только для записи группы")
+    if not (post.author_id == me.id or me.is_moderator or is_admin(await get_role(db, post.community_id, me.id))):
+        raise HTTPException(403, "Нет прав изменять эту запись")
+    for field, value in data.model_dump(exclude_none=True).items():
+        setattr(post, field, value)
+    await db.commit()
+    return (await serialize_posts(db, [post], me))[0]
+
+
 @router.delete("/{post_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_post(post_id: int, me: CurrentUser, db: DB):
     post = await _get_post_or_404(db, post_id)
@@ -186,7 +212,7 @@ async def delete_post(post_id: int, me: CurrentUser, db: DB):
 
 async def _reaction_target(db: DB, viewer, post: Post) -> Post:
     await ensure_post_visible(db, viewer, post)
-    if post.repost_of_id and not (post.text or post.title or post.media):
+    if post.repost_of_id and post.community_id is None and not (post.text or post.title or post.media):
         original = await _get_post_or_404(db, post.repost_of_id)
         await ensure_post_visible(db, viewer, original)
         return original

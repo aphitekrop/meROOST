@@ -1,5 +1,7 @@
-import MentionField, { MentionText } from "./Mentions.jsx";
+import { MentionText } from "./Mentions.jsx";
 import { useLayoutEffect, useRef, useState } from "react";
+import Composer from "./Composer.jsx";
+import { Switch } from "./Controls.jsx";
 import Modal from "./Modal.jsx";
 import { Link, useLocation } from "react-router-dom";
 import { api } from "../api.js";
@@ -32,7 +34,7 @@ function PostHeader({ post, avatarSize = 40 }) {
         </Link>
         <span className="meta">
           <PostLink id={post.id}>{timeAgo(post.created_at)}</PostLink>
-          {c && c.kind === "group" && (
+          {c && c.kind === "group" && !post.as_community && (
             <>
               {" · "}
               <Link to={`/u/${post.author.username}`}><UserName user={post.author} /></Link>
@@ -112,10 +114,10 @@ export default function PostCard({
   const [showComments, setShowComments] = useState(commentsOpen);
 
   const [repostOpen, setRepostOpen] = useState(false);
-  const [repostText, setRepostText] = useState("");
-  const [repostBusy, setRepostBusy] = useState(false);
+  const [permissionsOpen, setPermissionsOpen] = useState(false);
+  const [permissionsBusy, setPermissionsBusy] = useState(false);
   const original = post.repost_of;
-  const plainRepost = original && !post.text && !post.title && !post.media?.length;
+  const plainRepost = original && !post.community && !post.text && !post.title && !post.media?.length;
   const displayedPost = plainRepost ? original : post;
   const reactionAuthor = displayedPost.author;
   // Удалить: свой пост или (для админа сообщества) любой пост на его стене
@@ -162,25 +164,22 @@ export default function PostCard({
     }
   }
 
-  async function repost(text) {
-    if (repostBusy) return;
-    setRepostBusy(true);
-    try {
-      const created = await api.createPost(text, post.id);
-      setRepostOpen(false);
-      setRepostText("");
-      toast("Репост добавлен в профиль");
-      if (original) {
-        onChange({ ...post, repost_of: { ...original, reposts_count: original.reposts_count + 1 } });
-      } else {
-        onChange({ ...post, reposts_count: post.reposts_count + 1 });
-      }
-      onReposted?.(created);
-    } catch (e) {
-      toast(e.message);
-    } finally {
-      setRepostBusy(false);
+  function reposted(created) {
+    setRepostOpen(false);
+    toast(created.community ? "Репост опубликован в группе" : "Репост добавлен в профиль");
+    if (original) {
+      onChange({ ...post, repost_of: { ...original, reposts_count: original.reposts_count + 1 } });
+    } else {
+      onChange({ ...post, reposts_count: post.reposts_count + 1 });
     }
+    onReposted?.(created);
+  }
+
+  async function changePermissions(field, value) {
+    setPermissionsBusy(true);
+    try { onChange(await api.postPermissions(post.id, { [field]: value })); }
+    catch (e) { toast(e.message); }
+    finally { setPermissionsBusy(false); }
   }
 
   async function remove() {
@@ -204,7 +203,8 @@ export default function PostCard({
       )}
       {(original || post.repost_unavailable) && (
         <div className="repost-label">
-          <RepostIcon size={14} /> <Link to={`/u/${post.author.username}`}>@{post.author.username}</Link> репостнул(а)
+          <RepostIcon size={14} /> <Link to={post.community ? `/c/${post.community.slug}` : `/u/${post.author.username}`}>
+            {post.community ? post.community.name : `@${post.author.username}`}</Link> поделился записью
         </div>
       )}
       <PostHeader post={displayedPost} />
@@ -227,21 +227,8 @@ export default function PostCard({
 
       {repostOpen && (
         <Modal title="Поделиться записью" onClose={() => setRepostOpen(false)}>
-          <form onSubmit={(e) => { e.preventDefault(); repost(repostText.trim()); }}>
-            <label className="field">
-              <span className="field-label">Комментарий к репосту</span>
-              <MentionField className="textarea" rows={3} maxLength={4000} value={repostText}
-                onChange={(e) => setRepostText(e.target.value)} />
-            </label>
-            <div className="row-gap">
-              <button type="button" className="btn btn-soft" disabled={repostBusy} onClick={() => repost("")}>
-                Репостнуть
-              </button>
-              <button className="btn btn-primary" disabled={repostBusy || !repostText.trim()}>
-                Репостнуть с комментарием
-              </button>
-            </div>
-          </form>
+          <p className="muted small">Добавьте текст, заголовок, фото, GIF или видео — либо опубликуйте репост без дополнений.</p>
+          <Composer choosePublisher repostOfId={post.id} placeholder="Ваша запись к репосту…" onCreated={reposted} />
         </Modal>
       )}
       <div className="post-actions">
@@ -271,7 +258,7 @@ export default function PostCard({
           <CommentIcon size={18} />
           {displayedPost.comments_count > 0 && displayedPost.comments_count}
         </button>
-        {!post.audience && (
+        {!post.repost_unavailable && !post.audience && post.can_repost !== false && original?.can_repost !== false && (
           <button className="action" onClick={() => setRepostOpen(true)} title="Поделиться">
             <RepostIcon size={18} />
             {repostsCount > 0 && repostsCount}
@@ -280,6 +267,7 @@ export default function PostCard({
         <span className="action-spacer" />
         <Menu
           items={[
+            post.community && canDelete && { label: "Комментарии и репосты", onClick: () => setPermissionsOpen(true) },
             onProfilePin && {
               label: post.pinned_in_profile ? "Открепить от профиля" : "Закрепить в профиле",
               onClick: () => onProfilePin(post),
@@ -301,6 +289,16 @@ export default function PostCard({
           </button>
         )}
       </div>
+
+      {permissionsOpen && <Modal title="Комментарии и репосты" onClose={() => setPermissionsOpen(false)}>
+        <fieldset disabled={permissionsBusy} className="post-permissions-editor">
+          <Switch label="Комментарии только для участников" checked={post.comments_members_only}
+            onChange={(value) => changePermissions("comments_members_only", value)} />
+          <Switch label="Репосты только для участников" checked={post.reposts_members_only}
+            onChange={(value) => changePermissions("reposts_members_only", value)} />
+        </fieldset>
+        <p className="field-hint">Общие ограничения комментариев группы также действуют. Уже сделанные репосты сохраняются.</p>
+      </Modal>}
 
       {showComments && (
         <Comments

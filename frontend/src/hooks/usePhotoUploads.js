@@ -31,7 +31,7 @@ export function usePhotoUploads(max = 10, editOpts = EDIT_POST) {
 
       for (let i = 0; i < queue.length; i++) {
         let file = queue[i];
-        if (editOpts) {
+        if (editOpts && file.type !== "image/gif" && !/\.gif$/i.test(file.name)) {
           const edited = await openPhotoEditor(file, { ...editOpts, position: [i + 1, queue.length] });
           if (!edited) continue; // человек отменил: это фото не прикрепляем
           file = edited;

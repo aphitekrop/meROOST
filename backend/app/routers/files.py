@@ -73,7 +73,7 @@ async def get_file(path: str, request: Request, db: DB):
     else:
         url = storage.PUBLIC_PREFIX + path
         avatar = await db.scalar(select(User.id).where(User.avatar_url == url).limit(1))
-        community = await db.scalar(select(Community.id).where(Community.avatar_url == url).limit(1))
+        community = await db.scalar(select(Community.id).where(or_(Community.avatar_url == url, Community.cover_url == url)).limit(1))
         allowed = bool(avatar or community)
         if not allowed:
             cover = await db.scalar(select(User).where(User.cover_url == url).limit(1))

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { groupsChanged } from "../hooks/useManagedGroups.js";
 import { api } from "../api.js";
 import Avatar from "../components/Avatar.jsx";
 import { MegaphoneIcon, PlusIcon, UsersIcon } from "../components/Icons.jsx";
@@ -63,6 +64,7 @@ function CreateCommunityModal({ onClose }) {
         description: form.description.trim(),
         kind: form.kind,
       });
+      groupsChanged();
       navigate(`/c/${c.slug}`);
     } catch (err) {
       setError(err.message);
@@ -71,7 +73,7 @@ function CreateCommunityModal({ onClose }) {
   }
 
   return (
-    <Modal title="Новое сообщество" onClose={onClose}>
+    <Modal title="Новая группа или канал" onClose={onClose}>
       <form className="edit-form" onSubmit={submit}>
         <div className="kind-picker">
           {[
@@ -110,7 +112,7 @@ function CreateCommunityModal({ onClose }) {
 
 export default function CommunitiesPage() {
   const [params, setParams] = useSearchParams();
-  const tab = params.get("tab") === "all" ? "all" : "mine";
+  const tab = ["all", "owned"].includes(params.get("tab")) ? params.get("tab") : "mine";
   const setTab = (value) => setParams(value === "mine" ? {} : { tab: value });
   const [query, setQuery] = useState("");
   const [kind, setKind] = useState("");
@@ -128,10 +130,10 @@ export default function CommunitiesPage() {
     setItems(null);
     setError(null);
     setMore(false);
-    const delay = tab !== "mine" && query ? 300 : 0;
+    const delay = tab === "all" && query ? 300 : 0;
     const timer = setTimeout(() => {
-      (tab === "mine" ? api.myCommunities() : api.communities(query.trim(), kind || undefined))
-        .then((list) => { if (alive) { setItems(list); setError(null); setMore(tab === "all" && list.length === 30); } })
+      (tab !== "all" ? api.myCommunities() : api.communities(query.trim(), kind || undefined))
+        .then((list) => { if (alive) { setItems(tab === "owned" ? list.filter(c => c.my_role === "owner") : list); setError(null); setMore(tab === "all" && list.length === 30); } })
         .catch((e) => alive && setError(e.message));
     }, delay);
     return () => {
@@ -157,7 +159,7 @@ export default function CommunitiesPage() {
   return (
     <section className="card">
       <header className="section-head">
-        <h2>Сообщества</h2>
+        <h2>Группы</h2>
         <button className="btn btn-primary btn-sm" onClick={() => setCreating(true)}>
           <PlusIcon size={16} /> Создать
         </button>
@@ -165,23 +167,24 @@ export default function CommunitiesPage() {
 
       <div className="tabs tabs-inline" role="tablist">
         <button className={`tab ${tab === "mine" ? "active" : ""}`} onClick={() => setTab("mine")}>
-          Мои
+          Участвую
         </button>
+        <button className={`tab ${tab === "owned" ? "active" : ""}`} onClick={() => setTab("owned")}>Мои группы</button>
         <button className={`tab ${tab === "all" ? "active" : ""}`} onClick={() => setTab("all")}>
           Поиск
         </button>
       </div>
 
       <div className="section-pad">
-        {tab !== "mine" && (
+        {tab === "all" && (
           <div className="edit-form">
-            <select className="input" aria-label="Тип сообщества" value={kind} onChange={(e) => setKind(e.target.value)}>
+            <select className="input" aria-label="Тип группы" value={kind} onChange={(e) => setKind(e.target.value)}>
               <option value="">Группы и каналы</option><option value="group">Группы</option><option value="channel">Каналы</option>
             </select>
             <input
               className="input"
               type="search"
-              placeholder="Название или адрес сообщества"
+              placeholder="Название или адрес группы"
               autoFocus
               value={query}
               onChange={(e) => setQuery(e.target.value)}
@@ -192,12 +195,12 @@ export default function CommunitiesPage() {
         {items === null && !error && <div className="spinner" />}
         {items?.length === 0 && (
           <div className="empty">
-            {tab === "mine" ? (
+            {tab !== "all" ? (
               <>
-                <h3>Вы пока ни в одном сообществе</h3>
+                <h3>Вы пока не вступили ни в одну группу</h3>
                 <p>Найдите интересные или создайте своё.</p>
                 <button className="btn btn-soft" onClick={() => setTab("all")}>
-                  Найти сообщества
+                  Найти группы
                 </button>
               </>
             ) : (
@@ -210,7 +213,7 @@ export default function CommunitiesPage() {
             <CommunityRow key={c.id} c={c} />
           ))}
         </div>
-        {more && <button className="btn btn-soft" disabled={loadingMore} onClick={loadMore}>{loadingMore ? "Загружаем…" : "Ещё сообщества"}</button>}
+        {more && <button className="btn btn-soft" disabled={loadingMore} onClick={loadMore}>{loadingMore ? "Загружаем…" : "Ещё группы"}</button>}
       </div>
 
       {creating && <CreateCommunityModal onClose={() => setCreating(false)} />}

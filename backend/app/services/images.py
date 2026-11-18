@@ -48,6 +48,38 @@ def _to_webp(img: Image.Image) -> bytes:
 
 def process_post_image(data: bytes) -> tuple[bytes, int, int]:
     """Фото для поста: длинная сторона не больше POST_MAX_SIDE. Возвращает (байты, ширина, высота)."""
+    # Keep animation, but re-encode every frame to remove metadata and cap work.
+    try:
+        with warnings.catch_warnings():
+            warnings.simplefilter("error", Image.DecompressionBombWarning)
+            source = Image.open(io.BytesIO(data))
+            if getattr(source, "is_animated", False):
+                frames, durations = [], []
+                pixels = elapsed = decoded = 0
+                if source.n_frames > 300:
+                    raise ImageError("В анимации больше 300 кадров")
+                for i in range(source.n_frames):
+                    source.seek(i)
+                    decoded += source.width * source.height
+                    if decoded > 100_000_000:
+                        raise ImageError("Анимация слишком большая")
+                    frame = source.convert("RGBA")
+                    frame.thumbnail((POST_MAX_SIDE, POST_MAX_SIDE), Image.Resampling.LANCZOS)
+                    pixels += frame.width * frame.height
+                    duration = max(20, int(source.info.get("duration", 100) or 100))
+                    elapsed += duration
+                    if pixels > 50_000_000 or elapsed > 60_000:
+                        raise ImageError("Анимация слишком большая или длиннее минуты")
+                    frames.append(frame)
+                    durations.append(duration)
+                out = io.BytesIO()
+                frames[0].save(out, "WEBP", save_all=True, append_images=frames[1:],
+                               duration=durations, loop=0, quality=85, method=4)
+                return out.getvalue(), frames[0].width, frames[0].height
+    except (Image.DecompressionBombError, Image.DecompressionBombWarning):
+        raise ImageError("Изображение слишком большое")
+    except (UnidentifiedImageError, OSError, SyntaxError, ValueError) as exc:
+        raise ImageError(str(exc) if isinstance(exc, ImageError) else "Файл не похож на изображение") from exc
     img = _open(data)
     img.thumbnail((POST_MAX_SIDE, POST_MAX_SIDE), Image.Resampling.LANCZOS)
     return _to_webp(img), img.width, img.height

@@ -44,6 +44,7 @@ async def serialize_posts(
     liked: set[int] = set()
     disliked: set[int] = set()
     admin_of: set[int] = set()
+    member_of: set[int] = set()
     if viewer is not None and ids:
         rows = await db.scalars(
             select(Like.post_id).where(Like.user_id == viewer.id, Like.post_id.in_(ids))
@@ -54,7 +55,7 @@ async def serialize_posts(
         )
         disliked = set(rows.all())
         # И в каких из сообществ этих постов он администратор (может удалять чужие посты)
-        community_ids = {p.community_id for p in posts if p.community_id}
+        community_ids = {p.community_id for p in [*posts, *(p.repost_of for p in posts if p.repost_of)] if p.community_id}
         if community_ids:
             rows = await db.scalars(
                 select(CommunityMember.community_id).where(
@@ -64,12 +65,15 @@ async def serialize_posts(
                 )
             )
             admin_of = set(rows.all())
+            member_of = set((await db.scalars(select(CommunityMember.community_id).where(
+                CommunityMember.user_id == viewer.id, CommunityMember.community_id.in_(community_ids)
+            ))).all())
 
     # Репосты личных записей: оригинал показываем, только если смотрящему
     # можно видеть стену его автора (иначе репост был бы «дырой» в приватности)
-    originals = [p.repost_of for p in posts if p.repost_of and p.repost_of.community_id is None]
+    originals = [p.repost_of for p in posts if p.repost_of]
     rels = await relations(db, viewer, {o.author_id for o in originals})
-    hidden = {o.id for o in originals if not post_allowed(rels[o.author_id], o)}
+    hidden = {o.id for o in originals if (rels[o.author_id].blocked if o.community_id else not post_allowed(rels[o.author_id], o))}
 
     mention_links = await allowed_mentions(db, (
         (p.id, p.author, f"{p.title}\n{p.text}")
@@ -77,7 +81,7 @@ async def serialize_posts(
     ))
 
     def build(p: Post, nested: bool) -> PostOut:
-        reaction_post = p.repost_of if p.repost_of and not (p.text or p.title or p.media) and p.repost_of.id not in hidden else p
+        reaction_post = p.repost_of if p.repost_of and p.community_id is None and not (p.text or p.title or p.media) and p.repost_of.id not in hidden else p
         return PostOut(
             id=p.id,
             allowed_mentions=mention_links.get(p.id, []),
@@ -95,6 +99,10 @@ async def serialize_posts(
             community=CommunityBrief.model_validate(p.community) if p.community else None,
             can_delete=viewer is not None
             and (p.author_id == viewer.id or p.community_id in admin_of or viewer.is_moderator),
+            as_community=p.as_community,
+            comments_members_only=p.comments_members_only,
+            reposts_members_only=p.reposts_members_only,
+            can_repost=p.audience is None and (not p.reposts_members_only or p.community_id in member_of),
             is_repost=p.is_repost or p.repost_of_id is not None,
             repost_of=build(p.repost_of, nested=False)
             if nested and p.repost_of and p.repost_of.id not in hidden

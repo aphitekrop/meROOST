@@ -31,7 +31,7 @@ async def queue_user_files(db, user, receipt=None):
                 Media.owner_id != user.id, or_(Media.path == rel, Media.poster_path == rel)).limit(1))
             other_user = await db.scalar(select(User.id).where(User.id != user.id,
                 or_(User.avatar_url == url, User.cover_url == url)).limit(1))
-            shared = await db.scalar(select(Community.id).where(Community.avatar_url == url).limit(1))
+            shared = await db.scalar(select(Community.id).where(or_(Community.avatar_url == url, Community.cover_url == url)).limit(1))
             conversation = await db.scalar(select(Conversation.id).where(Conversation.avatar_url == url).limit(1))
             if not any((other_media, other_user, shared, conversation)):
                 paths.add(rel)

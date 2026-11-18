@@ -210,6 +210,9 @@ class Post(Base):
     community_id: Mapped[int | None] = mapped_column(
         ForeignKey("communities.id", ondelete="CASCADE"), default=None, index=True
     )
+    as_community: Mapped[bool] = mapped_column(default=False, server_default=false())
+    comments_members_only: Mapped[bool] = mapped_column(default=False, server_default=false())
+    reposts_members_only: Mapped[bool] = mapped_column(default=False, server_default=false())
     # Кому видна именно эта запись (followers | friends | close). None — как в настройках
     # автора. Записи с видео всегда с ограничением и в рекомендации не попадают.
     audience: Mapped[str | None] = mapped_column(String(16), default=None)
@@ -457,6 +460,7 @@ class Community(Base):
     description: Mapped[str] = mapped_column(String(1000), default="")
     kind: Mapped[str] = mapped_column(String(16), default="group")
     avatar_url: Mapped[str | None] = mapped_column(String(500), default=None)
+    cover_url: Mapped[str | None] = mapped_column(String(500), default=None)
     # Денормализованный счётчик — для списков и рекомендаций без COUNT(*)
     members_count: Mapped[int] = mapped_column(Integer, default=0)
     # Кто может комментировать записи: everyone | members | nobody

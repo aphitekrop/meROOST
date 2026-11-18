@@ -157,7 +157,9 @@ async def build_export(db: AsyncSession, user: User, scope: str) -> dict:
         ],
         "posts": [
             {"id": p.id, "title": p.title, "text": p.text, "audience": p.audience,
-             "community_id": p.community_id, "repost_of_id": p.repost_of_id, "created_at": _iso(p.created_at)}
+             "community_id": p.community_id, "as_community": p.as_community,
+             "comments_members_only": p.comments_members_only, "reposts_members_only": p.reposts_members_only,
+             "repost_of_id": p.repost_of_id, "created_at": _iso(p.created_at)}
             for p in posts
         ],
         "comments": [

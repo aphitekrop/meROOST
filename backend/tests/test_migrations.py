@@ -67,7 +67,7 @@ def test_legacy_database_keeps_data():
         return version, tuple(row), diff
 
     version, row, diff = run(scenario())
-    assert version == "0038"  # привязана к 0001 и обновлена до последней
+    assert version == "0039"  # привязана к 0001 и обновлена до последней
     assert row[0] == "old"  # данные на месте
     assert bool(row[1]) is True and row[2] == "user" and row[3] == "nobody"  # прежняя миграция приватности закрывает старые профили
     assert diff == []  # и схема совпадает с models.py

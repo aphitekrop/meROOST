@@ -6,7 +6,8 @@ from starlette.concurrency import run_in_threadpool
 
 from app.deps import DB, CurrentUser, OptionalUser
 from app.models import Community, CommunityMember, Post, User
-from app.routers.media import save_avatar
+from app.routers.media import save_avatar, read_upload, process_image
+from app.services import images
 from app.schemas import (
     CommunityCreate,
     CommunityMemberSettings,
@@ -146,6 +147,31 @@ async def upload_community_avatar(slug: str, file: UploadFile, me: CurrentUser, 
     await db.commit()
     await db.refresh(community)
     await run_in_threadpool(storage.delete_by_url, old_url)
+    return await _one(db, community, me.id)
+
+
+@router.post("/{slug}/cover", response_model=CommunityOut)
+async def upload_cover(slug: str, file: UploadFile, me: CurrentUser, db: DB):
+    community = await get_community_or_404(db, slug)
+    await require_admin(db, community, me.id)
+    data = await read_upload(file)
+    webp = await process_image(images.process_cover, data)
+    old = community.cover_url
+    path = await run_in_threadpool(storage.save_file, webp)
+    community.cover_url = storage.PUBLIC_PREFIX + path
+    await db.commit()
+    await run_in_threadpool(storage.delete_by_url, old)
+    return await _one(db, community, me.id)
+
+
+@router.delete("/{slug}/cover", response_model=CommunityOut)
+async def delete_cover(slug: str, me: CurrentUser, db: DB):
+    community = await get_community_or_404(db, slug)
+    await require_admin(db, community, me.id)
+    old = community.cover_url
+    community.cover_url = None
+    await db.commit()
+    await run_in_threadpool(storage.delete_by_url, old)
     return await _one(db, community, me.id)
 
 
@@ -301,6 +327,8 @@ async def delete_community(slug: str, me: CurrentUser, db: DB):
     if not owner and not (community.kind == "forum" and me.is_moderator):
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Удалить сообщество может только владелец")
     old_avatar = community.avatar_url
+    old_cover = community.cover_url
     await db.delete(community)
     await db.commit()
     await run_in_threadpool(storage.delete_by_url, old_avatar)
+    await run_in_threadpool(storage.delete_by_url, old_cover)

@@ -65,3 +65,17 @@ def test_private_personal_video_cannot_be_republished_into_group(client, make_us
     assert client.post("/posts", headers=author, json={"community_id": community["id"], "media_ids": [clip["id"]]}).status_code == 400
     client.cookies.clear()
     assert client.get(clip["url"]).status_code == 404
+
+
+def test_video_can_accompany_rich_repost(client, make_user, tmp_path):
+    owner = make_user("rich_clip_owner")
+    author = make_user("rich_clip_author")
+    original = client.post("/posts", headers=author, json={"text": "Публичный оригинал"}).json()
+    c = client.post("/communities", headers=owner, json={"slug": "rich_clip_group", "name": "Группа"}).json()
+    clip = upload_video(client, owner, tmp_path)
+    result = client.post("/posts", headers=owner, json={"community_id": c["id"], "as_community": True,
+        "repost_of_id": original["id"], "title": "Видео к репосту", "media_ids": [clip["id"]]})
+    assert result.status_code == 201, result.text
+    post = result.json()
+    assert post["media"][0]["kind"] == "video" and post["repost_of"]["id"] == original["id"]
+    assert post["audience"] is None and post["as_community"]

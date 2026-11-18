@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
+import { groupsChanged } from "../hooks/useManagedGroups.js";
 import { api } from "../api.js";
 import { useAuth } from "../auth.jsx";
 import { MentionText } from "../components/Mentions.jsx";
 import Avatar from "../components/Avatar.jsx";
+import CoverEditor, { CoverImage } from "../components/CoverEditor.jsx";
 import AvatarUploader from "../components/AvatarUploader.jsx";
 import Composer from "../components/Composer.jsx";
 import { Choice, Menu, Switch } from "../components/Controls.jsx";
@@ -85,6 +87,7 @@ function MembersTab({ community, onChanged }) {
     setBusy(true);
     try {
       await fn();
+      groupsChanged();
       onChanged(await api.community(community.slug));
       toast(done);
       load();
@@ -145,7 +148,7 @@ function MembersTab({ community, onChanged }) {
                 )}
                 {myRole === "owner" && role === "admin" && (
                   <button className="btn btn-ghost btn-sm" disabled={busy} onClick={() => {
-                    const answer = window.prompt(`Передать сообщество @${user.username}? Вы останетесь администратором и потеряете права владельца. Введите адрес сообщества «${community.slug}».`);
+                    const answer = window.prompt(`Передать группу @${user.username}? Вы останетесь администратором и потеряете права владельца. Введите адрес группы «${community.slug}».`);
                     if (answer?.trim().toLowerCase() !== community.slug) return;
                     act(() => api.transferCommunity(community.slug, user.username), "Владелец изменён");
                   }}>Передать владение</button>
@@ -173,7 +176,7 @@ function MembersTab({ community, onChanged }) {
   );
 }
 
-// Настройки сообщества: мои (показывать в ленте) и для админов (комментарии, удаление)
+// Настройки группы: мои (показывать в ленте) и для админов (комментарии, удаление)
 function CommunitySettingsModal({ community, onClose, onChanged }) {
   const { me } = useAuth();
   const toast = useToast();
@@ -194,7 +197,7 @@ function CommunitySettingsModal({ community, onClose, onChanged }) {
   }
 
   return (
-    <Modal title="Настройки сообщества" onClose={onClose}>
+    <Modal title="Настройки группы" onClose={onClose}>
       <div className="group-info">
         {community.my_role && (
           <Switch
@@ -216,18 +219,19 @@ function CommunitySettingsModal({ community, onClose, onChanged }) {
           <button
             className="btn btn-soft danger-text self-start"
             onClick={() => {
-              const answer = window.prompt(`Удалить ${isForum ? "форум" : "сообщество"} со всеми записями? Введите его адрес «${community.slug}» для подтверждения.`);
+              const answer = window.prompt(`Удалить ${isForum ? "форум" : "группу"} со всеми записями? Введите его адрес «${community.slug}» для подтверждения.`);
               if (answer?.trim().toLowerCase() !== community.slug) return;
               api
                 .deleteCommunity(community.slug)
                 .then(() => {
-                  toast(isForum ? "Форум удалён" : "Сообщество удалено");
+                  groupsChanged();
+                  toast(isForum ? "Форум удалён" : "Группа удалена");
                   navigate(isForum ? "/?tab=forums" : "/communities", { replace: true });
                 })
                 .catch((e) => toast(e.message));
             }}
           >
-            {isForum ? "Удалить форум" : "Удалить сообщество"}
+            {isForum ? "Удалить форум" : "Удалить группу"}
           </button>
         )}
       </div>
@@ -280,9 +284,9 @@ export default function CommunityPage() {
   if (notFound) {
     return (
       <div className="card empty">
-        <h3>Сообщество не найдено</h3>
+        <h3>Группа не найдена</h3>
         <p>
-          <Link to="/communities">К списку сообществ</Link>
+          <Link to="/communities">К списку групп</Link>
         </p>
       </div>
     );
@@ -300,7 +304,11 @@ export default function CommunityPage() {
   return (
     <>
       <section className="card">
-        <div className="profile-cover" />
+        <div className={`profile-cover ${community.cover_url ? "has-img" : ""}`}>
+          {community.cover_url && <CoverImage src={community.cover_url} debug={isAdmin} />}
+          {isAdmin && editing && <CoverEditor hasCover={!!community.cover_url} onChanged={setCommunity}
+            upload={(file) => api.uploadCommunityCover(slug, file)} removeCover={() => api.deleteCommunityCover(slug)} />}
+        </div>
         <div className="profile-body">
           <div className="profile-top">
             <AvatarUploader
@@ -319,8 +327,8 @@ export default function CommunityPage() {
                 <button
                   className="btn btn-soft icon-btn btn-round"
                   onClick={() => setShowSettings(true)}
-                  title="Настройки сообщества"
-                  aria-label="Настройки сообщества"
+                  title="Настройки группы"
+                  aria-label="Настройки группы"
                 >
                   <SettingsIcon size={18} />
                 </button>
@@ -400,7 +408,7 @@ export default function CommunityPage() {
             <Composer
               communityId={community.id}
               avatarUser={isChannel ? asUser : undefined}
-              placeholder={community.kind === "forum" ? "Начать обсуждение…" : isChannel ? "Новая публикация в канале" : "Написать в сообщество…"}
+              placeholder={community.kind === "forum" ? "Начать обсуждение…" : isChannel ? "Новая публикация в канале" : "Написать в группу…"}
               onCreated={(post) => list.setItems((prev) => [post, ...prev])}
             />
           )}
@@ -413,7 +421,7 @@ export default function CommunityPage() {
             empty={
               <div className="card empty">
                 <h3>Записей пока нет</h3>
-                <p>{community.can_post ? "Опубликуйте первую запись." : "Здесь появятся записи сообщества."}</p>
+                <p>{community.can_post ? "Опубликуйте первую запись." : "Здесь появятся записи группы."}</p>
               </div>
             }
           />

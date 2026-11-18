@@ -177,6 +177,8 @@ async def comment_permission(db: AsyncSession, user: User, post: Post) -> str | 
         return "Вы не можете комментировать записи этого пользователя"
     if post.community_id is not None:
         community = await db.get(Community, post.community_id)
+        if post.comments_members_only and await get_role(db, community.id, user.id) is None:
+            return "Комментировать эту запись могут только участники группы"
         policy = community.comments_policy
         if policy == "nobody":
             return "Комментарии в этом сообществе отключены"

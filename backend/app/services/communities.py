@@ -77,6 +77,7 @@ async def communities_out(
             kind=c.kind,
             avatar_url=c.avatar_url,
             description=c.description,
+            cover_url=c.cover_url,
             members_count=c.members_count,
             my_role=roles.get(c.id),
             can_post=can_post(c, roles.get(c.id)),

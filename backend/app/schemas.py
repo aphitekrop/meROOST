@@ -198,11 +198,19 @@ class MediaOut(BaseModel):
 MAX_PHOTOS_PER_POST = 10
 
 
+class PostPermissions(BaseModel):
+    comments_members_only: bool | None = None
+    reposts_members_only: bool | None = None
+
+
 class PostCreate(BaseModel):
     text: str = Field(default="", max_length=4000)
     title: str = Field(default="", max_length=120)  # необязательное название
     repost_of_id: int | None = None
     media_ids: list[int] = Field(default_factory=list, max_length=MAX_PHOTOS_PER_POST)
+    as_community: bool = False
+    comments_members_only: bool = False
+    reposts_members_only: bool = False
     # Опубликовать на стене сообщества (иначе — на своей стене)
     community_id: int | None = None
     # Личное видео по умолчанию — подписчикам. В сообществе используется видимость стены.
@@ -254,6 +262,10 @@ class PostOut(BaseModel):
     dislikes_count: int | None = None  # только для модераторов, остальным null
     media: list[MediaOut] = []
     community: CommunityBrief | None = None
+    as_community: bool = False
+    comments_members_only: bool = False
+    reposts_members_only: bool = False
+    can_repost: bool = True
     can_delete: bool = False  # автор поста или администратор сообщества
     audience: str | None = None  # followers | friends | close — запись не для всех
     pinned_in_profile: bool = False
@@ -493,6 +505,7 @@ class CommunityUpdate(BaseModel):
 
 
 class CommunityOut(CommunityBrief):
+    cover_url: str | None = None
     description: str
     members_count: int
     my_role: str | None  # None — не участник

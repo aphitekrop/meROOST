@@ -1,3 +1,4 @@
+import { useManagedGroups } from "../hooks/useManagedGroups.js";
 import MentionField from "./Mentions.jsx";
 import { useRef, useState } from "react";
 import { api } from "../api.js";
@@ -14,8 +15,15 @@ const MAX_LENGTH = 4000;
 
 // Поле «Что у вас нового?» над лентой, на своей стене и на стене сообщества
 // (communityId). avatarUser — чей аватар показать слева (по умолчанию свой).
-export default function Composer({ onCreated, communityId = null, placeholder, avatarUser, forum = false }) {
+export default function Composer({ onCreated, communityId = null, placeholder, avatarUser, forum = false, choosePublisher = false, repostOfId = null }) {
   const { me } = useAuth();
+  const groups = useManagedGroups(choosePublisher);
+  const [publisher, setPublisher] = useState("");
+  const selectedGroup = choosePublisher ? groups.find(c => String(c.id) === publisher) : null;
+  const publisherMissing = choosePublisher && publisher && !selectedGroup;
+  const targetCommunity = communityId || selectedGroup?.id || null;
+  const [commentsMembers, setCommentsMembers] = useState(false);
+  const [repostsMembers, setRepostsMembers] = useState(false);
   const [anonymous, setAnonymous] = useState(false);
   const [text, setText] = useState("");
   const [title, setTitle] = useState("");
@@ -36,7 +44,7 @@ export default function Composer({ onCreated, communityId = null, placeholder, a
   const value = text.trim();
   const hasVideo = Boolean(clip.video);
   const mediaIds = hasVideo ? (clip.mediaId ? [clip.mediaId] : []) : uploads.mediaIds;
-  const canSend = (forum ? title.trim() && value : value || mediaIds.length > 0) && !uploads.uploading && !clip.busy && (!hasVideo || Boolean(clip.mediaId)) && !sending;
+  const canSend = (forum ? title.trim() && value : value || mediaIds.length > 0 || repostOfId) && !publisherMissing && uploads.photos.every(p => p.status === "done") && !uploads.uploading && !clip.busy && (!hasVideo || Boolean(clip.mediaId)) && !sending;
   const error = sendError || uploads.error || clip.error;
 
   async function submit(e) {
@@ -47,7 +55,11 @@ export default function Composer({ onCreated, communityId = null, placeholder, a
     try {
       const post = forum
         ? await api.createForum({ title: title.trim(), description: value, media_ids: mediaIds, anonymous })
-        : await api.createPost(value, null, mediaIds, communityId, hasVideo && !communityId ? audience : null, title.trim());
+        : await api.createPost(value, repostOfId, mediaIds, targetCommunity, hasVideo && !targetCommunity ? audience : null, title.trim(), {
+          as_community: Boolean(selectedGroup),
+          comments_members_only: Boolean(targetCommunity && commentsMembers),
+          reposts_members_only: Boolean(targetCommunity && repostsMembers),
+        });
       uploads.clear();
       clip.clear();
       setText("");
@@ -84,8 +96,20 @@ export default function Composer({ onCreated, communityId = null, placeholder, a
         else uploads.addFiles(files);
       }}
     >
-      {!forum && <Avatar user={avatarUser || me} size={40} />}
+      {!forum && <div className="composer-publisher">
+        <Avatar user={selectedGroup ? { avatar_url: selectedGroup.avatar_url, display_name: selectedGroup.name } : avatarUser || me} size={40} />
+        {choosePublisher && groups.length > 0 && <label className="publisher-picker" title="От чьего имени опубликовать">
+          <span aria-hidden="true">▾</span>
+          <select aria-label="От чьего имени опубликовать" value={publisher} disabled={sending}
+            onChange={(e) => { setPublisher(e.target.value); setCommentsMembers(false); setRepostsMembers(false); }}>
+            <option value="">Мой профиль</option>
+            {groups.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+          </select>
+        </label>}
+      </div>}
       <div className="composer-main">
+        {publisherMissing && <p className="alert alert-error">Группа больше недоступна для публикации. Выберите отправителя заново.</p>}
+        {selectedGroup && <p className="field-hint">Публикация от имени «{selectedGroup.name}» в её ленту</p>}
         <MentionField as="input"
           className="input composer-title"
           aria-label={forum ? "Название форума" : "Название записи"}
@@ -139,13 +163,17 @@ export default function Composer({ onCreated, communityId = null, placeholder, a
           Скрыть имя автора форума
         </label>}
         {forum && anonymous && <p className="small muted">В чате сообщения будут подписаны вашим именем.</p>}
-        {hasVideo && !forum && !communityId && (
+        {hasVideo && !forum && !targetCommunity && (
           <div className="composer-audience">
             <AudienceSelect value={audience} onChange={setAudience} />
             <span className="muted small">Видео видят только свои, в рекомендации оно не попадает</span>
           </div>
         )}
-        {hasVideo && communityId && <p className="field-hint">Видео будет доступно вместе с записью открытого сообщества. До 1 минуты, до 100 МБ; без фото.</p>}
+        {hasVideo && targetCommunity && <p className="field-hint">Видео будет доступно вместе с записью открытого сообщества. До 1 минуты, до 100 МБ; без фото.</p>}
+        {targetCommunity && <div className="group-post-permissions">
+          <label><input type="checkbox" checked={commentsMembers} onChange={(e) => setCommentsMembers(e.target.checked)} /> Комментарии только для участников</label>
+          <label><input type="checkbox" checked={repostsMembers} onChange={(e) => setRepostsMembers(e.target.checked)} /> Репосты только для участников</label>
+        </div>}
         {error && <div className="alert alert-error">{error}</div>}
 
         <div className="composer-foot">
@@ -155,16 +183,16 @@ export default function Composer({ onCreated, communityId = null, placeholder, a
               className="action"
               onClick={() => fileInput.current.click()}
               disabled={uploads.full || hasVideo}
-              title="Прикрепить фото"
+              title="Прикрепить фото или GIF"
             >
-              <ImageIcon size={18} /> <span className="action-label">Фото</span>
+              <ImageIcon size={18} /> <span className="action-label">Фото / GIF</span>
             </button>
             <button
               type="button"
               className="action"
               onClick={() => videoInput.current.click()}
               disabled={hasVideo || uploads.photos.length > 0}
-              title={communityId ? "Видео до минуты — видно вместе с записью сообщества" : "Видео до минуты"}
+              title={targetCommunity ? "Видео до минуты — видно вместе с записью сообщества" : "Видео до минуты"}
             >
               <VideoIcon size={18} /> <span className="action-label">Видео</span>
             </button>

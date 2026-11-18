@@ -36,7 +36,7 @@ export function CoverImage({ src, debug }) {
 }
 
 // Кнопки на шапке своего профиля: добавить, заменить, убрать.
-export default function CoverEditor({ hasCover, onChanged }) {
+export default function CoverEditor({ hasCover, onChanged, upload = api.uploadCover, removeCover = api.deleteCover }) {
   const toast = useToast();
   const input = useRef(null);
   const [busy, setBusy] = useState(false);
@@ -47,7 +47,7 @@ export default function CoverEditor({ hasCover, onChanged }) {
     if (!edited) return;
     setBusy(true);
     try {
-      onChanged(await api.uploadCover(edited));
+      onChanged(await upload(edited));
       toast("Шапка обновлена");
     } catch (e) {
       toast(e.message);
@@ -60,7 +60,7 @@ export default function CoverEditor({ hasCover, onChanged }) {
     if (!window.confirm("Убрать шапку профиля?")) return;
     setBusy(true);
     try {
-      onChanged(await api.deleteCover());
+      onChanged(await removeCover());
     } catch (e) {
       toast(e.message);
     } finally {

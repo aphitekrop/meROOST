@@ -238,10 +238,10 @@ export const api = {
 
   // Лента и посты
   feed: (startFrom, count = 20) => request("/feed", { params: { start_from: startFrom, count } }),
-  createPost: (text, repostOfId = null, mediaIds = [], communityId = null, audience = null, title = "") =>
+  createPost: (text, repostOfId = null, mediaIds = [], communityId = null, audience = null, title = "", options = {}) =>
     request("/posts", {
       method: "POST",
-      body: { text, repost_of_id: repostOfId, media_ids: mediaIds, community_id: communityId, audience, title },
+      body: { text, repost_of_id: repostOfId, media_ids: mediaIds, community_id: communityId, audience, title, ...options },
     }),
   recommended: (startFrom, count = 20) =>
     request("/feed/recommended", { params: { start_from: startFrom, count } }),
@@ -358,6 +358,9 @@ export const api = {
     request(`/communities/${u(slug)}`, { method: "PATCH", body: data }),
   uploadCommunityAvatar: (slug, file) =>
     request(`/communities/${u(slug)}/avatar`, { method: "POST", formData: fileForm(file) }),
+  uploadCommunityCover: (slug, file) => request(`/communities/${u(slug)}/cover`, { method: "POST", formData: fileForm(file) }),
+  deleteCommunityCover: (slug) => request(`/communities/${u(slug)}/cover`, { method: "DELETE" }),
+  postPermissions: (id, body) => request(`/posts/${id}/permissions`, { method: "PATCH", body }),
   joinCommunity: (slug) => request(`/communities/${u(slug)}/join`, { method: "POST" }),
   leaveCommunity: (slug) => request(`/communities/${u(slug)}/join`, { method: "DELETE" }),
   communityPosts: (slug, startFrom) =>

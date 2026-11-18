@@ -58,7 +58,7 @@ function SubscriptionsFeed() {
 
   return (
     <>
-      <Composer onCreated={prepend} />
+      <Composer choosePublisher onCreated={prepend} />
 
       {fresh.length > 0 && (
         <button className="btn btn-primary new-posts" onClick={showFresh}>
