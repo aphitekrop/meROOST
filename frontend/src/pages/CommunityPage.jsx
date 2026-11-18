@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { api } from "../api.js";
 import { useAuth } from "../auth.jsx";
+import { MentionText } from "../components/Mentions.jsx";
 import Avatar from "../components/Avatar.jsx";
 import AvatarUploader from "../components/AvatarUploader.jsx";
 import Composer from "../components/Composer.jsx";
@@ -62,31 +63,50 @@ function EditCommunityForm({ community, onSaved, onCancel }) {
   );
 }
 
-function MembersTab({ community }) {
+function MembersTab({ community, onChanged }) {
   const { me } = useAuth();
   const toast = useToast();
   const [members, setMembers] = useState(null);
+  const [error, setError] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [more, setMore] = useState(false);
   const myRole = community.my_role;
 
   const load = useCallback(() => {
     api
       .communityMembers(community.slug)
-      .then(setMembers)
-      .catch((e) => toast(e.message));
+      .then((items) => { setMembers(items); setMore(items.length === 100); setError(null); })
+      .catch((e) => setError(e.message));
   }, [community.slug, toast]);
   useEffect(load, [load]);
 
   async function act(fn, done) {
+    if (busy) return;
+    setBusy(true);
     try {
       await fn();
+      onChanged(await api.community(community.slug));
       toast(done);
       load();
-    } catch (e) {
-      toast(e.message);
-    }
+    } catch (e) { toast(e.message); }
+    finally { setBusy(false); }
   }
 
-  if (!members) return <div className="spinner" />;
+  async function loadMore() {
+    if (busy) return;
+    setBusy(true);
+    try {
+      const items = await api.communityMembers(community.slug, members.length);
+      setMembers((prev) => [...prev, ...items]);
+      setMore(items.length === 100);
+      setError(null);
+    } catch (e) { setError(e.message); }
+    finally { setBusy(false); }
+  }
+
+  if (!members) return error
+    ? <div className="card card-pad"><p className="alert alert-error">{error}</p><button className="btn btn-soft" onClick={load}>Повторить</button></div>
+    : <div className="spinner" />;
 
   return (
     <section className="card">
@@ -112,6 +132,7 @@ function MembersTab({ community }) {
                 {canSetRole && (
                   <button
                     className="btn btn-ghost btn-sm"
+                    disabled={busy}
                     onClick={() =>
                       act(
                         () => api.setCommunityRole(community.slug, user.username, role === "admin" ? "member" : "admin"),
@@ -122,9 +143,17 @@ function MembersTab({ community }) {
                     {role === "admin" ? "Снять админа" : "Сделать админом"}
                   </button>
                 )}
+                {myRole === "owner" && role === "admin" && (
+                  <button className="btn btn-ghost btn-sm" disabled={busy} onClick={() => {
+                    const answer = window.prompt(`Передать сообщество @${user.username}? Вы останетесь администратором и потеряете права владельца. Введите адрес сообщества «${community.slug}».`);
+                    if (answer?.trim().toLowerCase() !== community.slug) return;
+                    act(() => api.transferCommunity(community.slug, user.username), "Владелец изменён");
+                  }}>Передать владение</button>
+                )}
                 {canRemove && (
                   <button
                     className="btn btn-ghost btn-sm danger-text"
+                    disabled={busy}
                     onClick={() =>
                       window.confirm(`Исключить ${user.display_name}?`) &&
                       act(() => api.removeCommunityMember(community.slug, user.username), "Участник исключён")
@@ -138,6 +167,8 @@ function MembersTab({ community }) {
           );
         })}
       </ul>
+      {error && <p className="alert alert-error">{error}</p>}
+      {more && <button className="btn btn-soft" disabled={busy} onClick={loadMore}>{busy ? "Загружаем…" : "Ещё участники"}</button>}
     </section>
   );
 }
@@ -296,7 +327,7 @@ export default function CommunityPage() {
                   disabled={busy}
                 >
                   {community.my_role
-                    ? isChannel ? "Вы подписаны" : "Вы участник"
+                    ? isChannel ? "Отписаться" : "Выйти из группы"
                     : isChannel ? "Подписаться" : "Вступить"}
                 </button>
               )}
@@ -324,7 +355,8 @@ export default function CommunityPage() {
                   @{community.slug} · <KindBadge kind={community.kind} />
                 </span>
               </div>
-              {community.description && <p className="profile-bio">{community.description}</p>}
+              <p className="muted small">{isChannel ? "Канал: записи публикуют владелец и администраторы." : community.kind === "forum" ? "Форум для обсуждений участников." : "Открытая группа: записи публикуют все участники."} Записи видны всем пользователям.</p>
+              {community.description && <p className="profile-bio"><MentionText text={community.description} /></p>}
             </>
           )}
           <div className="stats">
@@ -354,7 +386,7 @@ export default function CommunityPage() {
       )}
 
       {tab === "members" ? (
-        <MembersTab community={community} />
+        <MembersTab key={community.id} community={community} onChanged={setCommunity} />
       ) : (
         <>
           {community.can_post && (

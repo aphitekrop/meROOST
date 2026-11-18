@@ -1,7 +1,7 @@
 from typing import Annotated
 
 from fastapi import APIRouter, HTTPException, Query, UploadFile, status
-from sqlalchemy import delete, func, select, update
+from sqlalchemy import case, delete, func, select, update
 from starlette.concurrency import run_in_threadpool
 
 from app.deps import DB, CurrentUser, OptionalUser
@@ -12,6 +12,7 @@ from app.schemas import (
     CommunityMemberSettings,
     CommunityMemberOut,
     CommunityOut,
+    CommunityOwnerTransfer,
     CommunityUpdate,
     PostPage,
     RoleUpdate,
@@ -36,6 +37,11 @@ async def _one(db: DB, community: Community, viewer_id: int | None) -> Community
     return (await communities_out(db, [community], viewer_id))[0]
 
 
+async def _lock_members(db: DB, community_id: int) -> None:
+    # Serialize membership/role changes, including repeated joins from two tabs.
+    await db.execute(update(Community).where(Community.id == community_id).values(id=Community.id))
+
+
 async def _change_members(db: DB, community_id: int, delta: int) -> None:
     await db.execute(
         update(Community)
@@ -50,6 +56,8 @@ async def list_communities(
     viewer: OptionalUser,
     q: Annotated[str | None, Query(max_length=64)] = None,
     kind: Annotated[str | None, Query(pattern="^(group|channel|forum)$")] = None,
+    offset: Annotated[int, Query(ge=0)] = 0,
+    count: Annotated[int, Query(ge=1, le=50)] = 30,
 ):
     """Поиск по названию и адресу. Без q — самые большие сообщества."""
     stmt = select(Community)
@@ -58,11 +66,13 @@ async def list_communities(
     if kind is not None:
         stmt = stmt.where(Community.kind == kind)
     if q and q.strip():
-        pattern = f"%{q.strip().lower()}%"
+        query = q.strip().lower()
+        lower = func.roost_lower if db.bind.dialect.name == "sqlite" else func.lower
         stmt = stmt.where(
-            Community.slug.like(pattern) | func.lower(Community.name).like(pattern)
+            Community.slug.contains(query, autoescape=True)
+            | lower(Community.name).contains(query, autoescape=True)
         )
-    stmt = stmt.order_by(Community.members_count.desc(), Community.id.desc()).limit(30)
+    stmt = stmt.order_by(Community.members_count.desc(), Community.id.desc()).offset(offset).limit(count)
     communities = list((await db.scalars(stmt)).all())
     return await communities_out(db, communities, viewer.id if viewer else None)
 
@@ -142,6 +152,7 @@ async def upload_community_avatar(slug: str, file: UploadFile, me: CurrentUser, 
 @router.post("/{slug}/join", response_model=CommunityOut)
 async def join(slug: str, me: CurrentUser, db: DB):
     community = await get_community_or_404(db, slug)
+    await _lock_members(db, community.id)
     if await get_role(db, community.id, me.id) is None:
         db.add(CommunityMember(community_id=community.id, user_id=me.id, role="member"))
         await _change_members(db, community.id, +1)
@@ -153,6 +164,7 @@ async def join(slug: str, me: CurrentUser, db: DB):
 @router.delete("/{slug}/join", response_model=CommunityOut)
 async def leave(slug: str, me: CurrentUser, db: DB):
     community = await get_community_or_404(db, slug)
+    await _lock_members(db, community.id)
     role = await get_role(db, community.id, me.id)
     if role == "owner":
         raise HTTPException(
@@ -185,21 +197,27 @@ async def community_posts(
 
 
 @router.get("/{slug}/members", response_model=list[CommunityMemberOut])
-async def list_members(slug: str, db: DB):
+async def list_members(
+    slug: str, db: DB,
+    offset: Annotated[int, Query(ge=0)] = 0,
+    count: Annotated[int, Query(ge=1, le=500)] = 500,
+):
     """Участники: сначала владелец и администраторы."""
     community = await get_community_or_404(db, slug)
     rows = await db.execute(
         select(CommunityMember.role, User)
         .join(User, User.id == CommunityMember.user_id)
         .where(CommunityMember.community_id == community.id)
-        .order_by(CommunityMember.joined_at)
-        .limit(500)
+        .order_by(
+            case(ROLE_ORDER, value=CommunityMember.role, else_=9),
+            CommunityMember.joined_at, CommunityMember.user_id,
+        )
+        .offset(offset).limit(count)
     )
     members = [
         CommunityMemberOut(user=UserPublic.model_validate(user), role=role)
         for role, user in rows.all()
     ]
-    members.sort(key=lambda m: ROLE_ORDER.get(m.role, 9))
     return members
 
 
@@ -215,6 +233,7 @@ async def _member_or_404(db: DB, community: Community, username: str) -> Communi
 async def set_role(slug: str, username: str, data: RoleUpdate, me: CurrentUser, db: DB):
     """Назначить или снять администратора — только владелец."""
     community = await get_community_or_404(db, slug)
+    await _lock_members(db, community.id)
     if await get_role(db, community.id, me.id) != "owner":
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Это может только владелец")
     member = await _member_or_404(db, community, username)
@@ -224,10 +243,34 @@ async def set_role(slug: str, username: str, data: RoleUpdate, me: CurrentUser, 
     await db.commit()
 
 
+@router.post("/{slug}/owner", response_model=CommunityOut)
+async def transfer_owner(slug: str, data: CommunityOwnerTransfer, me: CurrentUser, db: DB):
+    """Передача сообщества действующему администратору. Прежний владелец остаётся админом."""
+    community = await get_community_or_404(db, slug)
+    await _lock_members(db, community.id)
+    if await get_role(db, community.id, me.id) != "owner":
+        raise HTTPException(403, "Передать сообщество может только владелец")
+    member = await _member_or_404(db, community, data.username)
+    if member.role != "admin":
+        raise HTTPException(400, "Сначала назначьте участника администратором")
+    await db.execute(update(User).where(User.id == member.user_id).values(id=User.id))
+    owned = await db.scalar(select(func.count()).select_from(CommunityMember).where(
+        CommunityMember.user_id == member.user_id, CommunityMember.role == "owner"
+    ))
+    if owned >= 10:
+        raise HTTPException(409, "У этого пользователя уже 10 сообществ")
+    previous = await db.get(CommunityMember, (community.id, me.id))
+    previous.role = "admin"
+    member.role = "owner"
+    await db.commit()
+    return await _one(db, community, me.id)
+
+
 @router.delete("/{slug}/members/{username}", status_code=status.HTTP_204_NO_CONTENT)
 async def remove_member(slug: str, username: str, me: CurrentUser, db: DB):
     """Исключить участника. Админ исключает участников, владелец — и админов."""
     community = await get_community_or_404(db, slug)
+    await _lock_members(db, community.id)
     my_role = await require_admin(db, community, me.id)
     member = await _member_or_404(db, community, username)
     if member.role == "owner" or (member.role == "admin" and my_role != "owner"):
@@ -253,6 +296,7 @@ async def member_settings(slug: str, data: CommunityMemberSettings, me: CurrentU
 async def delete_community(slug: str, me: CurrentUser, db: DB):
     """Удалить сообщество. Для форума прежнего формата доступ есть и у модератора."""
     community = await get_community_or_404(db, slug)
+    await _lock_members(db, community.id)
     owner = await get_role(db, community.id, me.id) == "owner"
     if not owner and not (community.kind == "forum" and me.is_moderator):
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Удалить сообщество может только владелец")

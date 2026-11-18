@@ -347,7 +347,7 @@ export const api = {
   markNotificationsRead: () => request("/notifications/read", { method: "POST" }),
 
   // Сообщества
-  communities: (q, kind) => request("/communities", { params: { q, kind } }),
+  communities: (q, kind, offset = 0) => request("/communities", { params: { q, kind, offset } }),
   wall: (username, before) => request(`/wall/${u(username)}`, { params: { before } }),
   saveWallMedia: (id) => request(`/wall/media/${id}`, { method: "PUT" }),
   removeWallMedia: (id) => request(`/wall/media/${id}`, { method: "DELETE" }),
@@ -362,7 +362,10 @@ export const api = {
   leaveCommunity: (slug) => request(`/communities/${u(slug)}/join`, { method: "DELETE" }),
   communityPosts: (slug, startFrom) =>
     request(`/communities/${u(slug)}/posts`, { params: { start_from: startFrom } }),
-  communityMembers: (slug) => request(`/communities/${u(slug)}/members`),
+  communityMembers: (slug, offset = 0) => request(`/communities/${u(slug)}/members`, { params: { offset, count: 100 } }),
+  transferCommunity: (slug, username) => request(`/communities/${u(slug)}/owner`, {
+    method: "POST", body: { username },
+  }),
   setCommunityRole: (slug, username, role) =>
     request(`/communities/${u(slug)}/members/${u(username)}/role`, {
       method: "PUT",

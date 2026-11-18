@@ -14,6 +14,8 @@ if engine.dialect.name == "sqlite":
     # SQLite по умолчанию игнорирует внешние ключи (и ON DELETE CASCADE). Включаем.
     @event.listens_for(engine.sync_engine, "connect")
     def _enable_sqlite_fk(dbapi_conn, _):
+        # SQLite's built-in lower() only handles ASCII; community names are Russian too.
+        dbapi_conn.create_function("roost_lower", 1, lambda value: value.lower() if value else value, deterministic=True)
         cursor = dbapi_conn.cursor()
         cursor.execute("PRAGMA foreign_keys=ON")
         # Чтение не мешает записи (и наоборот), а при занятой базе ждём, а не падаем

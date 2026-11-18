@@ -113,6 +113,7 @@ export default function Composer({ onCreated, communityId = null, placeholder, a
           }}
         />
 
+        <p className="field-hint">{"Форматирование: *курсив*, **жирный**, __подчёркнутый__, ~~зачёркнутый~~."}</p>
         <AttachList photos={uploads.photos} onRemove={uploads.remove} />
         {clip.video && (
           <div className="attach-video">

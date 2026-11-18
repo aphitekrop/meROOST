@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { api } from "../api.js";
 import Avatar from "../components/Avatar.jsx";
@@ -113,24 +113,46 @@ export default function CommunitiesPage() {
   const tab = params.get("tab") === "all" ? "all" : "mine";
   const setTab = (value) => setParams(value === "mine" ? {} : { tab: value });
   const [query, setQuery] = useState("");
+  const [kind, setKind] = useState("");
+  const [more, setMore] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const requestVersion = useRef(0);
   const [items, setItems] = useState(null);
   const [error, setError] = useState(null);
   const [creating, setCreating] = useState(false);
 
   useEffect(() => {
     let alive = true;
+    requestVersion.current += 1;
+    setLoadingMore(false);
     setItems(null);
+    setError(null);
+    setMore(false);
     const delay = tab !== "mine" && query ? 300 : 0;
     const timer = setTimeout(() => {
-      (tab === "mine" ? api.myCommunities() : api.communities(query.trim()))
-        .then((list) => alive && (setItems(list), setError(null)))
+      (tab === "mine" ? api.myCommunities() : api.communities(query.trim(), kind || undefined))
+        .then((list) => { if (alive) { setItems(list); setError(null); setMore(tab === "all" && list.length === 30); } })
         .catch((e) => alive && setError(e.message));
     }, delay);
     return () => {
       alive = false;
+      requestVersion.current += 1;
       clearTimeout(timer);
     };
-  }, [tab, query]);
+  }, [tab, query, kind]);
+
+  async function loadMore() {
+    const version = requestVersion.current;
+    setLoadingMore(true);
+    try {
+      const next = await api.communities(query.trim(), kind || undefined, items.length);
+      if (version !== requestVersion.current) return;
+      setItems((prev) => [...prev, ...next.filter(c => !prev.some(old => old.id === c.id))]);
+      setMore(next.length === 30);
+      setError(null);
+    } catch (e) { if (version === requestVersion.current) setError(e.message); }
+    finally { if (version === requestVersion.current) setLoadingMore(false); }
+  }
 
   return (
     <section className="card">
@@ -152,14 +174,19 @@ export default function CommunitiesPage() {
 
       <div className="section-pad">
         {tab !== "mine" && (
-          <input
-            className="input"
-            type="search"
-            placeholder="Название или адрес сообщества"
-            autoFocus
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
+          <div className="edit-form">
+            <select className="input" aria-label="Тип сообщества" value={kind} onChange={(e) => setKind(e.target.value)}>
+              <option value="">Группы и каналы</option><option value="group">Группы</option><option value="channel">Каналы</option>
+            </select>
+            <input
+              className="input"
+              type="search"
+              placeholder="Название или адрес сообщества"
+              autoFocus
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+          </div>
         )}
         {error && <div className="alert alert-error">{error}</div>}
         {items === null && !error && <div className="spinner" />}
@@ -183,6 +210,7 @@ export default function CommunitiesPage() {
             <CommunityRow key={c.id} c={c} />
           ))}
         </div>
+        {more && <button className="btn btn-soft" disabled={loadingMore} onClick={loadMore}>{loadingMore ? "Загружаем…" : "Ещё сообщества"}</button>}
       </div>
 
       {creating && <CreateCommunityModal onClose={() => setCreating(false)} />}

@@ -498,6 +498,10 @@ class CommunityOut(CommunityBrief):
     show_in_feed: bool = True  # мои настройки: показывать записи в ленте
 
 
+class CommunityOwnerTransfer(BaseModel):
+    username: str = Field(min_length=3, max_length=32, pattern=r"^[a-zA-Z0-9_]+$")
+
+
 class CommunityMemberSettings(BaseModel):
     show_in_feed: bool
 

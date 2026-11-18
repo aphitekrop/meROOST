@@ -78,3 +78,5 @@ Android push Firebase: [настройка сервера и телефона](d
 Администратору сервера: [SSH-входы → Telegram](deploy/ssh-alerts/README.md), отдельный установщик без изменения SSH/PAM.
 
 Локальная проверка резервных баз без изменения текущих файлов: [DATABASE_RECOVERY.md](docs/DATABASE_RECOVERY.md).
+
+Сообщества, роли и форматирование символами: [COMMUNITIES.md](docs/COMMUNITIES.md). Проверки интерфейса: `npm test` в `frontend`.

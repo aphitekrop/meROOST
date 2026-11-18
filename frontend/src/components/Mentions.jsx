@@ -1,3 +1,4 @@
+import { inlineFormat, LINK_PATTERN } from "../inlineFormat.js";
 import { textLink } from "../textLinks.js";
 import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -7,39 +8,53 @@ import Avatar from "./Avatar.jsx";
 
 export function MentionText({ text, stickerLinks = false, allowed }) {
   const location = useLocation();
-  const pattern = /\[(@[a-zA-Z0-9_]{3,32})\]\([^)\n]*\)|\[([^\]\n]{1,200})\]\((https?:\/\/[^)\s]+)\)|https?:\/\/\S+|\/stickers\/\d+|(?<![\p{L}\p{N}_@./])@[a-zA-Z0-9_]{3,32}(?![\p{L}\p{N}_@])/gu;
-  const parts = [];
-  let start = 0;
-  for (const match of text.matchAll(pattern)) {
-    const token = match[0];
-    parts.push(text.slice(start, match.index));
-    start = match.index + token.length;
-    if (match[1] || token.startsWith("@")) {
-      const label = match[1] || token;
-      const username = label.slice(1).toLowerCase();
-      parts.push(allowed && !allowed.includes(username) ? label :
-        <Link key={match.index} to={`/u/${username}`}>{label}</Link>);
-      continue;
+  function linkify(text, key) {
+    const pattern = LINK_PATTERN;
+    const parts = [];
+    let start = 0;
+    for (const match of text.matchAll(pattern)) {
+      const token = match[0];
+      parts.push(text.slice(start, match.index));
+      start = match.index + token.length;
+      if (match[1] || token.startsWith("@")) {
+        const label = match[1] || token;
+        const username = label.slice(1).toLowerCase();
+        parts.push(allowed && !allowed.includes(username) ? label :
+          <Link key={`${key}-${match.index}`} to={`/u/${username}`}>{label}</Link>);
+        continue;
+      }
+      if (token.startsWith("/stickers/") && !stickerLinks) {
+        parts.push(token);
+        continue;
+      }
+      const link = textLink(match[3] || token, window.location.origin, !match[3]);
+      if (!link) { parts.push(token); continue; }
+      const label = match[2] || link.label;
+      if (link.internal) {
+        const sticker = stickerLinks && /^\/stickers\/\d+$/.test(link.pathname);
+        parts.push(<Link key={`${key}-${match.index}`} to={link.to} state={sticker ? { stickerBackground: location } : undefined}
+          onClick={(event) => event.stopPropagation()}>{label}</Link>);
+      } else {
+        parts.push(<a key={`${key}-${match.index}`} href={link.href} rel="noopener noreferrer"
+          onClick={(event) => event.stopPropagation()}>{label}</a>);
+      }
+      if (link.suffix) parts.push(link.suffix);
     }
-    if (token.startsWith("/stickers/") && !stickerLinks) {
-      parts.push(token);
-      continue;
-    }
-    const link = textLink(match[3] || token, window.location.origin, !match[3]);
-    if (!link) { parts.push(token); continue; }
-    const label = match[2] || link.label;
-    if (link.internal) {
-      const sticker = stickerLinks && /^\/stickers\/\d+$/.test(link.pathname);
-      parts.push(<Link key={match.index} to={link.to} state={sticker ? { stickerBackground: location } : undefined}
-        onClick={(event) => event.stopPropagation()}>{label}</Link>);
-    } else {
-      parts.push(<a key={match.index} href={link.href} rel="noopener noreferrer"
-        onClick={(event) => event.stopPropagation()}>{label}</a>);
-    }
-    if (link.suffix) parts.push(link.suffix);
+    parts.push(text.slice(start));
+    return parts;
   }
-  parts.push(text.slice(start));
-  return parts;
+  function render(nodes, path = "text") {
+    return nodes.map((node, index) => {
+      const key = `${path}-${index}`;
+      if (typeof node === "string") return linkify(node, key);
+      if (node.literal !== undefined) return node.literal;
+      const children = render(node.children, key);
+      if (!node.closed) return [node.marker, ...children];
+      const Tag = node.tag;
+      return <Tag key={key}>{children}</Tag>;
+    });
+  }
+  return render(inlineFormat(text));
 }
 
 export default function MentionField({
