@@ -10,7 +10,8 @@
   "android": {
     "allowMixedContent": false,
     "webContentsDebuggingEnabled": false,
-    "backgroundColor": "#101a27"
+    "backgroundColor": "#101a27",
+    "zoomEnabled": true
   },
   "loggingBehavior": "none",
   "plugins": {

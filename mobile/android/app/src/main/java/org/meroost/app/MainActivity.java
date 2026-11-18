@@ -2,6 +2,7 @@ package org.meroost.app;
 
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.content.res.Configuration;
 import android.net.Uri;
 import android.os.Bundle;
 import android.webkit.PermissionRequest;
@@ -25,6 +26,12 @@ public class MainActivity extends BridgeActivity {
         return OriginPolicy.trusted(url, bridge.getConfig().getServerUrl());
     }
 
+    private void applySystemTextSize() {
+        if (bridge == null || bridge.getWebView() == null) return;
+        int percent = Math.max(1, Math.round(getResources().getConfiguration().fontScale * 100));
+        bridge.getWebView().getSettings().setTextZoom(percent);
+    }
+
     @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(RoostFilesPlugin.class);
@@ -35,6 +42,7 @@ public class MainActivity extends BridgeActivity {
         updates = new AppUpdates(this);
         openPush(getIntent());
         WebView view = bridge.getWebView();
+        applySystemTextSize();
         // HTTP cache is disposable; cookies, localStorage and IndexedDB remain intact.
         view.getSettings().setCacheMode(WebSettings.LOAD_NO_CACHE);
         view.clearCache(true);
@@ -109,8 +117,9 @@ public class MainActivity extends BridgeActivity {
         if (chrome != null) chrome.setColor(color);
     }
 
-    @Override public void onConfigurationChanged(android.content.res.Configuration configuration) {
+    @Override public void onConfigurationChanged(Configuration configuration) {
         super.onConfigurationChanged(configuration);
+        applySystemTextSize();
         if (chrome != null) chrome.restore();
     }
 

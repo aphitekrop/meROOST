@@ -1,0 +1,102 @@
+/* Reflow, rather than shrink the user's chosen text size. */
+html { font-size: 100%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body, #root, .content, .card, .field, .row-gap, .section-head, .profile-body { min-width: 0; }
+button, input, textarea, select { max-width: 100%; }
+.input, .textarea { min-width: 0; }
+.btn { white-space: normal; overflow-wrap: anywhere; line-height: 1.35; min-height: 2.6em; }
+.btn svg, .action svg, .tab svg { flex-shrink: 0; }
+.btn.icon-btn, .btn.btn-round, .send-btn, .chat-back { min-height: 40px; flex-shrink: 0; }
+.section-head { flex-wrap: wrap; }
+.section-head > h2 { min-width: 0; overflow-wrap: anywhere; }
+.tabs { min-width: 0; }
+.tab { min-width: 0; white-space: normal; overflow-wrap: anywhere; line-height: 1.35; }
+.tabs-inline { flex-wrap: wrap; }
+.topbar-inner { height: auto; min-height: 56px; padding-block: 8px; }
+.topbar-user, .logo, .logo-text { min-width: 0; }
+.logo { flex-shrink: 1; overflow-wrap: anywhere; }
+.logo-mark, .topbar-user { flex-shrink: 0; }
+.sidenav { top: calc(var(--topbar-height, 56px) + 12px); }
+.sidenav a { min-width: 0; overflow-wrap: anywhere; line-height: 1.3; }
+
+/* The avatar keeps its place above the cover; actions get their own flexible column. */
+.profile-top { display: grid; grid-template-columns: clamp(64px, 21vw, 96px) minmax(0, 1fr); align-items: start; gap: 10px; }
+.profile-top > .avatar, .profile-top > .avatar-upload { width: 100% !important; height: auto !important; aspect-ratio: 1; max-width: 96px; }
+.profile-top > .avatar-upload > .avatar { width: 100% !important; height: 100% !important; }
+.profile-top > .row-gap { min-width: 0; padding-top: 52px; align-items: center; }
+.profile-top > .row-gap > .btn:not(.icon-btn) { flex: 1 1 7em; padding-inline: 10px; }
+.profile-top .is-static { flex-basis: 100%; min-height: 0; padding: 4px 10px; font-size: .85em; }
+.profile-name h1 { overflow-wrap: anywhere; }
+.profile-cover.has-img { min-height: 96px; }
+.cover-actions { max-width: calc(100% - 20px); }
+.stats { flex-wrap: wrap; gap: 12px 20px; }
+.composer-main, .composer-tools, .community-row-body { min-width: 0; }
+.composer-foot .btn { white-space: normal; }
+.group-post-permissions label { align-items: flex-start; }
+.group-post-permissions input { flex-shrink: 0; margin-top: .25em; }
+.segmented { flex-wrap: wrap; }
+.segmented button { white-space: normal; overflow-wrap: anywhere; }
+.modal { max-height: calc(100dvh - 24px); min-width: 0; }
+.account-dropdown { max-height: calc(100dvh - var(--topbar-height, 56px) - 16px); overflow-y: auto; }
+
+/* Flex children must be allowed to shrink when the keyboard reduces the viewport. */
+.chat-layout { min-height: 0; height: calc(var(--vvh, 100vh) - var(--chat-top-inset, 0px)); height: calc(var(--vvh, 100dvh) - var(--chat-top-inset, 0px)); }
+@media (display-mode: standalone) { .chat-layout { --chat-top-inset: env(safe-area-inset-top, 0px); } }
+.chat-layout .content, .chat-pane, .chat, .chat-scroll { min-width: 0; min-height: 0; }
+.chat-header, .chat-composer { flex-shrink: 0; }
+.chat-peer { flex: 1; min-width: 0; }
+.chat-peer-info { flex: 1; min-width: 0; }
+.chat-header > .action, .chat-header > .menu, .chat-back { flex-shrink: 0; }
+.chat-composer-row { min-width: 0; gap: clamp(4px, 1vw, 8px); }
+.chat-composer-row .chat-input { min-width: 0; width: 0; min-height: calc(1.4em + 20px); max-height: max(calc(1.4em + 20px), min(140px, 25dvh)); }
+.bubble { min-width: 0; overflow-wrap: anywhere; }
+.bubble .media-grid { min-width: 0; max-width: 100%; }
+.msg { min-width: 0; }
+.msg-meta { flex-wrap: wrap; }
+.chat-scroll { overscroll-behavior: contain; }
+
+/* A narrow tablet cannot fit a sidebar and two readable conversation columns. */
+@media (max-width: 62.5em) {
+  .messenger { grid-template-columns: minmax(0, 1fr); }
+  .messenger.has-active .conv-pane, .messenger:not(.has-active) .chat-pane { display: none; }
+  .chat-back { display: inline-flex; }
+}
+@media (max-width: 45em) {
+  .page { padding-bottom: calc(var(--bottom-nav-height, 76px) + 16px); }
+  .profile-body { padding-inline: clamp(12px, 3.5vw, 20px); }
+  .topbar-inner { padding-inline: 12px; gap: 8px; }
+  .sidenav a { padding-inline: 4px; }
+  .sidenav { top: auto; }
+  .chat-layout .page { padding-bottom: 0; }
+  .chat-layout .messenger { min-height: 0; }
+  .bubble { max-width: min(88%, 30rem); }
+  .settings-section, .section-pad { padding-inline: 12px; }
+  .comment { gap: 6px; }
+  .composer { gap: 8px; }
+  .profile-top > .row-gap { gap: 6px; }
+}
+@media (max-height: 32em) {
+  .chat-layout .topbar-inner { min-height: 44px; padding-block: 4px; }
+  .chat-layout .chat-header { padding-block: 5px; }
+  .chat-layout .chat-composer { padding-block: 5px; }
+  .chat-layout .chat-input { max-height: 22dvh; }
+}
+@media (pointer: coarse) {
+  .action, .menu-btn { min-height: 40px; }
+  .publisher-picker > .menu-btn { min-height: 24px; }
+}
+.chat-header > .grow { flex: 0 0 0; }
+.chat-peer-name, .chat-peer-status { display: block; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+:root[data-kb] .chat-layout > .topbar { display: none; }
+@media (max-height: 28em) {
+  .chat-layout:has(.messenger.has-active) > .topbar,
+  .chat-layout:has(.forum-chat) > .topbar { display: none; }
+}
+@media (pointer: coarse) {
+  /* Avoid focus zoom on iOS without disabling the user's pinch zoom. */
+  .input, .textarea, select { font-size: max(16px, calc(.9375rem * var(--ts, 1))); }
+}
+/* Counters need a line box as well, otherwise large digits escape fixed circles. */
+.badge, .unread-badge, .nav-dot { height: auto; min-height: 1.5em; min-width: 1.5em; line-height: 1.4; }
+.nav-icon { min-width: calc(1.6em + 4px); min-height: calc(1.6em + 4px); align-items: flex-end; justify-content: center; }
+.nav-icon > .nav-dot { top: 0; left: auto; right: -.25em; }
+.topbar .bell { width: auto; height: auto; min-width: 36px; min-height: 36px; }

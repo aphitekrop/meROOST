@@ -50,3 +50,20 @@ new MutationObserver((mutations) => {
     }
   }
 }).observe(document.documentElement, { childList: true, subtree: true });
+
+// A font/appearance change can reflow text without resizing the browser window.
+let fontSignature = "";
+let fontFrame;
+function refitAll() {
+  cancelAnimationFrame(fontFrame);
+  fontFrame = requestAnimationFrame(() => document.querySelectorAll("textarea").forEach(fit));
+}
+new MutationObserver(() => {
+  const style = getComputedStyle(document.body);
+  const next = `${style.fontFamily}|${style.fontSize}|${style.lineHeight}|${style.letterSpacing}`;
+  if (next === fontSignature) return;
+  fontSignature = next;
+  refitAll();
+}).observe(document.documentElement, { attributes: true, attributeFilter: ["style", "data-font"] });
+document.fonts?.addEventListener("loadingdone", refitAll);
+document.fonts?.ready.then(refitAll);

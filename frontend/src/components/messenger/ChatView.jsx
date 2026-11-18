@@ -1,3 +1,4 @@
+import { useChatViewportAnchor } from "../../hooks/useChatViewportAnchor.js";
 import { MentionText } from "../Mentions.jsx";
 import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
@@ -265,6 +266,7 @@ export default function ChatView({ conversationId, typingUserId, onBack, embedde
   const report = useReport();
 
   const scroller = useRef(null);
+  useChatViewportAnchor(scroller, conversationId, loading);
   const stickToBottom = useRef(true); // прокручивать ли вниз при новых сообщениях
   const keepPosition = useRef(null); // позиция перед подгрузкой старых сообщений
   const readSent = useRef(0);

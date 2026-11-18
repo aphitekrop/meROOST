@@ -5,6 +5,7 @@ import PullToRefresh from "./PullToRefresh.jsx";
 import { isAndroidApp } from "../native.js";
 import { refreshPage } from "../refreshPage.js";
 import { RefreshIcon } from "./Icons.jsx";
+import { useLayoutMetrics } from "../hooks/useLayoutMetrics.js";
 import { api } from "../api.js";
 import { useAuth } from "../auth.jsx";
 import { APP_NAME } from "../config.js";
@@ -238,6 +239,7 @@ export default function Layout() {
   const { pathname } = useLocation();
   // Мессенджеру и настройкам нужно больше места, чем колонке ленты
   const chatLayout = pathname.startsWith("/messages") || /^\/forums\/\d+$/.test(pathname);
+  useLayoutMetrics(pathname);
   const wide = chatLayout || pathname.startsWith("/settings");
 
   // На странице уведомлений счётчик сразу гасим

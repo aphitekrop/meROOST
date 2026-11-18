@@ -15,6 +15,7 @@ import "@fontsource/pt-serif/cyrillic-400.css";
 import "@fontsource/ibm-plex-mono/latin-400.css";
 import "@fontsource/ibm-plex-mono/cyrillic-400.css";
 import "./styles.css";
+import "./responsive.css";
 import "./autosize.js";
 import "./scrollLock.js";
 import "./appearance.js";
