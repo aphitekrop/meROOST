@@ -8,6 +8,8 @@ import { usePhotoUploads } from "../hooks/usePhotoUploads.js";
 import { useVideoUpload } from "../hooks/useVideoUpload.js";
 import AttachList from "./AttachList.jsx";
 import { ExpressionPicker, ExpressionToggle, useInsertAtCursor } from "./ExpressionPicker.jsx";
+import { Menu } from "./Controls.jsx";
+import { CheckIcon } from "./Icons.jsx";
 import Avatar from "./Avatar.jsx";
 import { CloseIcon, ImageIcon, VideoIcon } from "./Icons.jsx";
 
@@ -98,14 +100,18 @@ export default function Composer({ onCreated, communityId = null, placeholder, a
     >
       {!forum && <div className="composer-publisher">
         <Avatar user={selectedGroup ? { avatar_url: selectedGroup.avatar_url, display_name: selectedGroup.name } : avatarUser || me} size={40} />
-        {choosePublisher && groups.length > 0 && <label className="publisher-picker" title="От чьего имени опубликовать">
-          <span aria-hidden="true">▾</span>
-          <select aria-label="От чьего имени опубликовать" value={publisher} disabled={sending}
-            onChange={(e) => { setPublisher(e.target.value); setCommentsMembers(false); setRepostsMembers(false); }}>
-            <option value="">Мой профиль</option>
-            {groups.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
-          </select>
-        </label>}
+        {choosePublisher && groups.length > 0 && <Menu className="publisher-picker" listClassName="publisher-list"
+          label="От чьего имени опубликовать" focusItems disabled={sending} align="left" trigger={<span aria-hidden="true">▾</span>}
+          items={[
+            { id: "", name: "Мой профиль", hint: `@${me.username}`, user: me },
+            ...groups.map(c => ({ id: String(c.id), name: c.name, hint: c.kind === "channel" ? "Канал" : "Группа",
+              user: { avatar_url: c.avatar_url, display_name: c.name } })),
+          ].map(item => ({
+            key: item.id, label: item.name, checked: publisher === item.id,
+            content: <><Avatar user={item.user} size={36} /><span className="publisher-option-text"><b>{item.name}</b><small>{item.hint}</small></span>
+              {publisher === item.id && <CheckIcon size={18} />}</>,
+            onClick: () => { setPublisher(item.id); setCommentsMembers(false); setRepostsMembers(false); },
+          }))} />}
       </div>}
       <div className="composer-main">
         {publisherMissing && <p className="alert alert-error">Группа больше недоступна для публикации. Выберите отправителя заново.</p>}

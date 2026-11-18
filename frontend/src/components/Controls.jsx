@@ -51,11 +51,12 @@ export function Choice({ label, hint, value, options, onChange }) {
 // Выпадающее меню «⋯». items = [{label, onClick, danger}]
 // Список рисуется поверх страницы (портал в body, position: fixed): так его не обрезает
 // и не перекрывает лента сообщений, а у нижнего края экрана он раскрывается вверх.
-export function Menu({ items, label = "Ещё", align = "right", quickItems = [], trigger }) {
+export function Menu({ items, label = "Ещё", align = "right", quickItems = [], trigger, className = "", listClassName = "", disabled = false, focusItems = false }) {
   const [open, setOpen] = useState(false);
   const [pos, setPos] = useState(null);
   const btnRef = useRef(null);
   const listRef = useRef(null);
+  const focused = useRef(false);
 
   const place = useCallback(() => {
     const btn = btnRef.current;
@@ -74,7 +75,7 @@ export function Menu({ items, label = "Ещё", align = "right", quickItems = []
 
   useLayoutEffect(() => {
     if (open) place();
-    else setPos(null);
+    else { setPos(null); focused.current = false; }
   }, [open, place]);
 
   useEffect(() => {
@@ -101,14 +102,38 @@ export function Menu({ items, label = "Ещё", align = "right", quickItems = []
     };
   }, [open, place]);
 
+  useEffect(() => {
+    if (!open || !pos || !focusItems || focused.current) return;
+    focused.current = true;
+    const list = listRef.current;
+    (list?.querySelector('[aria-checked="true"]') || list?.querySelector("button"))?.focus();
+  }, [open, pos, focusItems]);
+
+  function navigateItems(event) {
+    if (!focusItems) return;
+    const buttons = [...listRef.current.querySelectorAll("button:not(:disabled)")];
+    const index = buttons.indexOf(document.activeElement);
+    let next;
+    if (event.key === "ArrowDown") next = (index + 1) % buttons.length;
+    if (event.key === "ArrowUp") next = (index - 1 + buttons.length) % buttons.length;
+    if (event.key === "Home") next = 0;
+    if (event.key === "End") next = buttons.length - 1;
+    if (next !== undefined) { event.preventDefault(); buttons[next]?.focus(); }
+    if (event.key === "Escape") {
+      event.preventDefault(); event.stopPropagation(); setOpen(false); btnRef.current?.focus();
+    }
+    if (event.key === "Tab") setOpen(false);
+  }
+
   const visible = items.filter(Boolean);
   if (!visible.length && !quickItems.length) return null;
 
   return (
-    <div className="menu">
+    <div className={`menu ${className}`}>
       <button
         type="button"
         ref={btnRef}
+        disabled={disabled}
         className="action menu-btn"
         onClick={() => setOpen((v) => !v)}
         aria-label={label}
@@ -122,8 +147,10 @@ export function Menu({ items, label = "Ещё", align = "right", quickItems = []
         createPortal(
           <ul
             ref={listRef}
-            className="menu-list menu-portal"
+            className={`menu-list menu-portal ${listClassName}`}
             role="menu"
+            aria-label={label}
+            onKeyDown={navigateItems}
             style={{ top: pos?.top ?? 0, left: pos?.left ?? 0, visibility: pos ? "visible" : "hidden" }}
           >
             {quickItems.length > 0 && <li className="msg-reaction-picker" role="presentation">
@@ -134,17 +161,19 @@ export function Menu({ items, label = "Ещё", align = "right", quickItems = []
                 }}>{item.icon}{item.count > 0 && <small>{item.count}</small>}</button>)}
             </li>}
             {visible.map((item) => (
-              <li key={item.label}>
+              <li key={item.key ?? item.label}>
                 <button
                   type="button"
-                  role="menuitem"
+                  role={typeof item.checked === "boolean" ? "menuitemradio" : "menuitem"}
+                  aria-checked={typeof item.checked === "boolean" ? item.checked : undefined}
                   className={item.danger ? "danger-text" : ""}
                   onClick={() => {
                     setOpen(false);
                     item.onClick();
+                    if (focusItems) btnRef.current?.focus();
                   }}
                 >
-                  {item.label}
+                  {item.content ?? item.label}
                 </button>
               </li>
             ))}

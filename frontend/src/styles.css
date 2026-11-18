@@ -4176,8 +4176,17 @@ html.scroll-locked body { overflow: hidden !important; overscroll-behavior: none
 
 /* Publisher control stays beside the avatar without widening the editor. */
 .composer-publisher { position: relative; flex-shrink: 0; }
-.publisher-picker { position: absolute; right: -5px; top: 26px; width: 20px; height: 20px; border-radius: 50%; background: var(--surface); color: var(--text); border: 1px solid var(--border); text-align: center; }
-.publisher-picker select { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+.publisher-picker { position: absolute; right: -6px; top: 26px; }
+.publisher-picker > .menu-btn { width: 24px; height: 24px; padding: 0; justify-content: center; border-radius: 50%; background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+.publisher-picker > .menu-btn:hover, .publisher-picker > .menu-btn[aria-expanded="true"] { background: var(--primary-softer); }
+.menu-list.publisher-list { width: min(300px, calc(100vw - 16px)); max-height: min(420px, 60dvh); overflow-y: auto; }
+.publisher-list button { display: flex; align-items: center; gap: 10px; min-height: 56px; }
+.publisher-list button[aria-checked="true"] { background: var(--primary-softer); }
+.publisher-list .avatar { flex-shrink: 0; }
+.publisher-option-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.publisher-option-text b { white-space: normal; overflow-wrap: anywhere; font-size: 14px; }
+.publisher-option-text small { color: var(--muted); font-size: 12px; }
+.publisher-list button > svg { flex-shrink: 0; color: var(--primary); }
 .group-post-permissions { display: flex; flex-direction: column; gap: 8px; margin: 10px 0; font-size: .85rem; }
 .group-post-permissions label { display: flex; align-items: center; gap: 8px; }
 .post-permissions-editor { border: 0; padding: 0; min-width: 0; }
