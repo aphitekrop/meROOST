@@ -57,7 +57,16 @@ public class MainActivity extends BridgeActivity {
             @Override
             public boolean shouldOverrideUrlLoading(WebView webView, WebResourceRequest request) {
                 Uri url = request.getUrl();
-                if (trusted(url.toString())) return false;
+                if (trusted(url.toString())) {
+                    if (url.getPath() != null && url.getPath().startsWith("/android/") && url.getPath().endsWith(".apk")) {
+                        if (request.hasGesture()) {
+                            try { startActivity(new Intent(Intent.ACTION_VIEW, url)); }
+                            catch (ActivityNotFoundException ignored) { }
+                        }
+                        return true;
+                    }
+                    return false;
+                }
                 if (url.toString().equals(bridge.getErrorUrl())) return false;
                 String scheme = url.getScheme();
                 if (request.hasGesture() && ("https".equals(scheme) || "http".equals(scheme)

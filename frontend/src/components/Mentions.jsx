@@ -1,3 +1,4 @@
+import { textLink } from "../textLinks.js";
 import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link, useLocation } from "react-router-dom";
@@ -6,7 +7,7 @@ import Avatar from "./Avatar.jsx";
 
 export function MentionText({ text, stickerLinks = false, allowed }) {
   const location = useLocation();
-  const pattern = /\[(@[a-zA-Z0-9_]{3,32})\]\([^)\n]*\)|https?:\/\/\S+|\/stickers\/\d+|(?<![\p{L}\p{N}_@./])@[a-zA-Z0-9_]{3,32}(?![\p{L}\p{N}_@])/gu;
+  const pattern = /\[(@[a-zA-Z0-9_]{3,32})\]\([^)\n]*\)|\[([^\]\n]{1,200})\]\((https?:\/\/[^)\s]+)\)|https?:\/\/\S+|\/stickers\/\d+|(?<![\p{L}\p{N}_@./])@[a-zA-Z0-9_]{3,32}(?![\p{L}\p{N}_@])/gu;
   const parts = [];
   let start = 0;
   for (const match of text.matchAll(pattern)) {
@@ -20,14 +21,22 @@ export function MentionText({ text, stickerLinks = false, allowed }) {
         <Link key={match.index} to={`/u/${username}`}>{label}</Link>);
       continue;
     }
-    try {
-      const url = new URL(token, window.location.origin);
-      if (stickerLinks && url.origin === window.location.origin && /^\/stickers\/\d+$/.test(url.pathname)) {
-        parts.push(<Link key={match.index} to={url.pathname} state={{ stickerBackground: location }}>{token}</Link>);
-        continue;
-      }
-    } catch {}
-    parts.push(token);
+    if (token.startsWith("/stickers/") && !stickerLinks) {
+      parts.push(token);
+      continue;
+    }
+    const link = textLink(match[3] || token, window.location.origin, !match[3]);
+    if (!link) { parts.push(token); continue; }
+    const label = match[2] || link.label;
+    if (link.internal) {
+      const sticker = stickerLinks && /^\/stickers\/\d+$/.test(link.pathname);
+      parts.push(<Link key={match.index} to={link.to} state={sticker ? { stickerBackground: location } : undefined}
+        onClick={(event) => event.stopPropagation()}>{label}</Link>);
+    } else {
+      parts.push(<a key={match.index} href={link.href} rel="noopener noreferrer"
+        onClick={(event) => event.stopPropagation()}>{label}</a>);
+    }
+    if (link.suffix) parts.push(link.suffix);
   }
   parts.push(text.slice(start));
   return parts;
