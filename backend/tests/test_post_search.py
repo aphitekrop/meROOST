@@ -96,3 +96,22 @@ def test_public_group_post_remains_searchable_with_private_author(client, make_u
     assert [p['id'] for p in find(client, reader, '#группа')['items']] == [pid]
     assert client.post('/users/tag_group_owner/block', headers=reader).status_code == 204
     assert find(client, reader, '#группа')['items'] == []
+
+
+def test_suggestions_rank_public_tags_without_exposing_private_posts(client, make_user):
+    owner = make_user('suggest_owner')
+    reader = make_user('suggest_reader')
+    other = make_user('suggest_other')
+    publish(client, owner, 'Один #популярное #новое')
+    publish(client, other, 'Другой #популярное')
+    publish(client, owner, 'Только подписчикам #секрет', audience='followers')
+    assert client.post('/users/suggest_owner/follow', headers=reader).status_code == 204
+    path = '/posts/search/suggestions'
+    assert client.get(path, headers=reader).json() == ['#популярное', '#новое']
+    # Even the owner must not see private tags promoted as popular suggestions.
+    assert '#секрет' not in client.get(path, headers=owner).json()
+    assert client.patch('/settings', headers=owner, json={'profile_visibility': 'nobody'}).status_code == 200
+    assert client.get(path, headers=reader).json() == ['#популярное']
+    assert client.post('/users/suggest_other/block', headers=reader).status_code == 204
+    assert client.get(path, headers=reader).json() == []
+    assert client.get(path).status_code == 401

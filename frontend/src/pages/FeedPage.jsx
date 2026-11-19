@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { api } from "../api.js";
+import PostSearchBox from "../components/PostSearchBox.jsx";
 import Composer from "../components/Composer.jsx";
-import { SearchIcon, SettingsIcon } from "../components/Icons.jsx";
+import { SettingsIcon } from "../components/Icons.jsx";
 import PostList from "../components/PostList.jsx";
 import { ForumList } from "./ForumsPage.jsx";
 import StoriesBar from "../components/stories/StoriesBar.jsx";
@@ -212,15 +213,9 @@ export default function FeedPage() {
   return (
     <>
       <AnnouncementBanner />
-      <form className="card card-pad feed-search" role="search" onSubmit={event => {
-        event.preventDefault();
-        if (search.trim()) navigate(`/search?${new URLSearchParams({ tab: "posts", q: search.trim() })}`);
-      }}>
-        <SearchIcon size={19} />
-        <input className="input" type="search" aria-label="Поиск по постам" placeholder="Найти пост или #хэштег"
-          maxLength={200} value={search} onChange={event => setSearch(event.target.value)} />
-        <button className="btn btn-soft" disabled={!search.trim()}>Найти</button>
-      </form>
+      <PostSearchBox value={search} onChange={setSearch} onSearch={query => {
+        navigate(`/search?${new URLSearchParams({ tab: "posts", q: query })}`);
+      }} />
       <StoriesBar />
       <div className="tabs card feed-tabs" role="tablist">
         <button

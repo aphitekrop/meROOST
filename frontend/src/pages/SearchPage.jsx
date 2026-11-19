@@ -1,4 +1,5 @@
 import { Component, useEffect, useState } from "react";
+import PostSearchBox from "../components/PostSearchBox.jsx";
 import PostList from "../components/PostList.jsx";
 import { usePostList } from "../hooks/usePostList.js";
 import { Link, useSearchParams } from "react-router-dom";
@@ -147,9 +148,10 @@ export default function SearchPage() {
   return <>
     <section className="card card-pad search-panel">
       <h2>Поиск</h2>
-      <input className="input" type="search" aria-label={tab === "posts" ? "Поиск по постам" : "Поиск людей"}
-        placeholder={tab === "posts" ? "Слова, название записи или #хэштег" : "Имя или @username"}
-        autoFocus maxLength={200} value={query} onChange={e => change(e.target.value)} />
+      {tab === "posts" ? <PostSearchBox embedded value={query} onChange={change}
+        onSearch={q => setParams({ tab: "posts", q })} /> :
+        <input className="input" type="search" aria-label="Поиск людей" placeholder="Имя или @username"
+          maxLength={200} value={query} onChange={e => change(e.target.value)} />}
       <div className="tabs" role="tablist" aria-label="Где искать">
         {[["users", "Люди"], ["posts", "Посты"]].map(([value, label]) => <button type="button" key={value}
           className={`tab ${tab === value ? "active" : ""}`} role="tab" aria-selected={tab === value}

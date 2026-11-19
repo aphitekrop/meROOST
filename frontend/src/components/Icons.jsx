@@ -424,3 +424,10 @@ export const ReplyIcon = (p) => (
 );
 
 export const RefreshIcon = (p) => <Icon {...p}><path d="M20 11a8 8 0 1 0-2.3 6.7" /><path d="M20 4v7h-7" /></Icon>;
+
+export const HistoryIcon = (p) => (
+  <Icon {...p}>
+    <path d="M3 11a9 9 0 1 1 2.7 7M3 4v7h7" />
+    <path d="M12 7v5l3 2" />
+  </Icon>
+);

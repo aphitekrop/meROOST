@@ -1,4 +1,5 @@
 import unicodedata
+from datetime import datetime, timedelta, timezone
 from typing import Annotated
 
 from fastapi import APIRouter, HTTPException, Query, status
@@ -48,6 +49,20 @@ async def _remove_dislike(db: DB, user_id: int, post_id: int) -> None:
 
 
 # ---------- Посты ----------
+
+@router.get("/search/suggestions", response_model=list[str])
+async def search_suggestions(db: DB, me: CurrentUser):
+    # Suggestions come from public posts, never from other people's search history.
+    public_authors = select(User.id).where(User.profile_visibility == "everyone", User.posts_visibility == "everyone")
+    public = Post.community_id.is_not(None) | Post.author_id.in_(public_authors)
+    stmt = (select(PostTag.tag).join(Post, Post.id == PostTag.post_id)
+        .where(public, Post.audience.is_(None), not_blocked_with(me.id, Post.author_id),
+               Post.created_at >= datetime.now(timezone.utc) - timedelta(days=30))
+        .group_by(PostTag.tag)
+        .order_by(func.count().desc(), func.max(Post.created_at).desc(), PostTag.tag)
+        .limit(12))
+    return [f"#{tag}" for tag in (await db.scalars(stmt)).all()]
+
 
 @router.get("/search", response_model=PostPage)
 async def search_posts(
