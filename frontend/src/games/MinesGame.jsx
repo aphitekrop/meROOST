@@ -1,3 +1,4 @@
+import GameBoard from './GameView.jsx';
 import { useState } from 'react';
 import { flagMine, newMines, revealMine, validMines } from './mines.js';
 import { GameTime, useGame } from './useGame.jsx';
@@ -16,11 +17,11 @@ export default function MinesGame() {
       </select></label>
       <button className="btn btn-soft" onClick={() => restart()}>Новая игра</button>
     </div>
-    <div className="game-score"><span>Мин осталось: <b>{game.mines - game.cells.filter(c => c.flag).length}</b></span><GameTime game={game} />
+    <div className="game-score"><span>Мин осталось: <b>{game.mines - game.cells.filter(c => c.flag).length}</b></span><button className="mine-reset" aria-label="Начать сапёра заново" onClick={() => restart()}>{game.status === "lost" ? "😵" : game.status === "won" ? "😎" : "🙂"}</button><GameTime game={game} />
       <button className={`btn btn-sm ${flags ? 'btn-primary' : 'btn-soft'}`} aria-pressed={flags} onClick={() => setFlags(v => !v)}>⚑ Флажки</button>
     </div>
     <div className="game-announcement" role="status">{game.status === 'won' ? 'Все мины найдены. Победа!' : game.status === 'lost' ? 'Здесь была мина. Попробуем ещё?' : flags ? 'Касание ставит или снимает флажок' : 'Откройте клетку. Первый ход безопасен'}</div>
-    <div className="game-board-scroll" tabIndex={0} aria-label="Поле сапёра, при необходимости прокручивается">
+    <GameBoard label="Поле сапёра, масштабируется двумя пальцами">
       <div className="mine-board" style={{ '--cols': game.width }} role="group" aria-label="Сапёр">
         {game.cells.map((cell, index) => {
           const showMine = cell.mine && game.status === 'lost';
@@ -34,7 +35,7 @@ export default function MinesGame() {
           </button>;
         })}
       </div>
-    </div>
+    </GameBoard>
     <details className="game-help"><summary>Как играть</summary><p>Откройте все клетки без мин. Число показывает количество мин в восьми соседних клетках. На телефоне включайте «Флажки», на ПК можно нажать правой кнопкой мыши. Повторное нажатие на число открывает соседние клетки, если вокруг уже стоит нужное количество флажков. Неверный флажок не защищает от мины.</p></details>
     {!saved && <p className="alert alert-error">Хранилище устройства недоступно. Партия не сохранится после закрытия страницы.</p>}
   </>;

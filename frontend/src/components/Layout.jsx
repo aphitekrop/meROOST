@@ -254,6 +254,8 @@ export default function Layout() {
     document.title = total > 0 ? `(${total}) ${APP_NAME}` : APP_NAME;
   }, [unread, notifications]);
 
+  if (/^\/games\/(mines|sudoku|solitaire)\/?$/.test(pathname)) return <Outlet />;
+
   return (
     <div className={chatLayout ? "chat-layout" : "standard-layout"}>
       <PullToRefresh />

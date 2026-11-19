@@ -64,7 +64,7 @@ export default function App() {
   return (
     <ToastProvider>
       <ReportProvider>
-      {import.meta.env.DEV && <p className="muted small" style={{ margin: "8px 16px" }}>Локальная сборка: {BUILD_ID} · <a href="/diagnostics">Проверить версии</a></p>}
+      {import.meta.env.DEV && !/^\/games\/(mines|sudoku|solitaire)\/?$/.test(location.pathname) && <p className="muted small" style={{ margin: "8px 16px" }}>Локальная сборка: {BUILD_ID} · <a href="/diagnostics">Проверить версии</a></p>}
       <Routes location={postBackground || postLocation}>
         {/* Вход и регистрация — только для гостей */}
         <Route path="/login" element={me ? <Navigate to={destination} replace /> : <LoginPage />} />

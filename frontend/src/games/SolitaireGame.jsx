@@ -1,5 +1,6 @@
+import GameBoard from './GameView.jsx';
 import { useState } from 'react';
-import { drawSolitaire, moveSolitaire, newSolitaire, rankLabel, redCard, solitaireCards, SUITS, undoSolitaire, validSolitaire } from './solitaire.js';
+import { collectSolitaire, drawSolitaire, moveSolitaire, newSolitaire, rankLabel, redCard, solitaireCards, SUITS, undoSolitaire, validSolitaire } from './solitaire.js';
 import { GameTime, useGame } from './useGame.jsx';
 
 const cardName = c => `${({ 1: 'Туз', 11: 'Валет', 12: 'Дама', 13: 'Король' }[c.rank] || c.rank)} ${['пики', 'червы', 'трефы', 'бубны'][c.suit]}`;
@@ -31,6 +32,11 @@ export default function SolitaireGame() {
     if (next === game) { setNotice('Сначала нужен туз, затем карты той же масти по порядку'); return; }
     setGame(next); setSelected(null); setNotice('');
   }
+  function collect() {
+    const next = collectSolitaire(game);
+    setNotice(next === game ? 'Сейчас нет открытых карт для домов' : `Собрано карт: ${next.foundations.flat().length - game.foundations.flat().length}`);
+    if (next !== game) { setGame(next); setSelected(null); }
+  }
   const selection = solitaireCards(game, selected);
   return <>
     <div className="game-toolbar">
@@ -39,7 +45,7 @@ export default function SolitaireGame() {
     </div>
     <div className="game-score"><span>В домах: <b>{game.foundations.flat().length}/52</b> · Ходов: {game.moves}</span><GameTime game={game} /></div>
     <div className="game-announcement" role="status">{game.status === 'won' ? 'Все карты собраны. Победа!' : notice || (selection.length ? `Выбрано: ${cardName(selection[0])}${selection.length > 1 ? ` и ещё ${selection.length - 1}` : ''}. Выберите место.` : 'Выберите карту, затем место для неё')}</div>
-    <div className="game-board-scroll solitaire-scroll" tabIndex={0} aria-label="Поле косынки, прокручивается вбок">
+    <GameBoard className="solitaire-viewport" label="Поле косынки, масштабируется двумя пальцами" onBackgroundDoubleTap={collect}>
       <div className="solitaire-board">
         <div className="solitaire-top">
           <button className={`playing-card stock-card ${game.stock.length ? 'card-back' : 'card-slot'}`} onClick={() => { setGame(drawSolitaire); setSelected(null); setNotice(''); }} disabled={game.status === 'won' || !game.stock.length && !game.waste.length}
@@ -69,13 +75,14 @@ export default function SolitaireGame() {
           </div>)}
         </div>
       </div>
-    </div>
+    </GameBoard>
     <div className="game-actions">
+      <button className="btn btn-soft btn-sm" disabled={game.status === 'won'} onClick={collect}>Собрать в дома</button>
       <button className="btn btn-soft btn-sm" disabled={!game.history.length} onClick={() => { setGame(undoSolitaire); setSelected(null); setNotice(''); }}>Отменить ход</button>
       <button className="btn btn-soft btn-sm" disabled={!selected} onClick={() => home()}>В дом</button>
       <button className="btn btn-ghost btn-sm" disabled={!selected} onClick={() => { setSelected(null); setNotice(''); }}>Снять выбор</button>
     </div>
-    <details className="game-help"><summary>Как играть</summary><p>Соберите четыре масти в домах от туза до короля. В столбцах карты кладутся по убыванию, чередуя красные и чёрные масти. В пустой столбец можно положить только короля или последовательность с королём. Нажмите карту, затем место назначения; переносить можно и открытую последовательность. Верхнюю карту отправляйте кнопкой «В дом» или двойным нажатием. Когда колода закончится, нажмите ↻ — число проходов не ограничено. Некоторые раздачи не имеют решения. На узком экране поле прокручивается вбок.</p></details>
+    <details className="game-help"><summary>Как играть</summary><p>Соберите четыре масти в домах от туза до короля. В столбцах карты кладутся по убыванию, чередуя красные и чёрные масти. В пустой столбец можно положить только короля или последовательность с королём. Нажмите карту, затем место назначения; переносить можно и открытую последовательность. Двойное нажатие на свободное поле или кнопка «Собрать в дома» переносит все доступные карты в дома; вся сборка отменяется одним ходом. Верхнюю карту отправляйте кнопкой «В дом» или двойным нажатием. Когда колода закончится, нажмите ↻ — число проходов не ограничено. Некоторые раздачи не имеют решения. На узком экране поле прокручивается вбок.</p></details>
     {!saved && <p className="alert alert-error">Хранилище устройства недоступно. Партия не сохранится после закрытия страницы.</p>}
   </>;
 }

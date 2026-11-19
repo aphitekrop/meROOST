@@ -98,3 +98,17 @@ test('solitaire: complete a deal and preserve conservation through random legal 
     }
   }
 });
+
+test('solitaire: collect exposed cards in order, leave stock intact, undo the whole collection', async () => {
+  const {collectSolitaire}=await import('../src/games/solitaire.js');
+  const c=(suit,rank,up=true)=>({id:suit*13+rank-1,suit,rank,up});
+  const g={...newSolitaire(),columns:[[c(0,2,false),c(0,1)],[c(1,1)],[],[],[],[],[]],waste:[c(2,1)],foundations:[[],[],[],[]]};
+  const result=collectSolitaire(g);
+  assert.equal(result.foundations.flat().length,4);
+  assert.deepEqual(result.stock,g.stock);
+  assert.equal(result.columns[0].length,0);
+  assert.deepEqual(undoSolitaire(result),g);
+  assert.equal(collectSolitaire(result),result);
+  const win={...newSolitaire(),stock:[],waste:[c(0,13)],columns:Array.from({length:7},()=>[]),foundations:Array.from({length:4},(_,s)=>Array.from({length:s===0?12:13},(_,i)=>c(s,i+1)))};
+  assert.equal(collectSolitaire(win).status,'won');
+});

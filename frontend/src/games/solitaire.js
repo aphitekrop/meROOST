@@ -72,3 +72,20 @@ export function validSolitaire(g) {
   };
   return ['playing', 'won'].includes(g.status) && valid(g) && g.history.every(h => Array.isArray(h.columns) && h.columns.length === 7 && Array.isArray(h.foundations) && h.foundations.length === 4 && valid(h));
 }
+
+// Move only exposed cards that already fit a foundation; never draw the stock.
+export function collectSolitaire(game) {
+  let next = game;
+  for (let count = 0; count < 52 && next.status !== 'won'; count++) {
+    const sources = [...(next.waste.length ? [{ pile: 'waste' }] : []), ...next.columns.flatMap((pile, column) => pile.length && pile.at(-1).up ? [{ pile: 'column', column, index: pile.length - 1 }] : [])];
+    let moved = false;
+    for (const source of sources) {
+      const card = solitaireCards(next, source)[0];
+      const candidate = moveSolitaire(next, source, { pile: 'foundation', column: card.suit });
+      if (candidate !== next) { next = candidate; moved = true; break; }
+    }
+    if (!moved) break;
+  }
+  if (next === game) return game;
+  return { ...next, history: [...game.history, snapshot(game)].slice(-50) };
+}
