@@ -13,7 +13,7 @@ export default function PullToRefresh() {
   useEffect(() => {
     setDistance(0);
     // Chats have their own scroll position; refresh remains available in the account menu.
-    if (!isAndroidApp() || pathname.startsWith('/messages')) return;
+    if (!isAndroidApp() || (pathname.startsWith('/messages') || pathname.startsWith('/games'))) return;
     let start = null;
     let pull = 0;
     let refreshing = false;

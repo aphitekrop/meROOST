@@ -7,6 +7,8 @@ import { ReportProvider } from "./components/Report.jsx";
 import { ToastProvider } from "./components/Toast.jsx";
 import CommunitiesPage from "./pages/CommunitiesPage.jsx";
 import CommunityPage from "./pages/CommunityPage.jsx";
+import { lazy, Suspense } from "react";
+const GamesPage = lazy(() => import("./pages/GamesPage.jsx"));
 import FeedPage from "./pages/FeedPage.jsx";
 import FriendsPage from "./pages/FriendsPage.jsx";
 import ForgotPasswordPage from "./pages/ForgotPasswordPage.jsx";
@@ -81,6 +83,7 @@ export default function App() {
           <Route path="welcome" element={<WelcomePage />} />
           <Route index element={<FeedPage />} />
           <Route path="u/:username" element={<ProfilePage />} />
+          <Route path="games/:game?" element={<Suspense fallback={<div className="spinner" />}><GamesPage /></Suspense>} />
           <Route path="search" element={<SearchPage />} />
           <Route path="friends" element={<FriendsPage />} />
           <Route path="post/:id" element={<PostPage />} />

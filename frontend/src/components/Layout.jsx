@@ -21,6 +21,7 @@ import {
   ChartIcon,
   HeartHandIcon,
   HomeIcon,
+  GameIcon,
   LogoutIcon,
   MessageIcon,
   MoonIcon,
@@ -299,7 +300,8 @@ export default function Layout() {
             </span>
             Сообщения
           </NavLink>
-          {/* На телефоне внизу только три быстрых раздела, остальное — в меню аватара */}
+          <NavLink to="/games"><GameIcon /> Игры</NavLink>
+          {/* Остальные разделы на телефоне доступны через меню аватара. */}
           <NavLink to={ownedGroups ? "/communities?tab=owned" : "/communities"} className={ownedGroups ? "nav-group-owner" : "nav-extra"}>
             <UsersIcon /><span className="group-nav-desktop">Группы</span><span className="group-nav-mobile">Группа</span>
           </NavLink>

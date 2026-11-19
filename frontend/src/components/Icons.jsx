@@ -431,3 +431,7 @@ export const HistoryIcon = (p) => (
     <path d="M12 7v5l3 2" />
   </Icon>
 );
+
+export const GameIcon = (p) => (
+  <Icon {...p}><path d="M7 7h10a3 3 0 0 1 3 2.5l1 7a2 2 0 0 1-3.3 1.8L15 16H9l-2.7 2.3A2 2 0 0 1 3 16.5l1-7A3 3 0 0 1 7 7Z" /><path d="M7 10v4m-2-2h4m7-1h.01M18 13h.01" /></Icon>
+);
