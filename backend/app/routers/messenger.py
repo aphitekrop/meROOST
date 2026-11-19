@@ -397,10 +397,10 @@ async def _push_message(db: DB, conversation: Conversation, sender: User, messag
     if message.secret_payload:
         text = "🔒 Секретное сообщение"  # сервер не знает, что внутри
     group = conversation.kind == "group"
-    common = {"url": f"/messages/{conversation.id}", "tag": f"conv-{conversation.id}"}
+    common = {"url": f"/messages/{conversation.id}", "tag": f"conv-{conversation.id}", "event": "message"}
     push.send(
         [u for u, on in preview.items() if on],
-        {**common, "preview": not bool(message.secret_payload), "title": conversation.title if group else sender.display_name,
+        {**common, "preview": not bool(message.secret_payload), "avatar": getattr(sender, "avatar_url", None) if not message.secret_payload else None, "title": conversation.title if group else sender.display_name,
          "body": f"{sender.display_name}: {text}" if group else text},
     )
     # Кто скрыл текст в настройках — видит только «Новое сообщение»

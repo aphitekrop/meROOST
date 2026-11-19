@@ -185,7 +185,7 @@ async def send_roost_message(
     )
     if notify_user_push and not muted:
         show_text = await db.scalar(select(User.push_preview).where(User.id == user_id))
-        payload = {"url": f"/messages/{conversation_id}", "tag": f"conv-{conversation_id}"}
+        payload = {"url": f"/messages/{conversation_id}", "tag": f"conv-{conversation_id}", "event": "message"}
         if show_text:
             payload.update(title="Roost", body=push.snippet(text), preview=True)
         else:
@@ -219,7 +219,7 @@ async def open_ticket(db: AsyncSession, user_id: int) -> int:
             "title": "Новое обращение в поддержку",
             "body": "Откройте «Модерация → Поддержка»",
             "url": "/moderation/support",
-            "tag": "support",
+            "tag": "support", "event": "support", "preview": True,
         },
     )
     return cid

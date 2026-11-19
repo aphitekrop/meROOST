@@ -38,11 +38,20 @@ public class RoostMessagingService extends FirebaseMessagingService {
         android.app.Notification publicVersion = new NotificationCompat.Builder(this, "roost_events")
             .setSmallIcon(org.meroost.app.R.drawable.ic_push).setContentTitle("Roost.beta")
             .setContentText("Новое уведомление в Roost").setVisibility(NotificationCompat.VISIBILITY_PUBLIC).build();
+        NotificationCompat.Builder notification = new NotificationCompat.Builder(this, "roost_events")
+            .setSmallIcon(org.meroost.app.R.drawable.ic_push)
+            .setContentTitle(title).setContentText(body).setStyle(new NotificationCompat.BigTextStyle().bigText(body))
+            .setSubText("update".equals(message.getData().get("kind")) ? "Обновление Roost" : PushPolicy.eventLabel(message.getData().get("event")))
+            .setPublicVersion(publicVersion).setContentIntent(open).setAutoCancel(true)
+            .setOnlyAlertOnce(true).setVisibility(NotificationCompat.VISIBILITY_PRIVATE);
+        if (preview) notification.setLargeIcon(PushAvatar.initials(title));
         try {
-            manager.notify(id, new NotificationCompat.Builder(this, "roost_events").setSmallIcon(org.meroost.app.R.drawable.ic_push)
-                .setContentTitle(title).setContentText(body).setStyle(new NotificationCompat.BigTextStyle().bigText(body))
-                .setPublicVersion(publicVersion).setContentIntent(open).setAutoCancel(true)
-                .setVisibility(NotificationCompat.VISIBILITY_PRIVATE).build());
+            manager.notify(id, notification.build());
+            // Show immediately, then replace initials without a second sound/vibration.
+            android.graphics.Bitmap avatar = preview ? PushAvatar.load(this, message.getData().get("avatar")) : null;
+            if (avatar != null && PushPolicy.display(prefs.getBoolean("enabled", false), prefs.getString("binding", ""), binding, foreground, test)) {
+                manager.notify(id, notification.setLargeIcon(avatar).build());
+            }
         } catch (SecurityException ignored) { }
     }
 }

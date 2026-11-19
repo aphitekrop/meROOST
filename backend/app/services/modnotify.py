@@ -21,6 +21,6 @@ async def notify_staff(db: AsyncSession, title: str, body: str, url: str, tag: s
         if not ids:
             return
         await manager.send_to_users(ids, {"type": "moderation"})
-        push.send(ids, {"title": title, "body": body, "url": url, "tag": tag})
+        push.send(ids, {"title": title, "body": body, "url": url, "tag": tag, "event": "moderation", "preview": True})
     except Exception:  # уведомление — не повод падать
         log.exception("Не удалось уведомить модераторов")

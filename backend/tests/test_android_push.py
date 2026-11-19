@@ -124,14 +124,17 @@ def test_fcm_preview_is_bounded_and_explicit(monkeypatch):
     monkeypatch.setattr(fcm.httpx, 'AsyncClient', Client)
     from types import SimpleNamespace
     sub = SimpleNamespace(token='test', binding='a' * 32)
-    asyncio.run(fcm._post(sub, {'preview': True, 'title': 'Alice', 'body': 'Длинное сообщение ' * 100, 'url': '/messages/12'}))
+    asyncio.run(fcm._post(sub, {'preview': True, 'title': 'Alice', 'body': 'Длинное сообщение ' * 100, 'url': '/messages/12', 'avatar': '/files/aa/' + 'a' * 32 + '.webp', 'event': 'message'}))
     assert captured[-1]['data']['title'] == 'Alice'
     assert captured[-1]['data']['preview'] == '1'
     assert len(captured[-1]['data']['body']) <= 240
     assert captured[-1]['data']['url'] == '/messages/12'
+    assert captured[-1]['data']['event'] == 'message'
+    assert captured[-1]['data']['avatar'] == '/api/files/aa/' + 'a' * 32 + '.webp'
     assert 'notification' not in captured[-1]
     asyncio.run(fcm._post(sub, {'title': 'Alice', 'body': 'Secret', 'url': '/messages/12'}))
     assert captured[-1]['data']['preview'] == '0'
+    assert captured[-1]['data']['avatar'] == ''
     assert 'Alice' not in json.dumps(captured[-1]) and 'Secret' not in json.dumps(captured[-1])
 
 
@@ -158,3 +161,43 @@ def test_diagnostics_do_not_print_keys_or_oauth_token(client, make_user, android
     output = capsys.readouterr().out
     assert 'успешно' in output and 'Подписки Android:' in output
     assert 'PRIVATE-KEY' not in output and 'OAUTH-TOKEN' not in output
+
+
+def test_social_events_include_actor_avatar_and_respect_preview(client, make_user, android):
+    from tests.test_media import png_bytes
+    author = make_user('rich_author')
+    actor = make_user('rich_actor')
+    avatar = client.post('/users/me/avatar', headers=actor, files={'file': ('avatar.png', png_bytes(), 'image/png')}).json()['avatar_url']
+    client.post('/push/android/subscribe', json=device(), headers=author)
+    pid = client.post('/posts', headers=author, json={'text': 'Текст моей записи', 'title': 'Название записи'}).json()['id']
+    assert client.post(f'/posts/{pid}/like', headers=actor).status_code in (200, 204)
+    liked = wait_for(android, 1)[-1][2]
+    assert liked['preview'] is True and liked['event'] == 'like'
+    assert liked['avatar'] == avatar and 'Название записи' in liked['body']
+    assert client.post(f'/posts/{pid}/comments', headers=actor, json={'text': 'Текст комментария'}).status_code == 201
+    commented = wait_for(android, 2)[-1][2]
+    assert commented['event'] == 'comment' and commented['avatar'] == avatar
+    assert 'Текст комментария' in commented['body']
+    assert client.patch('/settings', headers=author, json={'push_preview': False}).status_code == 200
+    assert client.post(f'/posts/{pid}/comments', headers=actor, json={'text': 'Скрытый комментарий'}).status_code == 201
+    hidden = wait_for(android, 3)[-1][2]
+    assert hidden['preview'] is False
+    assert 'avatar' not in hidden and 'title' not in hidden and 'body' not in hidden
+
+
+def test_anonymous_forum_mention_has_no_real_avatar():
+    from types import SimpleNamespace
+    from app.services.notifications import _push_payload
+    n = SimpleNamespace(type='mention', forum=SimpleNamespace(anonymous=True, title='Форум'), message_id=None,
+        post_id=None, forum_id=12, actor_id=42, comment=None, post=None,
+        actor=SimpleNamespace(username='hidden_person', display_name='Real person', avatar_url='/files/aa/' + 'a' * 32 + '.webp'))
+    payload = _push_payload(n, SimpleNamespace(push_preview=True))
+    assert payload['title'] == 'Аноним' and payload['avatar'] is None
+    assert 'Real person' not in json.dumps(payload) and 'hidden_person' not in json.dumps(payload)
+
+
+def test_avatar_filter_only_allows_roost_file_paths():
+    valid = '/files/aa/' + 'a' * 32 + '.webp'
+    assert fcm.safe_avatar(valid) == '/api' + valid
+    for path in [None, 'https://evil.example/a.webp', valid + '?token=secret', '/files/../secret.webp', '/files/aa/bad.webp']:
+        assert fcm.safe_avatar(path) == ''

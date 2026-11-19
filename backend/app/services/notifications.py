@@ -150,13 +150,22 @@ PUSH_TEXT = {
 
 def _push_payload(n: Notification, recipient: User | None) -> dict:
     body = PUSH_TEXT.get(n.type, "новое уведомление")
-    if n.type in ("comment", "reply") and n.comment is not None and (recipient is None or recipient.push_preview):
+    show_text = bool(recipient and recipient.push_preview)
+    if show_text and n.type in ("comment", "reply", "mention") and n.comment is not None:
         body = f"{body}: {push.snippet(n.comment.text or ('Стикер' if n.comment.sticker_id else ''), 100)}"
+    elif show_text and n.type in ("like", "repost", "mention") and n.post is not None:
+        context = push.snippet(n.post.title or n.post.text, 100)
+        if context:
+            body = f"{body}: {context}"
+    elif show_text and n.forum is not None:
+        body = f"{body} в форуме «{push.snippet(n.forum.title, 60)}»"
     url = f"/post/{n.post_id}" if n.post_id else f"/u/{n.actor.username}"
     if n.forum_id:
         url = f"/forums/{n.forum_id}"
     title = "Аноним" if anonymous_mention(n) else n.actor.display_name
-    return {"title": title, "body": body, "url": url, "tag": f"n-{n.type}-{n.forum_id or n.post_id or n.actor_id}"}
+    return {"title": title, "body": body, "url": url, "tag": f"n-{n.type}-{n.forum_id or n.post_id or n.actor_id}",
+            "event": n.type, "preview": bool(recipient and recipient.push_preview),
+            "avatar": None if anonymous_mention(n) else n.actor.avatar_url}
 
 
 async def deliver(db: AsyncSession, *notifications: Notification | None) -> None:

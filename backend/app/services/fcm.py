@@ -28,7 +28,7 @@ def token_hash(token):
 
 
 def safe_path(path):
-    if isinstance(path, str) and re.fullmatch(r"/(?:messages/[0-9]+|post/[0-9]+|forums/[0-9]+|notifications|settings/notifications)?", path):
+    if isinstance(path, str) and re.fullmatch(r"/(?:messages/[0-9]+|post/[0-9]+|forums/[0-9]+|u/[A-Za-z0-9_]{3,32}|notifications|settings/notifications|moderation(?:/support)?)?", path):
         return path
     return "/notifications"
 
@@ -53,6 +53,15 @@ async def access_token():
         return _access[0]
 
 
+EVENTS = {"message", "mention", "like", "comment", "reply", "follow", "repost", "moderation", "support"}
+
+
+def safe_avatar(value):
+    if isinstance(value, str) and re.fullmatch(r"/files/[a-f0-9]{2}/[a-f0-9]{32}\.webp", value):
+        return "/api" + value
+    return ""
+
+
 def preview_text(value, limit):
     if not isinstance(value, str):
         return ""
@@ -68,6 +77,8 @@ async def _post(sub, payload):
     title = preview_text(payload.get("title"), 80) if preview else ""
     body = preview_text(payload.get("body"), 240) if preview else ""
     message = {"token": sub.token, "data": {"binding": sub.binding, "url": safe_path(payload.get("url")),
+        "event": payload.get("event") if payload.get("event") in EVENTS else "event",
+        "avatar": safe_avatar(payload.get("avatar")) if preview else "",
         "title": title or "Roost.beta", "body": body or "Новое уведомление в Roost", "preview": "1" if preview else "0",
         "kind": "update" if payload.get("kind") == "update" else ("test" if payload.get("tag") == "test" else "event")},
         "android": {"priority": "high", "ttl": "3600s"}}
@@ -101,6 +112,7 @@ async def send_to(user_ids, payload):
                 if not show_preview or outgoing.get("preview") is not True:
                     outgoing.pop("title", None)
                     outgoing.pop("body", None)
+                    outgoing.pop("avatar", None)
                     outgoing["preview"] = False
                 status = await sender(sub, outgoing)
                 if status == 410:
