@@ -7,6 +7,7 @@
     python -m app.cli privacy-ledger-export /secure/ledger.json — сохранить журнал отдельно от копии
     python -m app.cli privacy-ledger-replay /secure/ledger.json — проверить восстановленную БД
     python -m app.cli privacy-ledger-replay /secure/ledger.json --apply — повторить удаления
+    python -m app.cli android-push-check     — проверить FCM без вывода секретов и отправки push
     python -m app.cli android-update-push    — сообщить подписанным Android-устройствам об обновлении
     python -m app.cli gen-secret             — случайный JWT_SECRET для .env
     python -m app.cli gen-key                — ключ шифрования DATA_KEYS для .env
@@ -143,6 +144,15 @@ def main() -> None:
         print(__doc__)
         return
     cmd = args[0]
+    if cmd == "android-push-check":
+        from app.services.fcm import diagnose
+        async def run_check():
+            try:
+                await diagnose()
+            finally:
+                await engine.dispose()
+        asyncio.run(run_check())
+        return
     if cmd == "android-update-push":
         from app.services.fcm import notify_update
         async def run_push():

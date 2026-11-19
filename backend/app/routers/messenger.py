@@ -400,7 +400,7 @@ async def _push_message(db: DB, conversation: Conversation, sender: User, messag
     common = {"url": f"/messages/{conversation.id}", "tag": f"conv-{conversation.id}"}
     push.send(
         [u for u, on in preview.items() if on],
-        {**common, "title": conversation.title if group else sender.display_name,
+        {**common, "preview": not bool(message.secret_payload), "title": conversation.title if group else sender.display_name,
          "body": f"{sender.display_name}: {text}" if group else text},
     )
     # Кто скрыл текст в настройках — видит только «Новое сообщение»

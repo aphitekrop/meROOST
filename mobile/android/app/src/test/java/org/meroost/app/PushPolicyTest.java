@@ -12,6 +12,12 @@ public class PushPolicyTest {
         assertFalse(PushPolicy.display(true, "a", "a", true, false));
         assertTrue(PushPolicy.display(true, "a", "a", true, true));
     }
+    @Test public void notificationPreviewHasSafeFallbackAndBounds() {
+        assertEquals("Новое сообщение", PushPolicy.notificationText(null, "Новое сообщение", 20));
+        assertEquals("Roost", PushPolicy.notificationText("  ", "Roost", 20));
+        assertEquals("Привет мир", PushPolicy.notificationText("Привет\nмир", "Roost", 20));
+        assertEquals("abcd…", PushPolicy.notificationText("abcdefgh", "Roost", 5));
+    }
     @Test public void notificationCannotNavigateOutsideAllowedRoutes() {
         assertEquals("/messages/12", PushPolicy.path("/messages/12"));
         for (String value : new String[] {null, "//evil.example", "https://evil.example", "/api/files/secret", "/messages/../admin"}) {

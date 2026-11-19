@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "webBuild": "ff5cc5b6-0c73-40f4-a0fb-691594f482db",
+  "webBuild": "05a7fbbc-b200-47a6-8ce7-2c455d7811c9",
   "android": {
     "package": "org.meroost.app.beta",
-    "versionCode": 7,
+    "versionCode": 8,
     "versionName": "0.3-beta",
     "apk": "/android/roost-beta.apk",
-    "sha256": "100b48998bfb54ab48afecab9065bf6b820095ce4c8274470987ef799cbecd33"
+    "sha256": "e2da225427f1be1665a464e69d22dd9ce8e22525e4583447d8ae341ca2844604"
   }
 }

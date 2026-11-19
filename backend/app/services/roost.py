@@ -187,7 +187,7 @@ async def send_roost_message(
         show_text = await db.scalar(select(User.push_preview).where(User.id == user_id))
         payload = {"url": f"/messages/{conversation_id}", "tag": f"conv-{conversation_id}"}
         if show_text:
-            payload.update(title="Roost", body=push.snippet(text))
+            payload.update(title="Roost", body=push.snippet(text), preview=True)
         else:
             payload.update(title="Новое сообщение", body="Откройте, чтобы прочитать")
         push.send([user_id], payload)

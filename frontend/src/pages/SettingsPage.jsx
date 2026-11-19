@@ -678,7 +678,7 @@ function DeviceSection() {
   }
 
   let pushHint = "О новых сообщениях и событиях, даже когда приложение закрыто. Чаты «без звука» не беспокоят.";
-  if (isAndroidApp()) pushHint = "Android push сообщений, событий и обновлений Roost доставляются через Google Firebase. Требуются Google Play Services и разрешение Android. В push передаётся только нейтральный текст, без содержания личных сообщений.";
+  if (isAndroidApp()) pushHint = "Android push сообщений, событий и обновлений Roost доставляются через Google Firebase. Требуются Google Play Services и разрешение Android. При включённом показе текста через Firebase передаются имя отправителя и фрагмент обычного сообщения. Секретные сообщения приходят без содержимого.";
   else if (!supported) pushHint = "Этот браузер не умеет получать push-уведомления. Попробуйте Chrome, Яндекс Браузер, Firefox или Safari.";
   else if (needsInstall) pushHint = "На iPhone уведомления работают только в установленном приложении — сначала добавьте его на экран «Домой» (см. выше).";
   else if (!isAndroidApp() && Notification.permission === "denied") pushHint = "Браузер запретил уведомления для этого сайта. Разрешите их в настройках сайта (значок замка в адресной строке).";

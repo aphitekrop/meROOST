@@ -73,7 +73,7 @@ async def _send_now(user_ids: list[int], payload: dict) -> int:
     """Отправить всем устройствам пользователей. Возвращает число успешных отправок."""
     private_b64u, public_b64u = vapid_keys()
     private_key = webpush.load_private_key(private_b64u)
-    data = json.dumps(payload, ensure_ascii=False).encode()
+    data = json.dumps({key: value for key, value in payload.items() if key != "preview"}, ensure_ascii=False).encode()
     async with SessionLocal() as db:
         subs = (
             await db.scalars(select(PushSubscription).where(PushSubscription.user_id.in_(user_ids)))

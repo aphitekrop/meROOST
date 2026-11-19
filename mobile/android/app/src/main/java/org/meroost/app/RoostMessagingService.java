@@ -32,9 +32,16 @@ public class RoostMessagingService extends FirebaseMessagingService {
             .putExtra("roost_path", safePath(message.getData().get("url"))).putExtra("roost_binding", binding);
         PendingIntent open = PendingIntent.getActivity(this, id, intent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         String body = "update".equals(message.getData().get("kind")) ? "Roost обновлён. Откройте приложение." : "Новое уведомление в Roost";
+        boolean preview = "1".equals(message.getData().get("preview")) && !"update".equals(message.getData().get("kind"));
+        String title = preview ? PushPolicy.notificationText(message.getData().get("title"), "Roost.beta", 80) : "Roost.beta";
+        if (preview) body = PushPolicy.notificationText(message.getData().get("body"), body, 240);
+        android.app.Notification publicVersion = new NotificationCompat.Builder(this, "roost_events")
+            .setSmallIcon(org.meroost.app.R.drawable.ic_push).setContentTitle("Roost.beta")
+            .setContentText("Новое уведомление в Roost").setVisibility(NotificationCompat.VISIBILITY_PUBLIC).build();
         try {
             manager.notify(id, new NotificationCompat.Builder(this, "roost_events").setSmallIcon(org.meroost.app.R.drawable.ic_push)
-                .setContentTitle("Roost.beta").setContentText(body).setContentIntent(open).setAutoCancel(true)
+                .setContentTitle(title).setContentText(body).setStyle(new NotificationCompat.BigTextStyle().bigText(body))
+                .setPublicVersion(publicVersion).setContentIntent(open).setAutoCancel(true)
                 .setVisibility(NotificationCompat.VISIBILITY_PRIVATE).build());
         } catch (SecurityException ignored) { }
     }

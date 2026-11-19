@@ -89,3 +89,72 @@ def test_provider_receives_generic_data_only(monkeypatch):
     assert 'Alice' not in serialized and 'private' not in serialized
     assert captured[0]['message']['data']['url'] == '/notifications'
     assert 'notification' not in captured[0]['message']
+
+
+def test_preview_follows_setting_and_redacts_queued_messages(client, make_user, android):
+    a, b = make_user('preview_sender'), make_user('preview_reader')
+    assert client.post('/push/android/subscribe', json=device(), headers=b).status_code == 204
+    conv = client.post('/conversations/direct', json={'username': 'preview_reader'}, headers=a).json()['id']
+    client.post(f'/conversations/{conv}/messages', json={'text': 'Предпросмотр сообщения'}, headers=a)
+    first = wait_for(android, 1)[0]
+    assert first[2]['preview'] is True
+    assert first[2]['body'] == 'Предпросмотр сообщения'
+    assert client.patch('/settings', json={'push_preview': False}, headers=b).status_code == 200
+    client.post(f'/conversations/{conv}/messages', json={'text': 'Не отправлять в Google'}, headers=a)
+    hidden = wait_for(android, 2)[1][2]
+    assert hidden['preview'] is False and 'body' not in hidden and 'title' not in hidden
+    client.portal.call(fcm.send_to, [first[0]], {'preview': True, 'title': 'Sender', 'body': 'Already queued', 'url': '/messages/1'})
+    assert android[-1][2]['preview'] is False
+    assert 'body' not in android[-1][2] and 'title' not in android[-1][2]
+
+
+def test_fcm_preview_is_bounded_and_explicit(monkeypatch):
+    monkeypatch.setattr(settings, 'fcm_project_id', 'meroost-dd126')
+    monkeypatch.setattr(fcm, 'access_token', AsyncMock(return_value='fake-token'))
+    captured = []
+    class Response:
+        status_code = 200
+        content = b'{}'
+        def json(self): return {}
+    class Client:
+        def __init__(self, **kwargs): pass
+        async def __aenter__(self): return self
+        async def __aexit__(self, *args): pass
+        async def post(self, url, **kwargs): captured.append(kwargs['json']['message']); return Response()
+    monkeypatch.setattr(fcm.httpx, 'AsyncClient', Client)
+    from types import SimpleNamespace
+    sub = SimpleNamespace(token='test', binding='a' * 32)
+    asyncio.run(fcm._post(sub, {'preview': True, 'title': 'Alice', 'body': 'Длинное сообщение ' * 100, 'url': '/messages/12'}))
+    assert captured[-1]['data']['title'] == 'Alice'
+    assert captured[-1]['data']['preview'] == '1'
+    assert len(captured[-1]['data']['body']) <= 240
+    assert captured[-1]['data']['url'] == '/messages/12'
+    assert 'notification' not in captured[-1]
+    asyncio.run(fcm._post(sub, {'title': 'Alice', 'body': 'Secret', 'url': '/messages/12'}))
+    assert captured[-1]['data']['preview'] == '0'
+    assert 'Alice' not in json.dumps(captured[-1]) and 'Secret' not in json.dumps(captured[-1])
+
+
+def test_secret_message_never_marks_native_payload_for_preview(monkeypatch):
+    from types import SimpleNamespace
+    from unittest.mock import Mock
+    from app.routers.messenger import _push_message
+    from app.services import push
+    db = SimpleNamespace(execute=AsyncMock(return_value=SimpleNamespace(all=lambda: [(42, True)])))
+    captured = Mock()
+    monkeypatch.setattr(push, 'send', captured)
+    asyncio.run(_push_message(db, SimpleNamespace(id=1, kind='direct'), SimpleNamespace(display_name='Alice'),
+        SimpleNamespace(text='opaque placeholder', secret_payload='encrypted envelope'), [42]))
+    assert captured.call_args_list[0].args[1]['preview'] is False
+
+
+def test_diagnostics_do_not_print_keys_or_oauth_token(client, make_user, android, monkeypatch, tmp_path, capsys):
+    key = tmp_path / 'service.json'
+    key.write_text(json.dumps({'type': 'service_account', 'project_id': 'meroost-dd126', 'private_key': 'PRIVATE-KEY-MUST-NOT-PRINT'}))
+    monkeypatch.setattr(settings, 'fcm_credentials_file', str(key))
+    monkeypatch.setattr(settings, 'fcm_project_id', 'meroost-dd126')
+    monkeypatch.setattr(fcm, 'access_token', AsyncMock(return_value='OAUTH-TOKEN-MUST-NOT-PRINT'))
+    client.portal.call(fcm.diagnose)
+    output = capsys.readouterr().out
+    assert 'успешно' in output and 'Подписки Android:' in output
+    assert 'PRIVATE-KEY' not in output and 'OAUTH-TOKEN' not in output
