@@ -29,6 +29,9 @@ test('formatted user text renders safely and preserves link destinations', async
     writeFileSync(path, result.outputFiles[0].text);
     const { render } = createRequire(import.meta.url)(path);
     assert.equal(render('**жирный *курсив***'), '<strong>жирный <em>курсив</em></strong>');
+    assert.match(render('**#коты**'), /<strong><a class="hashtag" href="\/search\?tab=posts&amp;q=%23%D0%BA%D0%BE%D1%82%D1%8B"/);
+    assert.doesNotMatch(render('слово#коты https://example.org/#коты'), /class="hashtag"/);
+    assert.doesNotMatch(render('#' + 'a'.repeat(65)), /class="hashtag"/);
     assert.equal(render('__низ__ ~~нет~~'), '<u>низ</u> <del>нет</del>');
     assert.equal(render('<script>alert(1)</script>'), '&lt;script&gt;alert(1)&lt;/script&gt;');
     assert.match(render('**https://meroost.duckdns.org/terms**'), /<strong><a href="\/terms"/);

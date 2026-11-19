@@ -59,3 +59,23 @@ def test_decompression_bomb_rejected(monkeypatch):
     monkeypatch.setattr(Image, "MAX_IMAGE_PIXELS", 1000)
     with pytest.raises(images.ImageError):
         images.process_post_image(make_image((100, 100), fmt="PNG"))
+
+
+@pytest.mark.parametrize("orientation", range(1, 9))
+def test_all_camera_orientations(orientation):
+    from PIL import ImageOps
+    original = Image.new("RGB", (80, 60), "red")
+    original.paste("blue", (40, 0, 80, 30))
+    original.paste("green", (0, 30, 40, 60))
+    original.paste("yellow", (40, 30, 80, 60))
+    exif = Image.Exif()
+    exif[274] = orientation
+    source = io.BytesIO()
+    original.save(source, "JPEG", exif=exif)
+    expected = ImageOps.exif_transpose(Image.open(io.BytesIO(source.getvalue())))
+    data, w, h = images.process_post_image(source.getvalue())
+    actual = Image.open(io.BytesIO(data))
+    assert (w, h) == expected.size
+    assert not actual.getexif()
+    for x, y in [(10, 10), (w - 10, 10), (10, h - 10), (w - 10, h - 10)]:
+        assert max(abs(a-b) for a, b in zip(actual.getpixel((x, y)), expected.getpixel((x, y)))) < 25

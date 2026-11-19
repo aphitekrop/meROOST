@@ -564,7 +564,7 @@ class ViewsIn(BaseModel):
     """Какие посты пользователь увидел на экране."""
 
     post_ids: list[int] = Field(min_length=1, max_length=100)
-    source: Literal["feed", "recommended", "profile", "community", "post"] = "feed"
+    source: Literal["feed", "recommended", "profile", "community", "post", "search"] = "feed"
 
 
 class RecommendedPage(BaseModel):

@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { api } from "../api.js";
 import Composer from "../components/Composer.jsx";
-import { SettingsIcon } from "../components/Icons.jsx";
+import { SearchIcon, SettingsIcon } from "../components/Icons.jsx";
 import PostList from "../components/PostList.jsx";
 import { ForumList } from "./ForumsPage.jsx";
 import StoriesBar from "../components/stories/StoriesBar.jsx";
@@ -81,7 +81,7 @@ function SubscriptionsFeed() {
                 Найти людей
               </Link>
               <Link className="btn btn-soft" to="/communities">
-                Сообщества
+                Группы
               </Link>
             </div>
           </div>
@@ -205,11 +205,22 @@ function AnnouncementBanner() {
 }
 export default function FeedPage() {
   const [params, setParams] = useSearchParams();
+  const [search, setSearch] = useState("");
+  const navigate = useNavigate();
   const tab = params.get("tab") || "subs";
 
   return (
     <>
       <AnnouncementBanner />
+      <form className="card card-pad feed-search" role="search" onSubmit={event => {
+        event.preventDefault();
+        if (search.trim()) navigate(`/search?${new URLSearchParams({ tab: "posts", q: search.trim() })}`);
+      }}>
+        <SearchIcon size={19} />
+        <input className="input" type="search" aria-label="Поиск по постам" placeholder="Найти пост или #хэштег"
+          maxLength={200} value={search} onChange={event => setSearch(event.target.value)} />
+        <button className="btn btn-soft" disabled={!search.trim()}>Найти</button>
+      </form>
       <StoriesBar />
       <div className="tabs card feed-tabs" role="tablist">
         <button

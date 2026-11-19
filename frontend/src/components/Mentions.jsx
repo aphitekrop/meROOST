@@ -16,6 +16,12 @@ export function MentionText({ text, stickerLinks = false, allowed }) {
       const token = match[0];
       parts.push(text.slice(start, match.index));
       start = match.index + token.length;
+      if (token.startsWith("#")) {
+        const params = new URLSearchParams({ tab: "posts", q: token });
+        parts.push(<Link key={`${key}-${match.index}`} className="hashtag" to={`/search?${params}`}
+          onClick={(event) => { event.stopPropagation(); window.scrollTo(0, 0); }}>{token}</Link>);
+        continue;
+      }
       if (match[1] || token.startsWith("@")) {
         const label = match[1] || token;
         const username = label.slice(1).toLowerCase();

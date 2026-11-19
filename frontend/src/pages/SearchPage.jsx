@@ -1,5 +1,7 @@
 import { Component, useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import PostList from "../components/PostList.jsx";
+import { usePostList } from "../hooks/usePostList.js";
+import { Link, useSearchParams } from "react-router-dom";
 import { api } from "../api.js";
 import Avatar from "../components/Avatar.jsx";
 import UserName from "../components/UserName.jsx";
@@ -37,8 +39,7 @@ class SuggestionsGuard extends Component {
   }
 }
 
-export default function SearchPage() {
-  const [query, setQuery] = useState("");
+function PeopleResults({ query }) {
   const [results, setResults] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -69,6 +70,7 @@ export default function SearchPage() {
     const q = query.trim();
     if (q.length < 2) {
       setResults([]);
+      setError(null);
       setLoading(false);
       return;
     }
@@ -90,17 +92,6 @@ export default function SearchPage() {
   const q = query.trim();
 
   return (
-    <section className="card card-pad">
-      <h2 style={{ fontSize: 18, marginBottom: 12 }}>Поиск людей</h2>
-      <input
-        className="input"
-        type="search"
-        placeholder="Имя или @username"
-        autoFocus
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
-      />
-
       <div style={{ marginTop: 10 }}>
         {error && <div className="alert alert-error">{error}</div>}
         {loading && <div className="spinner" />}
@@ -124,6 +115,48 @@ export default function SearchPage() {
         )}
         {!loading && results.map((user) => <UserRow key={user.id} user={user} />)}
       </div>
-    </section>
   );
+}
+
+function PostResults({ query }) {
+  const list = usePostList(start => api.searchPosts(query, start), [query]);
+  return <PostList list={list} viewSource="search" empty={<div className="card empty">
+    <h3>Записей не найдено</h3><p>Попробуйте другое слово или хэштег. Поиск показывает только доступные вам записи.</p>
+  </div>} />;
+}
+
+function PostSearch({ query }) {
+  const value = query.trim();
+  const [settled, setSettled] = useState(value);
+  useEffect(() => {
+    const timer = setTimeout(() => setSettled(value), 300);
+    return () => clearTimeout(timer);
+  }, [value]);
+  if (!value) return <div className="card card-pad muted">Введите слово, название записи или хэштег, например #коты.</div>;
+  if (settled !== value) return <div className="spinner" />;
+  return <PostResults key={settled} query={settled} />;
+}
+
+export default function SearchPage() {
+  const [params, setParams] = useSearchParams();
+  const query = params.get("q") || "";
+  const tab = params.get("tab") === "posts" || (!params.get("tab") && query.startsWith("#")) ? "posts" : "users";
+  function change(value) {
+    setParams({ tab: value.trim().startsWith("#") ? "posts" : tab, ...(value ? { q: value } : {}) }, { replace: true });
+  }
+  return <>
+    <section className="card card-pad search-panel">
+      <h2>Поиск</h2>
+      <input className="input" type="search" aria-label={tab === "posts" ? "Поиск по постам" : "Поиск людей"}
+        placeholder={tab === "posts" ? "Слова, название записи или #хэштег" : "Имя или @username"}
+        autoFocus maxLength={200} value={query} onChange={e => change(e.target.value)} />
+      <div className="tabs" role="tablist" aria-label="Где искать">
+        {[["users", "Люди"], ["posts", "Посты"]].map(([value, label]) => <button type="button" key={value}
+          className={`tab ${tab === value ? "active" : ""}`} role="tab" aria-selected={tab === value}
+          onClick={() => setParams({ tab: value, ...(query ? { q: query } : {}) })}>{label}</button>)}
+      </div>
+      {tab === "users" && <PeopleResults query={query} />}
+    </section>
+    {tab === "posts" && <PostSearch query={query} />}
+  </>;
 }

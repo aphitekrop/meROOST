@@ -193,6 +193,12 @@ class WallPin(Base):
     media_id: Mapped[int] = mapped_column(ForeignKey("media.id", ondelete="CASCADE"), primary_key=True)
 
 
+class PostTag(Base):
+    __tablename__ = "post_tags"
+    post_id: Mapped[int] = mapped_column(ForeignKey("posts.id", ondelete="CASCADE"), primary_key=True)
+    tag: Mapped[str] = mapped_column(String(256), primary_key=True, index=True)
+
+
 class Post(Base):
     __tablename__ = "posts"
 

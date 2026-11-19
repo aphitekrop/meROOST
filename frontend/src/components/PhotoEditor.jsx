@@ -1,3 +1,4 @@
+import { normalizePhotoForEditor } from "../photoOrientation.js";
 // Редактор фото: сдвиг, приближение, поворот, рамка нужного формата, свет и цвет.
 // Открывается из любого места одной строкой:
 //     const file = await openPhotoEditor(file, EDIT_AVATAR);   // File или null (отмена)
@@ -340,7 +341,7 @@ function show(file, opts) {
 export function openPhotoEditor(file, opts = EDIT_POST) {
   const type = file?.type || "";
   if (!type.startsWith("image/") || type === "image/gif" || type === "image/svg+xml") return Promise.resolve(file);
-  const run = chain.then(() => show(file, opts));
+  const run = chain.then(async () => show(await normalizePhotoForEditor(file), opts));
   chain = run.catch(() => {});
   return run;
 }

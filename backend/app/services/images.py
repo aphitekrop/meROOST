@@ -42,7 +42,7 @@ def _open(data: bytes) -> Image.Image:
 
 def _to_webp(img: Image.Image) -> bytes:
     out = io.BytesIO()
-    img.save(out, "WEBP", quality=85, method=4)
+    img.save(out, "WEBP", quality=85, method=4, exif=b"", xmp=b"", icc_profile=b"")
     return out.getvalue()
 
 

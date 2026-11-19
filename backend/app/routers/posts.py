@@ -1,3 +1,4 @@
+import unicodedata
 from typing import Annotated
 
 from fastapi import APIRouter, HTTPException, Query, status
@@ -6,13 +7,14 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import selectinload
 
 from app.deps import DB, CurrentUser, OptionalUser
-from app.models import Comment, CommentReaction, Community, Like, Media, Post, PostDislike, PostView, RecFeedback, Sticker, User, post_media
-from app.schemas import CommentCreate, CommentOut, CommentPage, CommentReactionIn, GifOut, PostPermissions, PostCreate, PostOut, ViewsIn
+from app.models import Comment, CommentReaction, Community, Like, Media, Post, PostTag, PostDislike, PostView, RecFeedback, Sticker, User, post_media
+from app.schemas import CommentCreate, CommentOut, CommentPage, CommentReactionIn, GifOut, PostPermissions, PostCreate, PostOut, PostPage, ViewsIn
 from app.services import gifs, mentions, notifications
 from app.services.communities import can_post, get_role, is_admin
-from app.services.privacy import comment_permission, ensure_post_visible, is_blocked
+from app.services.privacy import comment_permission, ensure_post_visible, is_blocked, not_blocked_with, visible_authors, post_audience_sql
 from app.services.media import claim_media
-from app.services.posts import get_post, serialize_posts
+from app.services.posts import get_post, serialize_posts, fetch_page
+from app.services.hashtags import HASHTAG, extract_hashtags
 from app.services import spam
 from app.services.ratelimit import per_user
 
@@ -46,6 +48,31 @@ async def _remove_dislike(db: DB, user_id: int, post_id: int) -> None:
 
 
 # ---------- Посты ----------
+
+@router.get("/search", response_model=PostPage)
+async def search_posts(
+    db: DB, me: CurrentUser,
+    q: Annotated[str, Query(min_length=1, max_length=200)],
+    start_from: Annotated[int | None, Query(ge=1)] = None,
+    count: Annotated[int, Query(ge=1, le=50)] = 20,
+):
+    """Search visible posts; a single #tag means an exact, case-insensitive tag search."""
+    query = q.strip()
+    if not query:
+        raise HTTPException(422, "Введите поисковый запрос")
+    visibility = (Post.community_id.is_not(None)) | Post.author_id.in_(visible_authors(me.id))
+    stmt = select(Post).where(visibility, not_blocked_with(me.id, Post.author_id), post_audience_sql(me.id))
+    if query.startswith("#"):
+        query = unicodedata.normalize("NFKC", query)
+        tags = extract_hashtags(query)
+        if not HASHTAG.fullmatch(query):
+            raise HTTPException(422, "Хэштег: от 1 до 64 букв, цифр или подчёркиваний после #")
+        stmt = stmt.where(Post.id.in_(select(PostTag.post_id).where(PostTag.tag == tags[0])))
+    else:
+        lower = func.roost_lower if db.bind.dialect.name == "sqlite" else func.lower
+        stmt = stmt.where(lower(Post.title).contains(query.lower(), autoescape=True) | lower(Post.text).contains(query.lower(), autoescape=True))
+    return await fetch_page(db, stmt, start_from, count, me)
+
 
 @router.post(
     "", response_model=PostOut, status_code=status.HTTP_201_CREATED,
@@ -121,6 +148,7 @@ async def create_post(data: PostCreate, me: CurrentUser, db: DB):
     )
     db.add(post)
     await db.flush()  # получаем post.id, не завершая транзакцию
+    db.add_all(PostTag(post_id=post.id, tag=tag) for tag in extract_hashtags(f"{post.title}\n{post.text}"))
     if media_ids:
         await db.execute(
             insert(post_media),

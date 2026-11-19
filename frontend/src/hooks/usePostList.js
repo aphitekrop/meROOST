@@ -44,6 +44,7 @@ export function usePostList(loader, deps) {
     setItems([]);
     setNextFrom(null);
     reload();
+    return () => { requestId.current++; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, deps);
 

@@ -212,6 +212,7 @@ export const api = {
   // Пользователи
   me: () => request("/users/me"),
   updateMe: (data) => request("/users/me", { method: "PATCH", body: data }),
+  searchPosts: (q, startFrom) => request("/posts/search", { params: { q, start_from: startFrom } }),
   searchUsers: (q) => request("/users/search", { params: { q } }),
   suggestions: () => request("/discover/suggestions"),
   profile: (username) => request(`/users/${u(username)}`),
