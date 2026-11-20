@@ -1,7 +1,7 @@
 """Общие зависимости для роутеров: текущий пользователь."""
 from typing import Annotated
 
-from fastapi import Depends, HTTPException, status
+from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -18,7 +18,7 @@ DB = Annotated[AsyncSession, Depends(get_db)]
 
 
 async def user_from_token(
-    db: AsyncSession, token: str | None, allow_banned: bool = False
+    db: AsyncSession, token: str | None, allow_banned: bool = False, client: str = "unknown"
 ) -> User | None:
     """Пользователь по токену — или None, если токен битый, просрочен или отозван.
 
@@ -31,13 +31,13 @@ async def user_from_token(
     user = await db.get(User, user_id)
     if user is None or user.token_version != version or (user.is_banned and not allow_banned):
         return None
-    await activity.touch(user.id)
+    await activity.touch(user.id, client)
     return user
 
 
-async def get_user_allow_banned(db: DB, token: Annotated[str, Depends(oauth2_scheme)]) -> User:
+async def get_user_allow_banned(request: Request, db: DB, token: Annotated[str, Depends(oauth2_scheme)]) -> User:
     """Как get_current_user, но пускает и забаненных: им оставлены личные сообщения."""
-    user = await user_from_token(db, token, allow_banned=True)
+    user = await user_from_token(db, token, allow_banned=True, client=request.headers.get("x-roost-client"))
     if user is None:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -54,10 +54,10 @@ async def get_current_user(user: Annotated[User, Depends(get_user_allow_banned)]
 
 
 async def get_optional_user(
-    db: DB, token: Annotated[str | None, Depends(oauth2_optional)]
+    request: Request, db: DB, token: Annotated[str | None, Depends(oauth2_optional)]
 ) -> User | None:
     """Для страниц, которые видны и гостям (профиль, пост)."""
-    return await user_from_token(db, token)
+    return await user_from_token(db, token, client=request.headers.get("x-roost-client"))
 
 
 async def get_moderator(user: Annotated[User, Depends(get_current_user)]) -> User:

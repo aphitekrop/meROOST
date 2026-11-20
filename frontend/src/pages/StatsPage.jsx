@@ -66,7 +66,7 @@ export default function StatsPage() {
   const [error, setError] = useState(null);
 
   const load = useCallback(() => {
-    api.adminStats().then(setS).catch((e) => setError(e.message));
+    api.adminStats().then(data => { setS(data); setError(null); }).catch((e) => setError(e.message));
   }, []);
 
   useEffect(() => {
@@ -110,6 +110,20 @@ export default function StatsPage() {
           <Tile label="С push на телефоне" value={s.push_devices} hint="устройств" />
           <Tile label="Заблокированы" value={s.users_banned} accent={s.users_banned ? "red" : null} />
         </div>
+      </section>
+
+      <section className="stats-group">
+        <h2>APK и веб</h2>
+        <div className="stats-grid">
+          <Tile label="Сейчас в APK" value={s.online_android ?? "—"} hint="людей с подключённым приложением" />
+          <Tile label="Сейчас в вебе" value={s.online_web ?? "—"} hint="браузер и установленная веб-версия" />
+          <Tile label="Сейчас в обоих" value={s.online_both ?? "—"} hint="учтены в обеих категориях выше" />
+          <Tile label="Сегодня в APK" value={s.today_android ?? "—"} />
+          <Tile label="Сегодня в вебе" value={s.today_web ?? "—"} />
+          <Tile label="Сегодня в обоих" value={s.today_both ?? "—"} />
+          <Tile label="Клиент не определён" value={s.online_unknown ?? "—"} hint={`сейчас · за сегодня: ${s.today_unknown ?? "—"}`} />
+        </div>
+        <p className="muted small">Считаются аккаунты, не вкладки и не установки. Один человек может пользоваться обоими вариантами — категории нельзя складывать. Дни считаются по UTC. Разделение собирается с этого обновления; старые клиенты могут оставаться неопределёнными.</p>
       </section>
 
       <DayChart title="Регистрации" data={s.registrations} unit="аккаунтов" />

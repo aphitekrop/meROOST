@@ -29,6 +29,7 @@ from app.db import SessionLocal
 from app.models import User, utcnow
 from app.realtime import log, manager
 from app.deps import user_from_token
+from app.services.activity import client_kind
 from app.services.messenger import contact_ids, member_ids
 
 router = APIRouter()
@@ -44,8 +45,9 @@ async def _authenticate(ws: WebSocket) -> User | None:
         return None
     if not isinstance(data, dict) or data.get("type") != "auth":
         return None
+    ws.scope["roost_client"] = client_kind(data.get("client"))
     async with SessionLocal() as db:
-        return await user_from_token(db, str(data.get("token", "")), allow_banned=True)
+        return await user_from_token(db, str(data.get("token", "")), allow_banned=True, client=ws.scope["roost_client"])
 
 
 async def _broadcast_presence(user_id: int, online: bool, last_seen_at=None) -> None:
@@ -91,7 +93,7 @@ async def websocket_endpoint(ws: WebSocket):
 
     user_id = user.id
     hidden = not user.show_online  # скрыл «в сети» в настройках — никому не сообщаем
-    if manager.connect(user_id, ws) and not hidden:
+    if manager.connect(user_id, ws, ws.scope.get("roost_client", "unknown")) and not hidden:
         await _broadcast_presence(user_id, online=True)
     await ws.send_json({"type": "ready"})
 

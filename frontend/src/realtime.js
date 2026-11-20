@@ -5,6 +5,7 @@
 // При обрыве связи клиент переподключается сам: через 1, 2, 4, 8… (до 30) секунд.
 // После переподключения приходит событие "connected" — по нему экраны
 // догружают то, что могли пропустить, пока связи не было.
+import { isAndroidApp } from "./native.js";
 import { API_URL } from "./config.js";
 
 const PING_INTERVAL_MS = 25_000;
@@ -40,7 +41,7 @@ function open() {
   socket = ws;
 
   // Токен отправляем первым сообщением, а не в адресе: адреса попадают в логи
-  ws.onopen = () => ws.send(JSON.stringify({ type: "auth", token }));
+  ws.onopen = () => ws.send(JSON.stringify({ type: "auth", token, client: isAndroidApp() ? "android" : "web" }));
 
   ws.onmessage = (event) => {
     let data;

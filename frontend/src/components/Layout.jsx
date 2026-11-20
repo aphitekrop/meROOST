@@ -1,3 +1,4 @@
+import { GAMES_ENABLED } from "../features.js";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useManagedGroups } from "../hooks/useManagedGroups.js";
@@ -254,7 +255,7 @@ export default function Layout() {
     document.title = total > 0 ? `(${total}) ${APP_NAME}` : APP_NAME;
   }, [unread, notifications]);
 
-  if (/^\/games\/(mines|sudoku|solitaire)\/?$/.test(pathname)) return <Outlet />;
+  if (GAMES_ENABLED && /^\/games\/(mines|sudoku|solitaire)\/?$/.test(pathname)) return <Outlet />;
 
   return (
     <div className={chatLayout ? "chat-layout" : "standard-layout"}>
@@ -290,28 +291,28 @@ export default function Layout() {
       <div className={`page ${wide ? "page-wide" : ""}`}>
         <nav className="sidenav">
           <NavLink to="/" end>
-            <HomeIcon /> Лента
+            <span className="nav-icon"><HomeIcon /></span><span className="nav-label">Лента</span>
           </NavLink>
           <NavLink to="/search">
-            <SearchIcon /> Поиск
+            <span className="nav-icon"><SearchIcon /></span><span className="nav-label">Поиск</span>
           </NavLink>
           <NavLink to="/messages">
             <span className="nav-icon">
               <MessageIcon />
               <Counter value={unread} />
             </span>
-            Сообщения
+            <span className="nav-label"><span className="nav-label-long">Сообщения</span><span className="nav-label-short">Чаты</span></span>
           </NavLink>
-          <NavLink to="/games"><GameIcon /> Игры</NavLink>
+          {GAMES_ENABLED && <NavLink to="/games"><span className="nav-icon"><GameIcon /></span><span className="nav-label">Игры</span></NavLink>}
           {/* Остальные разделы на телефоне доступны через меню аватара. */}
           <NavLink to={ownedGroups ? "/communities?tab=owned" : "/communities"} className={ownedGroups ? "nav-group-owner" : "nav-extra"}>
-            <UsersIcon /><span className="group-nav-desktop">Группы</span><span className="group-nav-mobile">Группа</span>
+            <span className="nav-icon"><UsersIcon /></span><span className="nav-label"><span className="group-nav-desktop">Группы</span><span className="group-nav-mobile">Группа</span></span>
           </NavLink>
           <NavLink to={`/u/${me.username}`} className="nav-extra">
-            <UserIcon /> Профиль
+            <span className="nav-icon"><UserIcon /></span><span className="nav-label">Профиль</span>
           </NavLink>
           <NavLink to="/friends" className="nav-extra">
-            <HeartHandIcon /> Друзья
+            <span className="nav-icon"><HeartHandIcon /></span><span className="nav-label">Друзья</span>
           </NavLink>
           {isModerator && (
             <NavLink to="/moderation" className="nav-extra">
@@ -319,7 +320,7 @@ export default function Layout() {
                 <ShieldIcon />
                 <Counter value={reports} />
               </span>
-              Модерация
+              <span className="nav-label">Модерация</span>
             </NavLink>
           )}
         </nav>

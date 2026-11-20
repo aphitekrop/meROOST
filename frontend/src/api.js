@@ -1,3 +1,4 @@
+import { isAndroidApp } from "./native.js";
 import { HTTP_ERRORS } from "./httpErrors.js";
 // Всё общение с бэкендом — здесь. Компоненты вызывают api.xxx() и не думают о fetch.
 import { API_URL } from "./config.js";
@@ -88,7 +89,7 @@ async function request(path, { method = "GET", body, form, formData, params } = 
     }
   }
 
-  const headers = {};
+  const headers = { "X-Roost-Client": isAndroidApp() ? "android" : "web" };
   const token = tokenStore.get();
   if (token) headers.Authorization = `Bearer ${token}`;
 

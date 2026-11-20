@@ -65,7 +65,7 @@ async def get_file(path: str, request: Request, db: DB):
         raise missing()
     token = request.headers.get("authorization", "")
     token = token[7:] if token.lower().startswith("bearer ") else request.cookies.get("roost_media")
-    viewer = await user_from_token(db, token, allow_banned=True)
+    viewer = await user_from_token(db, token, allow_banned=True, client=request.headers.get("x-roost-client"))
     media = await db.scalar(select(Media).where(or_(Media.path == path, Media.poster_path == path)).limit(1))
     if media:
         # Нельзя сделать чужое вложение открытым, просто вписав его URL в профиль.

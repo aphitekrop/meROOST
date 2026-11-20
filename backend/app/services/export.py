@@ -16,6 +16,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import (
+    ActivityDay,
     AndroidPushSubscription,
     Block,
     Comment,
@@ -134,6 +135,8 @@ async def build_export(db: AsyncSession, user: User, scope: str) -> dict:
             "restricted_until": _iso(user.banned_until) if user.is_banned else None,
             "restriction_reason": user.ban_reason if user.is_banned else None,
         },
+        "activity_days": [{"day": row.day.isoformat(), "android": row.used_android, "web": row.used_web}
+                          for row in (await db.scalars(select(ActivityDay).where(ActivityDay.user_id == user.id).order_by(ActivityDay.day))).all()],
         "registration": {
             "rules_version": user.rules_version,
             "rules_accepted_at": _iso(user.rules_accepted_at),

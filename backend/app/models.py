@@ -743,6 +743,8 @@ class ActivityDay(Base):
 
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
     day: Mapped[date] = mapped_column(Date, primary_key=True, index=True)
+    used_android: Mapped[bool] = mapped_column(default=False, server_default=false())
+    used_web: Mapped[bool] = mapped_column(default=False, server_default=false())
 
 
 class E2EDevice(Base):

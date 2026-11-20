@@ -919,6 +919,14 @@ class AdminStats(BaseModel):
     users_google: int
     users_banned: int
     online_now: int
+    online_android: int = 0
+    online_web: int = 0
+    online_both: int = 0
+    online_unknown: int = 0
+    today_android: int = 0
+    today_web: int = 0
+    today_both: int = 0
+    today_unknown: int = 0
     active_today: int
     active_7d: int
     active_30d: int

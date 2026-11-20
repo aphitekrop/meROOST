@@ -865,26 +865,28 @@ function RecommendationsSection() {
 
 // ---------- Внешний вид ----------
 
-  function AppearanceSection() {
-    const { settings } = useAuth();
-    const save = useSaveSetting();
-    return (
-      <>
-        <Section title="Тема" hint="Выбор сохраняется в аккаунте и применяется на всех ваших устройствах.">
-          <Choice
-            label="Оформление"
-            value={settings.theme}
-            options={[["system", "Как в системе"], ["light", "Светлая"], ["dark", "Тёмная"]]}
-            onChange={async (v) => {
-              setThemePref(v);
-              await save({ theme: v });
-            }}
-          />
-        </Section>
-        <AppearancePanel />
-      </>
-    );
-  }
+function AppearanceSection() {
+  const { settings } = useAuth();
+  const { appearanceTab } = useParams();
+  const save = useSaveSetting();
+  const custom = appearanceTab === "customization";
+  if (appearanceTab && !["general", "customization"].includes(appearanceTab)) return <Navigate to="/settings/appearance" replace />;
+  return <>
+    <nav className="tabs appearance-tabs" aria-label="Разделы внешнего вида">
+      <NavLink to="/settings/appearance" end className={`tab ${!custom ? "active" : ""}`}>Оформление</NavLink>
+      <NavLink to="/settings/appearance/customization" className={`tab ${custom ? "active" : ""}`}>Кастомизация</NavLink>
+    </nav>
+    {custom ? <>
+      <p className="muted appearance-intro">Личное оформление интерфейса: цвета, фон, шрифт и вид сообщений. Эти настройки видите только вы.</p>
+      <AppearancePanel />
+    </> : <Section title="Тема" hint="Выбор сохраняется в аккаунте и применяется на всех ваших устройствах.">
+      <Choice label="Оформление" value={settings.theme}
+        options={[["system", "Как в системе"], ["light", "Светлая"], ["dark", "Тёмная"]]}
+        onChange={async v => { setThemePref(v); await save({ theme: v }); }} />
+      <Link className="btn btn-soft appearance-custom-link" to="/settings/appearance/customization">Настроить цвета и оформление</Link>
+    </Section>}
+  </>;
+}
 
 // ---------- Безопасность ----------
 
@@ -1104,10 +1106,11 @@ const CONTENT = {
 };
 
 export default function SettingsPage() {
-  const { section } = useParams();
+  const { section, appearanceTab } = useParams();
   const { settings } = useAuth();
   const current = section || "account"; // на компьютере без раздела — «Аккаунт»
   const Content = CONTENT[current];
+  if (appearanceTab && current !== "appearance") return <Navigate to={`/settings/${current}`} replace />;
   if (!Content) return <Navigate to="/settings" replace />;
   const title = SECTIONS.find(([key]) => key === current)?.[1];
 
