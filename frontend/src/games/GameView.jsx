@@ -16,32 +16,36 @@ export function useGameView(owner) {
   return [state, setState];
 }
 
-export default function GameBoard({ children, className = '', label, onBackgroundDoubleTap }) {
+export default function GameBoard({ children, className = '', label, onBackgroundDoubleTap, fitToWidth = false }) {
   const { zoom, setZoom } = useContext(GameView);
-  const view = useRef(null), content = useRef(null), current = useRef({ zoom, setZoom, onBackgroundDoubleTap });
-  current.current = { zoom, setZoom, onBackgroundDoubleTap };
+  const view = useRef(null), content = useRef(null), current = useRef({});
   const [size, setSize] = useState({ available: 0, width: 0, height: 0 });
-  const suppressed = useRef(0), lastDouble = useRef(0);
-  const positioned = useRef(false), previousZoom = useRef(zoom);
+  const fit = fitToWidth && size.width ? Math.min(1, size.available / size.width) : 1;
+  const scale = zoom * fit;
+  const left = Math.max(0, (size.available - size.width * scale) / 2);
+  current.current = { zoom, setZoom, onBackgroundDoubleTap, scale, fit, left, width: size.width };
+  const suppressed = useRef(0), lastDouble = useRef(0), previous = useRef(null);
   useLayoutEffect(() => {
     const el = view.current;
     if (!size.width || !size.height || !el) return;
-    if (!positioned.current) {
-      positioned.current = true;
-      if (zoom > 1) el.scrollLeft = Math.max(0, size.width * zoom / 2 - el.clientWidth / 2);
-    } else if (previousZoom.current !== zoom) {
-      const ratio = zoom / previousZoom.current;
-      el.scrollLeft = Math.max(0, (el.scrollLeft + el.clientWidth / 2) * ratio - el.clientWidth / 2);
-      el.scrollTop = Math.max(0, (el.scrollTop + el.clientHeight / 2) * ratio - el.clientHeight / 2);
+    const old = previous.current;
+    if (!old) {
+      if (zoom > 1) el.scrollLeft = Math.max(0, size.width * scale / 2 - el.clientWidth / 2);
+    } else if (old.scale !== scale || old.width !== size.width || old.available !== size.available) {
+      const widthRatio = size.width / old.width;
+      const x = (el.scrollLeft + old.available / 2 - old.left) / old.scale * widthRatio;
+      const y = (el.scrollTop + old.visibleHeight / 2) / old.scale * widthRatio;
+      el.scrollLeft = Math.max(0, x * scale + left - el.clientWidth / 2);
+      el.scrollTop = Math.max(0, y * scale - el.clientHeight / 2);
     }
-    previousZoom.current = zoom;
-  }, [zoom, size.width, size.height]);
+    previous.current = { scale, width: size.width, available: size.available, left, visibleHeight: el.clientHeight };
+  }, [zoom, scale, left, size.available, size.width, size.height]);
   useLayoutEffect(() => {
     const measure = () => {
       const viewport = view.current, child = content.current;
       if (!viewport || !child) return;
       const available = viewport.clientWidth;
-      child.style.width = `${available}px`;
+      if (child.style.width !== `${available}px`) child.style.width = `${available}px`;
       const next = { available, width: Math.max(available, child.scrollWidth), height: child.offsetHeight };
       setSize(old => Object.keys(next).every(k => old[k] === next[k]) ? old : next);
     };
@@ -58,17 +62,23 @@ export default function GameBoard({ children, className = '', label, onBackgroun
     const start = e => {
       if (e.touches.length === 2) {
         e.preventDefault(); tap = null; previousTap = null;
-        const rect = el.getBoundingClientRect(), center = point(e.touches), scale = current.current.zoom;
-        pinch = { distance: Math.max(1, distance(e.touches)), scale, x: (el.scrollLeft + center.x - rect.left) / scale, y: (el.scrollTop + center.y - rect.top) / scale };
+        const rect = el.getBoundingClientRect(), center = point(e.touches), scale = current.current.scale;
+        pinch = { distance: Math.max(1, distance(e.touches)), zoom: current.current.zoom, x: (el.scrollLeft + center.x - rect.left - current.current.left) / scale, y: (el.scrollTop + center.y - rect.top) / scale };
         suppressed.current = Date.now() + 500;
       } else if (e.touches.length === 1) tap = { x: e.touches[0].clientX, y: e.touches[0].clientY, time: Date.now(), free: !e.target.closest('button, a, input, select, summary') };
     };
     const move = e => {
       if (pinch && e.touches.length === 2) {
         e.preventDefault(); suppressed.current = Date.now() + 500;
-        const scale = clampZoom(pinch.scale * distance(e.touches) / pinch.distance), center = point(e.touches), rect = el.getBoundingClientRect();
-        current.current.setZoom(scale);
-        requestAnimationFrame(() => { el.scrollLeft = pinch ? pinch.x * scale - (center.x - rect.left) : el.scrollLeft; el.scrollTop = pinch ? pinch.y * scale - (center.y - rect.top) : el.scrollTop; });
+        const nextZoom = clampZoom(pinch.zoom * distance(e.touches) / pinch.distance), center = point(e.touches), rect = el.getBoundingClientRect();
+        const nextScale = nextZoom * current.current.fit, nextLeft = Math.max(0, (el.clientWidth - current.current.width * nextScale) / 2);
+        const anchor = { ...pinch };
+        current.current.setZoom(nextZoom);
+        requestAnimationFrame(() => {
+          if (!el.isConnected) return;
+          el.scrollLeft = Math.max(0, anchor.x * nextScale + nextLeft - (center.x - rect.left));
+          el.scrollTop = Math.max(0, anchor.y * nextScale - (center.y - rect.top));
+        });
       } else if (tap && e.touches.length === 1 && Math.hypot(e.touches[0].clientX - tap.x, e.touches[0].clientY - tap.y) > 10) tap = null;
     };
     const end = e => {
@@ -79,7 +89,7 @@ export default function GameBoard({ children, className = '', label, onBackgroun
           e.preventDefault(); lastDouble.current = Date.now(); suppressed.current = Date.now() + 400;
           current.current.onBackgroundDoubleTap?.(); previousTap = null;
         } else previousTap = { ...tap, time: Date.now() };
-      }
+      } else previousTap = null;
       tap = null;
     };
     const cancel = () => { pinch = null; tap = null; previousTap = null; suppressed.current = Date.now() + 400; };
@@ -87,11 +97,11 @@ export default function GameBoard({ children, className = '', label, onBackgroun
     el.addEventListener('touchend', end, { passive: false }); el.addEventListener('touchcancel', cancel);
     return () => { el.removeEventListener('touchstart', start); el.removeEventListener('touchmove', move); el.removeEventListener('touchend', end); el.removeEventListener('touchcancel', cancel); };
   }, []);
-  return <div ref={view} className={`game-viewport ${className}`} tabIndex={0} aria-label={label}
+  return <div ref={view} className={`game-viewport ${className}`} role="region" tabIndex={0} aria-label={label}
     onClickCapture={e => { if (Date.now() < suppressed.current) { e.preventDefault(); e.stopPropagation(); } }}
     onDoubleClick={e => { if (Date.now() - lastDouble.current > 500 && Date.now() >= suppressed.current && !e.target.closest('button, a, input, select, summary')) onBackgroundDoubleTap?.(); }}>
-    <div className="game-zoom-space" style={{ width: size.width ? size.width * zoom : '100%', height: size.height ? size.height * zoom : undefined }}>
-      <div ref={content} className="game-zoom-content" style={{ transform: `scale(${zoom})`, width: size.available || '100%' }}>{children}</div>
+    <div className="game-zoom-space" style={{ width: size.width ? size.width * scale : '100%', height: size.height ? size.height * scale : undefined }}>
+      <div ref={content} className="game-zoom-content" style={{ transform: `scale(${scale})`, left, width: size.available || '100%' }}>{children}</div>
     </div>
   </div>;
 }

@@ -45,7 +45,7 @@ export default function SolitaireGame() {
     </div>
     <div className="game-score"><span>В домах: <b>{game.foundations.flat().length}/52</b> · Ходов: {game.moves}</span><GameTime game={game} /></div>
     <div className="game-announcement" role="status">{game.status === 'won' ? 'Все карты собраны. Победа!' : notice || (selection.length ? `Выбрано: ${cardName(selection[0])}${selection.length > 1 ? ` и ещё ${selection.length - 1}` : ''}. Выберите место.` : 'Выберите карту, затем место для неё')}</div>
-    <GameBoard className="solitaire-viewport" label="Поле косынки, масштабируется двумя пальцами" onBackgroundDoubleTap={collect}>
+    <GameBoard fitToWidth className="solitaire-viewport" label="Поле косынки, масштабируется двумя пальцами" onBackgroundDoubleTap={collect}>
       <div className="solitaire-board">
         <div className="solitaire-top">
           <button className={`playing-card stock-card ${game.stock.length ? 'card-back' : 'card-slot'}`} onClick={() => { setGame(drawSolitaire); setSelected(null); setNotice(''); }} disabled={game.status === 'won' || !game.stock.length && !game.waste.length}
