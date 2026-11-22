@@ -1,3 +1,4 @@
+import { registrationInvite } from "../invites.js";
 import RegistrationRules from "../components/RegistrationRules.jsx";
 import UsernameAvailability, { useUsernameAvailability } from "../components/UsernameAvailability.jsx";
 import AuthLanguage from "../components/AuthLanguage.jsx";
@@ -42,6 +43,7 @@ export default function RegisterPage() {
   const usernameCheck = useUsernameAvailability(form.username);
   const who = { username: form.username, email: form.email, displayName: form.display_name };
   const payload = () => ({
+    invite_code: registrationInvite(),
     age_confirmed: ageConfirmed,
     accepted_terms: acceptedPrivacy,
     username: form.username.trim(),
@@ -101,7 +103,7 @@ export default function RegisterPage() {
     }
     setError(null);
     try {
-      const { access_token, new_account } = await api.googleLogin(credential, { age_confirmed: ageConfirmed, accepted_terms: acceptedPrivacy });
+      const { access_token, new_account } = await api.googleLogin(credential, { invite_code: registrationInvite(), age_confirmed: ageConfirmed, accepted_terms: acceptedPrivacy });
       await loginWithToken(access_token, new_account ? "/welcome" : "/");
     } catch (err) {
       setError(err.message);

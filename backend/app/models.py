@@ -95,6 +95,11 @@ class User(Base):
     rec_people: Mapped[bool] = mapped_column(default=True)  # посты людей
     rec_communities: Mapped[bool] = mapped_column(default=True)  # посты сообществ
 
+    invite_code: Mapped[str | None] = mapped_column(String(32), unique=True, default=None)
+    inviter_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), index=True, default=None)
+    show_invite_score: Mapped[bool] = mapped_column(default=False, server_default=false())
+    cosmetics: Mapped[dict | None] = mapped_column(JSON(none_as_null=True), default=None)
+
     # ---- Внешний вид ----
     appearance: Mapped[dict | None] = mapped_column(JSON(none_as_null=True))
     wall_public: Mapped[bool] = mapped_column(default=False, server_default=false())
@@ -972,3 +977,20 @@ class AndroidPushSubscription(Base):
     token_version: Mapped[int] = mapped_column(Integer)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class RewardGrant(Base):
+    __tablename__ = "reward_grants"
+    __table_args__ = (UniqueConstraint("user_id", "code"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    code: Mapped[str] = mapped_column(String(40))
+    granted_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    granted_by: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), default=None)
+    reason: Mapped[str] = mapped_column(String(500), default="")
+
+
+class RewardControl(Base):
+    __tablename__ = "reward_control"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    beta_closed: Mapped[bool] = mapped_column(default=False, server_default=false())

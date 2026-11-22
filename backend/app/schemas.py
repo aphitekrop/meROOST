@@ -13,6 +13,7 @@ Audience = Literal["everyone", "followers", "friends", "close", "nobody"]
 
 class RegistrationRules(BaseModel):
     # Подтверждение возраста без сбора даты рождения или документов.
+    invite_code: str | None = Field(default=None, max_length=32)
     age_confirmed: bool = False
     accepted_terms: bool = False
 
@@ -131,6 +132,7 @@ class UserPublic(BaseModel):
     bio: str
     avatar_url: str | None
     cover_url: str | None = None
+    cosmetics: dict | None = None
     # «Табличка»: красное «ЗАБАНЕН» рядом с именем — только после бана модерацией
     is_banned: bool = Field(default=False, validation_alias=AliasChoices("shown_banned", "is_banned"))
 

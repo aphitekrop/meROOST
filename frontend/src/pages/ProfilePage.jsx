@@ -1,3 +1,4 @@
+import ProfileInviteScore from "../components/ProfileInviteScore.jsx";
 import Wall from "../components/Wall.jsx";
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
@@ -268,7 +269,7 @@ export default function ProfilePage() {
 
   return (
     <>
-      <section className="card">
+      <section className={`card cosmetic-profile-${profile.cosmetics?.profile || "none"}`}>
         <div className={`profile-cover ${profile.cover_url ? "has-img" : ""}`}>
           {profile.cover_url && <CoverImage src={profile.cover_url} debug={isMe} />}
           {isMe && editing && <CoverEditor hasCover={!!profile.cover_url} onChanged={onCoverChanged} />}
@@ -336,8 +337,9 @@ export default function ProfilePage() {
           ) : (
             <>
               <div className="profile-name">
-                <h1 className={personal ? "personal-name" : undefined}>{(personal && mine.alias) || profile.display_name}<UserName user={profile} name="" /></h1>
-                <span className="muted">@{profile.username}</span>
+                <h1 className={personal ? "personal-name" : undefined}><UserName user={profile} name={(personal && mine.alias) || profile.display_name} /></h1>
+                <span className="muted"><UserName user={profile} name={`@${profile.username}`} /></span>
+                <ProfileInviteScore username={profile.username} />
                 {personal && mine.alias && <span className="muted small personal-real">({profile.display_name})</span>}
                 {!isMe && (
                   <span className={`profile-status ${profile.online ? "online" : ""}`}>

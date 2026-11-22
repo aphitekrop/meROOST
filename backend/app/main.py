@@ -33,7 +33,7 @@ from app.services import archive as archive_service
 from app.services import roost as roost_service
 from app.services import roost_assistant
 from app.services import video_queue, erasure
-from app.routers import forums, roost, stickers, wall, files, privacy_requests
+from app.routers import rewards, forums, roost, stickers, wall, files, privacy_requests
 
 log = logging.getLogger("uvicorn.error")
 
@@ -100,6 +100,7 @@ async def security_headers(request, call_next):
 
 
 app.include_router(auth.router)
+app.include_router(rewards.router)
 app.include_router(users.router)
 app.include_router(posts.router)
 app.include_router(feed.router)

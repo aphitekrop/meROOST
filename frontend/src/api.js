@@ -166,6 +166,12 @@ function stickerForm(files, name) {
 }
 
 export const api = {
+  rewards: () => request("/rewards"),
+  selectReward: body => request("/rewards/selection", { method: "PUT", body }),
+  rewardVisibility: show => request("/rewards/visibility", { method: "PUT", body: { show } }),
+  profileRewardScore: username => request(`/rewards/profile/${encodeURIComponent(username)}`),
+  grantReward: body => request("/rewards/admin/grant", { method: "POST", body }),
+  closeBetaRewards: () => request("/rewards/admin/close-beta", { method: "POST" }),
   privacyRequests: () => request("/privacy/requests"),
   privacyRequestCreate: (body) => request("/privacy/requests", { method: "POST", body }),
   privacyRequestReply: (id, body) => request(`/privacy/requests/${encodeURIComponent(id)}/reply`, { method: "POST", body }),

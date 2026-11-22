@@ -34,6 +34,7 @@ import {
   useInstall,
 } from "../pwa.js";
 import { setThemePref } from "../theme.js";
+import CustomizationPanel from "../components/CustomizationPanel.jsx";
 import AppearancePanel from "../components/AppearancePanel.jsx";
 import UserName from "../components/UserName.jsx";
 import PolicyContent from "../components/PolicyContent.jsx";
@@ -876,15 +877,11 @@ function AppearanceSection() {
       <NavLink to="/settings/appearance" end className={`tab ${!custom ? "active" : ""}`}>Оформление</NavLink>
       <NavLink to="/settings/appearance/customization" className={`tab ${custom ? "active" : ""}`}>Кастомизация</NavLink>
     </nav>
-    {custom ? <>
-      <p className="muted appearance-intro">Личное оформление интерфейса: цвета, фон, шрифт и вид сообщений. Эти настройки видите только вы.</p>
-      <AppearancePanel />
-    </> : <Section title="Тема" hint="Выбор сохраняется в аккаунте и применяется на всех ваших устройствах.">
+    {custom ? <CustomizationPanel /> : <><Section title="Тема" hint="Выбор сохраняется в аккаунте и применяется на всех ваших устройствах.">
       <Choice label="Оформление" value={settings.theme}
         options={[["system", "Как в системе"], ["light", "Светлая"], ["dark", "Тёмная"]]}
         onChange={async v => { setThemePref(v); await save({ theme: v }); }} />
-      <Link className="btn btn-soft appearance-custom-link" to="/settings/appearance/customization">Настроить цвета и оформление</Link>
-    </Section>}
+    </Section><AppearancePanel /></>}
   </>;
 }
 

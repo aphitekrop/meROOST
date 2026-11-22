@@ -1,3 +1,4 @@
+import { registrationInvite } from "../invites.js";
 import RegistrationRules from "../components/RegistrationRules.jsx";
 import UsernameAvailability, { useUsernameAvailability } from "../components/UsernameAvailability.jsx";
 import { useState } from "react";
@@ -50,6 +51,7 @@ export default function SignupPage() {
     try {
       setCreated(
         await api.signup({
+          invite_code: registrationInvite(),
           age_confirmed: ageConfirmed,
           accepted_terms: accepted,
           username: form.username.trim(),
@@ -69,7 +71,7 @@ export default function SignupPage() {
   async function google(credential) {
     setError(null);
     try {
-      const { access_token, new_account } = await api.googleLogin(credential, { age_confirmed: ageConfirmed, accepted_terms: accepted });
+      const { access_token, new_account } = await api.googleLogin(credential, { invite_code: registrationInvite(), age_confirmed: ageConfirmed, accepted_terms: accepted });
       await loginWithToken(access_token, new_account ? "/welcome" : "/");
     } catch (err) {
       setError(err.message);

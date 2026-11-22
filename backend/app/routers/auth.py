@@ -160,6 +160,8 @@ async def signup(data: SignupIn, request: Request, db: DB):
         privacy_chosen=False,  # покажем стартовую анкету с выбором приватности
     )
     confirm_registration(data, user)
+    from app.services.rewards import bind_inviter
+    await bind_inviter(db, user, data.invite_code)
     apply_preset(user, "private")
     db.add(user)
     try:
@@ -240,6 +242,8 @@ async def register(data: RegisterComplete, request: Request, db: DB):
     )
     email_policy.apply_email(user, email)
     confirm_registration(data, user)
+    from app.services.rewards import bind_inviter
+    await bind_inviter(db, user, data.invite_code)
     apply_preset(user, "private")  # новый аккаунт приватный; открыть его можно только самому
     db.add(user)
     try:
@@ -349,6 +353,8 @@ async def google_login(data: GoogleLogin, request: Request, db: DB):
         )
         email_policy.apply_email(user, email)
         confirm_registration(data, user)
+        from app.services.rewards import bind_inviter
+        await bind_inviter(db, user, data.invite_code)
         apply_preset(user, "private")
         db.add(user)
         new_account = True
