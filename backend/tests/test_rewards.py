@@ -73,13 +73,20 @@ def test_referral_two_circles_only_and_private_score(client, make_user):
     assert client.get('/rewards',headers=a).json()['invite_code'] == ca
 
 
-def test_automatic_tiers_and_export(client, make_user):
+def test_automatic_tiers_and_export(client, make_user, monkeypatch):
+    from app.services import rewards
+    monkeypatch.setattr(rewards, "ACTIVITY_START", today()-timedelta(days=100))
     owner=make_user('tier_owner')
     async def seed():
         async with SessionLocal() as db:
             user=await db.scalar(select(User).where(User.username=='tier_owner'))
             for n in range(1,90): db.add(ActivityDay(user_id=user.id,day=today()-timedelta(days=n)))
-            for n in range(50): db.add(User(username=f'tier_friend{n}',display_name='Friend',password_hash='',inviter_id=user.id))
+            from app.models import Follow
+            for n in range(50):
+                peer=User(username=f'tier_friend{n}',display_name='Friend',password_hash='',inviter_id=user.id)
+                db.add(peer)
+                await db.flush()
+                db.add(Follow(follower_id=peer.id,followee_id=user.id))
             await db.commit()
     client.portal.call(seed)
     for _ in range(2):
@@ -184,3 +191,39 @@ def test_star_color_requires_reward_and_preserves_other_selection(client, make_u
     assert client.put('/rewards/selection',headers=user,json={'kind':'badge_color','code':'rose'}).json()['equipped'] == {'badge':'invite_badge','badge_color':'rose'}
     assert client.put('/rewards/selection',headers=user,json={'kind':'badge_color','code':'<script>'}).status_code == 403
     assert client.put('/rewards/selection',headers=user,json={'kind':'name','code':'helper_1'}).status_code == 403
+
+
+
+def test_activity_starts_from_launch_day_and_catalog_order(client, make_user):
+    from app.services.rewards import ACTIVITY_START
+    user=make_user('fresh_days')
+    async def seed():
+        async with SessionLocal() as db:
+            u=await db.scalar(select(User).where(User.username=='fresh_days'))
+            for n in range(1,100):
+                db.add(ActivityDay(user_id=u.id,day=ACTIVITY_START-timedelta(days=n)))
+            await db.commit()
+    client.portal.call(seed)
+    data=client.get('/rewards',headers=user).json()
+    assert data['activity_start']=='2026-11-22'
+    assert data['progress']['days']==1  # Only today's request, not the 99 old days.
+    assert all(not i['unlocked'] for i in data['items'] if i.get('metric')=='days')
+    assert next(i for i in data['items'] if i['kind']=='profile')['code']=='beta_profile'
+    assert next(i for i in data['items'] if i['kind']=='name')['code']=='helper_3'
+    names=[i for i in data['items'] if i['kind']=='name' and not i.get('manual')]
+    assert [(i['metric'],i['threshold']) for i in names]==[('followers',10),('followers',50)]
+
+
+def test_admin_has_moderation_toggle_and_beta_frame_opens_gold_profile(client, make_user):
+    owner,user=make_user('gold_admin'),make_user('gold_user')
+    promote(client,'gold_admin')
+    assert client.get('/rewards',headers=owner).json()['can_moderator_badge'] is True
+    assert client.put('/rewards/selection',headers=owner,json={'kind':'moderator','code':'shield'}).status_code==200
+    assert client.get('/users/gold_admin',headers=user).json()['cosmetics']['moderator']=='shield'
+    assert client.post('/rewards/admin/grant',headers=owner,json=dict(username='gold_user',code='beta_founder')).status_code==200
+    data=client.get('/rewards',headers=user).json()
+    gold=next(i for i in data['items'] if i['code']=='beta_profile')
+    assert gold['unlocked'] and gold['description']==''
+    assert client.put('/rewards/selection',headers=user,json={'kind':'profile','code':'beta_profile'}).status_code==200
+    client.post('/rewards/admin/close-beta',headers=owner)
+    assert client.post('/rewards/admin/grant',headers=owner,json=dict(username='gold_admin',code='beta_profile')).status_code==409

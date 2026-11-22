@@ -43,6 +43,12 @@ export default function CustomizationPanel() {
     <p className="muted">Награды для вашего профиля. Закрытые можно рассмотреть, полученные — применить или снять.</p>
     {me.role === "admin" && <p className="reward-preview-note">Режим администратора: можно примерить все украшения на своём профиле. Примерка не выдаёт награду и не открывает её другим пользователям.</p>}
     {error && <p className="error" role="alert">{error}</p>}
+    {data.can_moderator_badge && <section className="card reward-moderator">
+      <h3>Знак модератора</h3>
+      <div className="reward-preview"><UserName user={{ ...me, cosmetics: { moderator: "shield" } }} /></div>
+      <label className="reward-check"><input type="checkbox" checked={data.equipped.moderator === "shield"} disabled={busy} onChange={e => { const code = e.target.checked ? "shield" : null; setData(old => ({ ...old, equipped: { ...old.equipped, moderator: code } })); choose("moderator", code); }} />Показывать знак рядом с именем</label>
+      <p className="muted small">По умолчанию скрыт. На права модерации этот переключатель не влияет.</p>
+    </section>}
     <section className="card reward-invites">
       <h3>Приглашения</h3>
       <label>Ваша ссылка<input className="input" value={invite} readOnly onFocus={e => e.target.select()} /></label>
@@ -50,7 +56,7 @@ export default function CustomizationPanel() {
       <p><strong>{data.progress.score}</strong> очков · напрямую: {data.progress.direct} · второй круг: {data.progress.second}</p>
       <p className="muted small">Регистрация по вашей ссылке: +1. Приглашение этим участником: +0,5. Дальнейшая цепочка не считается. Повторный вход существующего аккаунта очков не даёт.</p>
       <label className="reward-check"><input type="checkbox" checked={data.show_invite_score} disabled={busy} onChange={e => run(() => api.rewardVisibility(e.target.checked))} />Показывать очки в открытом профиле</label>
-      <p className="muted small">Активных дней: {data.progress.days}. Дни накапливаются без обязательной серии.</p>
+      <p className="muted small">Активных дней с {data.activity_start?.split("-").reverse().join(".")}: {data.progress.days}. Пропуски не обнуляют прогресс.</p>
     </section>
     {groups.map(([kind, title]) => <section key={kind} className="reward-section">
       <div className="reward-section-head"><h3>{title}</h3><button className="link-btn" disabled={busy || !data.equipped[kind]} onClick={() => choose(kind, null)}>Снять</button></div>
@@ -75,22 +81,16 @@ export default function CustomizationPanel() {
       <div className="star-color-options">{data.badge_colors.map(color => <button key={color} className={`star-color-option badge-color-${color} ${data.equipped.badge_color === color ? "selected" : ""}`} aria-label={colorNames[color]} aria-pressed={data.equipped.badge_color === color} title={colorNames[color]} disabled={busy} onClick={() => choose("badge_color", color)}>✦</button>)}</div>
       <p className="muted small">Цвет сохраняется отдельно от рамки. Чтобы звезда была видна, примените значок «Своё окружение».</p>
     </section>}
-    {data.can_moderator_badge && <section className="card reward-moderator">
-      <h3>Знак модератора</h3>
-      <div className="reward-preview"><UserName user={{ ...me, cosmetics: { moderator: "shield" } }} /></div>
-      <label className="reward-check"><input type="checkbox" checked={data.equipped.moderator === "shield"} disabled={busy} onChange={e => { const code = e.target.checked ? "shield" : null; setData(old => ({ ...old, equipped: { ...old.equipped, moderator: code } })); choose("moderator", code); }} />Показывать знак рядом с именем</label>
-      <p className="muted small">По умолчанию скрыт. На права модерации этот переключатель не влияет.</p>
-    </section>}
     {me.role === "admin" && <section className="card reward-admin">
       <h3>Выдача наград · администратор</h3>
       <form onSubmit={e => { e.preventDefault(); run(async () => { await api.grantReward(grant); toast("Награда выдана"); }); }}>
         <label>Логин получателя<input className="input" required value={grant.username} maxLength={32} onChange={e => setGrant({ ...grant, username: e.target.value.replace(/^@/, "") })} /></label>
-        <label>Награда<select className="input" value={grant.code} onChange={e => setGrant({ ...grant, code: e.target.value })}>{data.items.filter(i => i.manual).map(i => <option key={i.code} value={i.code} disabled={i.code === "beta_founder" && data.beta_closed}>{i.name}</option>)}</select></label>
-        <label>За что выдаётся<textarea className="input" value={grant.reason} maxLength={500} required={grant.code !== "beta_founder"} onChange={e => setGrant({ ...grant, reason: e.target.value })} /></label>
-        <button className="btn btn-primary" disabled={busy || (grant.code === "beta_founder" && data.beta_closed)}>Выдать</button>
+        <label>Награда<select className="input" value={grant.code} onChange={e => setGrant({ ...grant, code: e.target.value })}>{data.items.filter(i => i.manual).map(i => <option key={i.code} value={i.code} disabled={["beta_founder", "beta_profile"].includes(i.code) && data.beta_closed}>{i.name} · {i.kind === "profile" ? "профиль" : i.kind === "frame" ? "рамка" : "имя"}</option>)}</select></label>
+        <label>За что выдаётся<textarea className="input" value={grant.reason} maxLength={500} required={!["beta_founder", "beta_profile"].includes(grant.code)} onChange={e => setGrant({ ...grant, reason: e.target.value })} /></label>
+        <button className="btn btn-primary" disabled={busy || (["beta_founder", "beta_profile"].includes(grant.code) && data.beta_closed)}>Выдать</button>
       </form>
-      <p className="muted small">«Первый свет» выдаётся вручную участникам beta. Сначала выдайте всем участникам, затем навсегда закройте выдачу. Повторно открыть её из интерфейса или API нельзя.</p>
-      <button className="btn btn-soft" disabled={busy || data.beta_closed} onClick={() => { if (window.confirm("Навсегда закрыть выдачу бета-рамки? Сначала убедитесь, что она выдана всем участникам. Отменить это действие нельзя.")) run(() => api.closeBetaRewards()); }}>{data.beta_closed ? "Выдача бета-рамки закрыта" : "Навсегда закрыть выдачу бета-рамки"}</button>
+      <p className="muted small">Коллекция «Первый свет» выдаётся вручную участникам beta. Полученная рамка также открывает золотой профиль. Сначала выдайте всем участникам, затем навсегда закройте выдачу. Повторно открыть её из интерфейса или API нельзя.</p>
+      <button className="btn btn-soft" disabled={busy || data.beta_closed} onClick={() => { if (window.confirm("Навсегда закрыть выдачу коллекции «Первый свет» (рамка и профиль)? Сначала убедитесь, что она выдана всем участникам. Отменить это действие нельзя.")) run(() => api.closeBetaRewards()); }}>{data.beta_closed ? "Выдача beta закрыта" : "Навсегда закрыть выдачу beta"}</button>
     </section>}
   </div>;
 }

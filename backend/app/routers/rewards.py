@@ -6,7 +6,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select, update
 from app.deps import DB, CurrentUser, Admin, OptionalUser
 from app.models import RewardControl, RewardGrant, User
-from app.services.rewards import BADGE_COLORS, BY_CODE, inventory, progress
+from app.services.rewards import ACTIVITY_START, BETA_CODES, BADGE_COLORS, BY_CODE, inventory, progress
 
 router = APIRouter(prefix="/rewards", tags=["Награды"])
 
@@ -35,7 +35,7 @@ async def mine(db: DB, me: CurrentUser):
         await db.commit()
         await db.refresh(me)
     control = await db.get(RewardControl, 1)
-    return dict(items=items, equipped=me.public_cosmetics or {}, progress=numbers, badge_colors=BADGE_COLORS, can_moderator_badge=me.role == "moderator",
+    return dict(items=items, equipped=me.public_cosmetics or {}, progress=numbers, badge_colors=BADGE_COLORS, can_moderator_badge=me.role in ("moderator", "admin"), activity_start=ACTIVITY_START.isoformat(),
                 invite_code=me.invite_code, show_invite_score=me.show_invite_score,
                 beta_closed=bool(control and control.beta_closed))
 
@@ -46,7 +46,7 @@ async def choose(data: Selection, db: DB, me: CurrentUser):
     owned = True
     if data.code is not None:
         if data.kind == "moderator":
-            if data.code != "shield" or me.role != "moderator":
+            if data.code != "shield" or me.role not in ("moderator", "admin"):
                 raise HTTPException(403, "Этот знак доступен только модератору")
         elif data.kind == "badge_color":
             _, items = await inventory(db, me)
@@ -104,15 +104,15 @@ async def grant(data: GrantIn, db: DB, admin: Admin):
     item = BY_CODE.get(data.code)
     if not item or not item.get("manual"):
         raise HTTPException(400, "Эта награда выдаётся автоматически")
-    if not data.reason.strip() and data.code != "beta_founder":
+    if not data.reason.strip() and data.code not in BETA_CODES:
         raise HTTPException(422, "Укажите, за какую помощь выдаётся награда")
     # Both issuance and closure lock the same row, preventing a grant after closure.
     await db.execute(update(RewardControl).where(RewardControl.id == 1).values(id=1))
     control = await db.get(RewardControl, 1)
     if control is None:
         raise HTTPException(503, "Настройки выдачи ещё не готовы")
-    if data.code == "beta_founder" and control.beta_closed:
-        raise HTTPException(409, "Выдача бета-рамки закрыта навсегда")
+    if data.code in BETA_CODES and control.beta_closed:
+        raise HTTPException(409, "Выдача коллекции beta закрыта навсегда")
     user = await db.scalar(select(User).where(User.username == data.username.lower().lstrip("@")))
     if not user:
         raise HTTPException(404, "Пользователь не найден")

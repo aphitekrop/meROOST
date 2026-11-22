@@ -4327,3 +4327,12 @@ html.scroll-locked body { overflow: hidden !important; overscroll-behavior: none
 .reward-moderator .reward-check { display:flex; align-items:center; gap:10px; }
 
 .reward-preview.cosmetic-profile-active_7 { background-position:right center; }
+
+/* Оформление остаётся видно под собственной обложкой: рисунок есть и в теле карточки. */
+.cosmetic-profile-active_7 { --reward-detail:url('/cosmetics/profile-moon-detail.svg'); }
+.cosmetic-profile-active_30 { --reward-detail:url('/cosmetics/profile-pickme-detail.svg'); }
+.cosmetic-profile-active_90 { --reward-detail:url('/cosmetics/profile-aurora-detail.svg'); }
+.cosmetic-profile-beta_profile { --reward-art:url('/cosmetics/first-light-profile.svg'); --reward-detail:url('/cosmetics/profile-gold-detail.svg'); background:linear-gradient(135deg,light-dark(#fff5dd,#322b32),light-dark(#f4e6c9,#242d38)); border-color:light-dark(#b08945,#c4a66b); }
+:is(.cosmetic-profile-active_7,.cosmetic-profile-active_30,.cosmetic-profile-active_90,.cosmetic-profile-beta_profile) > .profile-body { background-image:var(--reward-detail); background-size:100% 100%; background-repeat:no-repeat; }
+.cosmetic-profile-beta_profile .profile-cover:not(.has-img) { background:var(--reward-art) center/cover; }
+.reward-preview.cosmetic-profile-beta_profile { min-height:150px; align-items:flex-end; background-image:linear-gradient(0deg,#182136c9,transparent 85%),var(--reward-art); background-size:cover; background-position:right center; color:#fff0bf; text-shadow:0 1px 3px #182136; }

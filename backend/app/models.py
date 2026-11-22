@@ -112,7 +112,7 @@ class User(Base):
         if self.role != "admin":
             for kind in preview:
                 result.pop(kind, None)
-        if self.role != "moderator":
+        if self.role not in ("moderator", "admin"):
             result.pop("moderator", None)
         return result or None
 
