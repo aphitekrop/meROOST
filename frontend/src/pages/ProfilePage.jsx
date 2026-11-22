@@ -286,14 +286,13 @@ export default function ProfilePage() {
             )}
             {isMe ? (
               !editing && (
-                <div className="row-gap profile-actions profile-owner-actions">
+                <div className="row-gap profile-actions">
                   <button className="btn btn-soft" onClick={() => setEditing(true)}>
                     Редактировать
                   </button>
                   <Link className="btn btn-soft icon-btn btn-round" to="/settings" title="Настройки" aria-label="Настройки">
                     <SettingsIcon size={18} />
                   </Link>
-                  <div className="profile-friends-invite"><Link to="/friends" className="profile-friends-link">Друзья</Link><InviteCopyButton /></div>
                 </div>
               )
             ) : (
@@ -341,8 +340,8 @@ export default function ProfilePage() {
             </>
           ) : (
             <div className="profile-copy">
-              <div className="profile-name">
-                <h1 className={personal ? "personal-name" : undefined}><UserName user={profile} name={(personal && mine.alias) || profile.display_name} /></h1>
+              <div className="profile-identity-row"><div className="profile-name">
+                <h1 title={(personal && mine.alias) || profile.display_name} className={personal ? "personal-name" : undefined}><UserName user={profile} name={(personal && mine.alias) || profile.display_name} /></h1>
                 <span className="muted"><UserName user={profile} name={`@${profile.username}`} /></span>
                 <ProfileInviteScore username={profile.username} />
                 {personal && mine.alias && <span className="muted small personal-real">({profile.display_name})</span>}
@@ -352,6 +351,7 @@ export default function ProfilePage() {
                   </span>
                 )}
               </div>
+              {isMe&&<div className="profile-friends-invite"><Link to="/friends" className="profile-friends-link">Друзья</Link><InviteCopyButton /></div>}</div>
               {profile.bio && <p className="profile-bio">{profile.bio}</p>}
               {!isMe && mine?.note && <PersonalNoteBlock note={mine.note} onEdit={() => setNoting(true)} />}
               {profile.closed ? (

@@ -218,6 +218,7 @@ class PostTag(Base):
 
 
 class Post(Base):
+    poll: Mapped["PostPoll | None"] = relationship(viewonly=True, uselist=False)
     local_hour: Mapped[int | None] = mapped_column(Integer, default=None)
     local_weekday: Mapped[int | None] = mapped_column(Integer, default=None)
     __tablename__ = "posts"
@@ -1061,3 +1062,19 @@ class ContestResult(Base):
     direct: Mapped[int] = mapped_column(Integer)
     second: Mapped[int] = mapped_column(Integer)
     choice: Mapped[list | None] = mapped_column(JSON, default=None)
+
+
+class PostPoll(Base):
+    __tablename__ = "post_polls"
+    post_id: Mapped[int] = mapped_column(ForeignKey("posts.id", ondelete="CASCADE"), primary_key=True)
+    question: Mapped[str] = mapped_column(String(240))
+    options: Mapped[list] = mapped_column(JSON)
+    closed: Mapped[bool] = mapped_column(default=False)
+
+
+class PollVote(Base):
+    __tablename__ = "poll_votes"
+    post_id: Mapped[int] = mapped_column(ForeignKey("post_polls.post_id", ondelete="CASCADE"), primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True, index=True)
+    option_index: Mapped[int] = mapped_column(Integer)
+    voted_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)

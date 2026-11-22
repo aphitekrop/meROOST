@@ -2,7 +2,7 @@
 from datetime import date, datetime
 from typing import Annotated, Literal
 
-from pydantic import AliasChoices, BaseModel, ConfigDict, EmailStr, Field, StringConstraints
+from pydantic import AliasChoices, BaseModel, ConfigDict, EmailStr, Field, StringConstraints, field_validator
 
 
 # ---------- Пользователи ----------
@@ -205,7 +205,44 @@ class PostPermissions(BaseModel):
     reposts_members_only: bool | None = None
 
 
+class PollCreate(BaseModel):
+    question: str = Field(min_length=1,max_length=240)
+    options: list[Annotated[str,StringConstraints(min_length=1,max_length=120)]] = Field(min_length=2,max_length=10)
+
+    @field_validator('question')
+    @classmethod
+    def clean_question(cls,value):
+        if not value.strip():
+            raise ValueError('Введите вопрос опроса')
+        return value.strip()
+
+    @field_validator('options')
+    @classmethod
+    def clean_options(cls,values):
+        values=[v.strip() for v in values]
+        if any(not v for v in values) or len({' '.join(v.split()).casefold() for v in values})!=len(values):
+            raise ValueError('Варианты должны быть непустыми и разными')
+        return values
+
+
+class PollOptionOut(BaseModel):
+    index: int
+    text: str
+    votes: int
+
+
+class PollOut(BaseModel):
+    post_id: int
+    question: str
+    options: list[PollOptionOut]
+    total_votes: int
+    my_vote: int | None = None
+    closed: bool
+    can_close: bool = False
+
+
 class PostCreate(BaseModel):
+    poll: PollCreate | None = None
     text: str = Field(default="", max_length=4000)
     title: str = Field(default="", max_length=120)  # необязательное название
     repost_of_id: int | None = None
@@ -250,6 +287,7 @@ class CommunityBrief(BaseModel):
 
 
 class PostOut(BaseModel):
+    poll: PollOut | None = None
     allowed_mentions: list[str] = Field(default_factory=list)
     id: int
     author: UserPublic

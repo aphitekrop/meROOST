@@ -17,6 +17,8 @@ from app.services.privacy import (
 
 # Сразу подгружаем автора, фото, сообщество и оригинал репоста — без лишних запросов.
 POST_LOAD = (
+    selectinload(Post.poll),
+    selectinload(Post.repost_of).selectinload(Post.poll),
     selectinload(Post.author),
     selectinload(Post.media),
     selectinload(Post.community),
@@ -80,10 +82,14 @@ async def serialize_posts(
         for p in [*posts, *(post.repost_of for post in posts if post.repost_of)]
     ))
 
+    from app.services.polls import summaries
+    poll_data=await summaries(db,[*posts,*originals],viewer)
+
     def build(p: Post, nested: bool) -> PostOut:
-        reaction_post = p.repost_of if p.repost_of and p.community_id is None and not (p.text or p.title or p.media) and p.repost_of.id not in hidden else p
+        reaction_post = p.repost_of if p.repost_of and p.community_id is None and not (p.text or p.title or p.media or p.poll) and p.repost_of.id not in hidden else p
         return PostOut(
             id=p.id,
+            poll=poll_data.get(p.id),
             allowed_mentions=mention_links.get(p.id, []),
             author=UserPublic.model_validate(p.author),
             text=p.text,

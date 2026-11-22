@@ -1,3 +1,4 @@
+import PostPoll from "./PostPoll.jsx";
 import { MentionText } from "./Mentions.jsx";
 import { useLayoutEffect, useRef, useState } from "react";
 import Composer from "./Composer.jsx";
@@ -117,7 +118,7 @@ export default function PostCard({
   const [permissionsOpen, setPermissionsOpen] = useState(false);
   const [permissionsBusy, setPermissionsBusy] = useState(false);
   const original = post.repost_of;
-  const plainRepost = original && !post.community && !post.text && !post.title && !post.media?.length;
+  const plainRepost = original && !post.community && !post.text && !post.title && !post.media?.length && !post.poll;
   const displayedPost = plainRepost ? original : post;
   const reactionAuthor = displayedPost.author;
   // Удалить: свой пост или (для админа сообщества) любой пост на его стене
@@ -211,17 +212,19 @@ export default function PostCard({
 
       <PostBody post={displayedPost} expanded={commentsOpen} />
       <PostMedia media={displayedPost.media} />
+      {displayedPost.poll&&<PostPoll poll={displayedPost.poll} postId={displayedPost.id}/>}
       {original && !plainRepost && (
         <div className="repost-box">
           <PostHeader post={original} avatarSize={32} />
           <PostBody post={original} expanded={commentsOpen} />
           <PostMedia media={original.media} />
+          {original.poll&&<PostPoll poll={original.poll} postId={original.id}/>}
         </div>
       )}
       {post.repost_unavailable && (
         <div className="repost-box muted">Автор оригинала ограничил доступ к своим записям</div>
       )}
-      {!post.text && !original && !post.repost_unavailable && !post.media?.length && (
+      {!post.text && !original && !post.repost_unavailable && !post.media?.length && !post.poll && (
         <p className="post-text muted">Оригинал записи удалён</p>
       )}
 

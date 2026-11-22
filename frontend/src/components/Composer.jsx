@@ -1,3 +1,5 @@
+import PollEditor from "./PollEditor.jsx";
+import { PollIcon } from "./Icons.jsx";
 import { useManagedGroups } from "../hooks/useManagedGroups.js";
 import MentionField from "./Mentions.jsx";
 import { useRef, useState } from "react";
@@ -29,6 +31,9 @@ export default function Composer({ onCreated, communityId = null, placeholder, a
   const [anonymous, setAnonymous] = useState(false);
   const [text, setText] = useState("");
   const [title, setTitle] = useState("");
+  const [pollEnabled,setPollEnabled]=useState(false),[pollQuestion,setPollQuestion]=useState(""),[pollOptions,setPollOptions]=useState(["",""]);
+  const cleanOptions=pollOptions.map(v=>v.trim());
+  const pollValid=Boolean(pollQuestion.trim()&&cleanOptions.every(Boolean)&&new Set(cleanOptions.map(v=>v.replace(/\s+/g," ").toLocaleLowerCase())).size===cleanOptions.length);
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState(null);
   const [dragOver, setDragOver] = useState(false);
@@ -46,7 +51,7 @@ export default function Composer({ onCreated, communityId = null, placeholder, a
   const value = text.trim();
   const hasVideo = Boolean(clip.video);
   const mediaIds = hasVideo ? (clip.mediaId ? [clip.mediaId] : []) : uploads.mediaIds;
-  const canSend = (forum ? title.trim() && value : value || mediaIds.length > 0 || repostOfId) && !publisherMissing && uploads.photos.every(p => p.status === "done") && !uploads.uploading && !clip.busy && (!hasVideo || Boolean(clip.mediaId)) && !sending;
+  const canSend = (forum ? title.trim() && value : value || mediaIds.length > 0 || repostOfId || (pollEnabled&&pollValid)) && (!pollEnabled||pollValid) && !publisherMissing && uploads.photos.every(p => p.status === "done") && !uploads.uploading && !clip.busy && (!hasVideo || Boolean(clip.mediaId)) && !sending;
   const error = sendError || uploads.error || clip.error;
 
   async function submit(e) {
@@ -58,6 +63,7 @@ export default function Composer({ onCreated, communityId = null, placeholder, a
       const post = forum
         ? await api.createForum({ title: title.trim(), description: value, media_ids: mediaIds, anonymous })
         : await api.createPost(value, repostOfId, mediaIds, targetCommunity, hasVideo && !targetCommunity ? audience : null, title.trim(), {
+          poll: pollEnabled?{question:pollQuestion.trim(),options:cleanOptions}:null,
           as_community: Boolean(selectedGroup),
           comments_members_only: Boolean(targetCommunity && commentsMembers),
           reposts_members_only: Boolean(targetCommunity && repostsMembers),
@@ -66,6 +72,7 @@ export default function Composer({ onCreated, communityId = null, placeholder, a
       clip.clear();
       setText("");
       setTitle("");
+      setPollEnabled(false);setPollQuestion("");setPollOptions(["",""]);
       onCreated(post);
     } catch (err) {
       setSendError(err.message);
@@ -148,6 +155,7 @@ export default function Composer({ onCreated, communityId = null, placeholder, a
         />
 
         <p className="field-hint">{"Форматирование: *курсив*, **жирный**, __подчёркнутый__, ~~зачёркнутый~~."}</p>
+        {!forum&&pollEnabled&&<PollEditor question={pollQuestion} options={pollOptions} onQuestion={setPollQuestion} onOptions={setPollOptions} onRemove={()=>setPollEnabled(false)}/>}
         <AttachList photos={uploads.photos} onRemove={uploads.remove} />
         {clip.video && (
           <div className="attach-video">
@@ -202,6 +210,7 @@ export default function Composer({ onCreated, communityId = null, placeholder, a
             >
               <VideoIcon size={18} /> <span className="action-label">Видео</span>
             </button>
+            {!forum&&<button type="button" className="action" aria-label="Добавить опрос" title="Анонимный опрос" aria-pressed={pollEnabled} onClick={()=>setPollEnabled(!pollEnabled)}><PollIcon size={18}/><span className="action-label">Опрос</span></button>}
             <ExpressionToggle ref={pickerToggle} open={picker} onClick={() => setPicker((v) => !v)} />
             {picker && <ExpressionPicker anchorRef={pickerToggle} preferBelow gifs={false} onEmoji={insert} onClose={() => setPicker(false)} />}
             <input

@@ -146,7 +146,7 @@ async def create_post(data: PostCreate, me: CurrentUser, db: DB):
             )
         repost_of_id = original.id
         await _change_counter(db, repost_of_id, Post.reposts_count, +1)
-    elif not data.text.strip() and not media_ids:
+    elif not data.text.strip() and not media_ids and data.poll is None:
         raise HTTPException(422, "Пост не может быть пустым")
 
     from app.services.profile_clock import publication_clock
@@ -165,6 +165,9 @@ async def create_post(data: PostCreate, me: CurrentUser, db: DB):
     )
     db.add(post)
     await db.flush()  # получаем post.id, не завершая транзакцию
+    if data.poll is not None:
+        from app.models import PostPoll
+        db.add(PostPoll(post_id=post.id,question=data.poll.question,options=data.poll.options))
     db.add_all(PostTag(post_id=post.id, tag=tag) for tag in extract_hashtags(f"{post.title}\n{post.text}"))
     if media_ids:
         await db.execute(
@@ -257,7 +260,7 @@ async def delete_post(post_id: int, me: CurrentUser, db: DB):
 
 async def _reaction_target(db: DB, viewer, post: Post) -> Post:
     await ensure_post_visible(db, viewer, post)
-    if post.repost_of_id and post.community_id is None and not (post.text or post.title or post.media):
+    if post.repost_of_id and post.community_id is None and not (post.text or post.title or post.media or post.poll):
         original = await _get_post_or_404(db, post.repost_of_id)
         await ensure_post_visible(db, viewer, original)
         return original

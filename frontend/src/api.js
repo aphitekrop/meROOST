@@ -271,6 +271,10 @@ export const api = {
   recordViews: (postIds, source) =>
     request("/posts/views", { method: "POST", body: { post_ids: postIds, source } }),
   getPost: (id) => request(`/posts/${id}`),
+  getPoll: id => request(`/posts/${id}/poll`),
+  votePoll: (id,option_index) => request(`/posts/${id}/poll/vote`,{method:"PUT",body:{option_index}}),
+  removePollVote: id => request(`/posts/${id}/poll/vote`,{method:"DELETE"}),
+  closePoll: id => request(`/posts/${id}/poll/close`,{method:"POST"}),
   deletePost: (id) => request(`/posts/${id}`, { method: "DELETE" }),
   like: (id) => request(`/posts/${id}/like`, { method: "POST" }),
   unlike: (id) => request(`/posts/${id}/like`, { method: "DELETE" }),

@@ -435,3 +435,5 @@ export const HistoryIcon = (p) => (
 export const GameIcon = (p) => (
   <Icon {...p}><path d="M7 7h10a3 3 0 0 1 3 2.5l1 7a2 2 0 0 1-3.3 1.8L15 16H9l-2.7 2.3A2 2 0 0 1 3 16.5l1-7A3 3 0 0 1 7 7Z" /><path d="M7 10v4m-2-2h4m7-1h.01M18 13h.01" /></Icon>
 );
+
+export const PollIcon = p => <Icon {...p}><path d="M4 20V10h4v10M10 20V4h4v16M16 20v-7h4v7M3 20h18"/></Icon>;

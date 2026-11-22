@@ -17,6 +17,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import (
     ActivityDay,
+    PostPoll,
+    PollVote,
     Notification,
     AchievementGrant,
     GameResult,
@@ -59,9 +61,17 @@ async def _usernames(db: AsyncSession, ids: list[int]) -> dict[int, str]:
     return dict(rows.all())
 
 
+async def _poll_export(db,ids):
+    if not ids:
+        return []
+    polls=(await db.scalars(select(PostPoll).where(PostPoll.post_id.in_(ids)))).all()
+    counts={(pid,option):n for pid,option,n in (await db.execute(select(PollVote.post_id,PollVote.option_index,func.count()).where(PollVote.post_id.in_(ids)).group_by(PollVote.post_id,PollVote.option_index))).all()}
+    return [dict(post_id=p.post_id,question=p.question,closed=p.closed,options=[dict(text=text,votes=counts.get((p.post_id,i),0)) for i,text in enumerate(p.options)]) for p in polls]
+
+
 async def build_export(db: AsyncSession, user: User, scope: str) -> dict:
     for model, owner in ((Post, Post.author_id), (Comment, Comment.author_id),
-                         (Message, Message.sender_id), (Like, Like.user_id)):
+                         (Message, Message.sender_id), (Like, Like.user_id), (PollVote,PollVote.user_id)):
         if await db.scalar(select(func.count()).select_from(model).where(owner == user.id)) > MAX_ROWS:
             raise HTTPException(409, "Объём данных превышает лимит самостоятельной выгрузки. Для полной копии напишите на Aphitekrop@gmail.com; данные не обрезаны")
     fields = (await db.scalars(select(ProfileField).where(ProfileField.user_id == user.id))).all()
@@ -82,6 +92,7 @@ async def build_export(db: AsyncSession, user: User, scope: str) -> dict:
             ).all()
             posts = [{"id": p.id, "title": p.title, "text": p.text, "created_at": _iso(p.created_at)} for p in rows]
         return {
+            "post_polls": await _poll_export(db,[p["id"] for p in posts]),
             "scope": "public",
             "note": "Только то, что видно всем пользователям сервиса.",
             "exported_at": _iso(datetime.now(timezone.utc)),
@@ -123,6 +134,8 @@ async def build_export(db: AsyncSession, user: User, scope: str) -> dict:
     names = await _usernames(db, [*following, *followers, *blocked, *(n.target_id for n in notes)])
 
     return {
+        "post_polls": await _poll_export(db,[p.id for p in posts]),
+        "poll_votes": [dict(post_id=v.post_id,option_index=v.option_index,voted_at=_iso(v.voted_at)) for v in (await db.scalars(select(PollVote).where(PollVote.user_id==user.id))).all()],
         "scope": "all",
         "note": "Самостоятельная копия основных данных аккаунта. Файлы перечислены отдельно; для дополнительных данных и копий файлов обратитесь к оператору. Это не исчерпывающий ответ на запрос по статье 15 GDPR.",
         "exported_at": _iso(datetime.now(timezone.utc)),

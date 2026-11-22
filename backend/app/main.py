@@ -114,7 +114,8 @@ app.include_router(posts.router)
 app.include_router(feed.router)
 app.include_router(media.router)
 app.include_router(messenger.router)
-from app.routers import games, contest
+from app.routers import games, contest, polls
+app.include_router(polls.router)
 app.include_router(contest.router)
 app.include_router(games.router)
 app.include_router(notifications.router)
