@@ -5,15 +5,15 @@ from app.models import AchievementGrant, AchievementState, RewardGrant, User
 from tests.helpers import PASSWORD
 
 
-def test_30_main_and_5_secrets_without_locked_conditions(client,make_user):
+def test_30_main_and_15_secrets_without_locked_conditions(client,make_user):
     user=make_user('journal_reader')
     r=client.get('/achievements',headers=user)
     assert r.status_code==200,r.text
     data=r.json()
-    assert data['main_total']==30 and data['secret_total']==5
+    assert data['main_total']==30 and data['secret_total']==15
     assert len([i for i in data['items'] if not i['secret']])==30
     hidden=[i for i in data['items'] if i['secret'] and not i['unlocked']]
-    assert len(hidden)==5
+    assert len(hidden)==15
     for item in hidden:
         assert item['name']=='???' and item['target'] is None and item['current'] is None
         assert item['rarity'] is None and item['rewards']==[] and item['code'].startswith('unknown_')

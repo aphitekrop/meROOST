@@ -41,6 +41,16 @@ CATALOG = [
     entry("secret_bridge", "Два берега", "special", "connected_days", 90, "Накопите 90 разных дней активности и хотя бы один день использования APK и веба вместе.", "rare", secret=True),
     entry("secret_creator", "Мастерская", "special", "creator", 1, "Публикуйте записи в 30 разных дней, создайте 5 непустых стикерпаков и соберите 50 участников в своей группе.", "epic", secret=True),
     entry("secret_collection", "Созвездие открытий", "special", "collected", 20, "Получите 20 основных достижений.", "legendary", secret=True),
+    entry('secret_night','Полуночник',"special",'night_posts',1,'Опубликуйте собственный пост с 04:00 до 04:59 по часовому поясу профиля.',"rare",['badge_night'],True),
+    entry('secret_dawn','Навстречу рассвету',"special",'dawn_posts',1,'Опубликуйте собственный пост с 05:00 до 06:59 по часовому поясу профиля.',"rare",['badge_dawn'],True),
+    entry('secret_tea','Чайная пауза',"special",'tea_posts',1,'Опубликуйте собственный пост с 15:00 до 16:59 по часовому поясу профиля.',"rare",['badge_tea'],True),
+    entry('secret_weekend','Выходной автор',"special",'weekend_posts',1,'Опубликуйте собственный пост в субботу или воскресенье по часовому поясу профиля.',"rare",['badge_weekend'],True),
+    entry('secret_hundred','Сотая страница',"special",'posts',100,'Опубликуйте 100 собственных записей.',"rare",['badge_hundred'],True),
+    entry('secret_circle','Большой круг',"special",'friends',25,'Соберите 25 взаимных подписок.',"rare",['badge_circle'],True),
+    entry('secret_dialogue','Длинный разговор',"special",'comment_threads',25,'Поучаствуйте в обсуждении 25 разных записей других авторов.',"rare",['badge_dialogue'],True),
+    entry('secret_focus','В фокусе',"special",'image_posts',10,'Опубликуйте 10 собственных записей с изображениями.',"rare",['badge_focus'],True),
+    entry('secret_gallery','Своя галерея',"special",'sticker_packs',10,'Создайте 10 непустых стикерпаков.',"rare",['badge_gallery'],True),
+    entry('secret_return','Знакомая дверь',"special",'days',50,'Посетите Roost в 50 разных дней. Серия не обязательна.',"rare",['badge_return'],True),
 ]
 from app.services.reward_extras import EXTRA_REWARDS
 for achievement in CATALOG:

@@ -20,6 +20,7 @@ def utcnow() -> datetime:
 
 
 class User(Base):
+    profile_timezone: Mapped[str | None] = mapped_column(String(64), default=None)
     __tablename__ = "users"
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -217,6 +218,8 @@ class PostTag(Base):
 
 
 class Post(Base):
+    local_hour: Mapped[int | None] = mapped_column(Integer, default=None)
+    local_weekday: Mapped[int | None] = mapped_column(Integer, default=None)
     __tablename__ = "posts"
 
     id: Mapped[int] = mapped_column(primary_key=True)

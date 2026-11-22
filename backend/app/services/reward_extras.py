@@ -1,5 +1,6 @@
 """Additional collectible pieces. Set membership is visual, not a bundled unlock."""
 PALETTES = [
+    dict(code='palette_artist',name='Художник',hue=315,motif='paint',features='Мазки краски и разноцветные брызги'),
     dict(code='palette_rose',name='Пикми',hue=330,motif='hearts',features='Сердечки, бантики и розовые детали интерфейса'),
     dict(code='palette_violet',name='Звёздная ночь',hue=280,motif='stars',features='Созвездия, звёздочки и фиолетовое свечение'),
     dict(code='palette_mint',name='Облачный бриз',hue=160,motif='clouds',features='Облака, пузырьки и воздушные мятные детали'),
@@ -7,7 +8,7 @@ PALETTES = [
     dict(code='palette_coral',name='Закатный вайб',hue=12,motif='waves',features='Волны, искры и коралловые акценты'),
     dict(code='palette_forest',name='Лесная сказка',hue=135,motif='leaves',features='Листочки, ростки и зелёные огоньки'),
 ]
-SETS = [('sakura','Сакура'),('cyber','Кибер'),('atlantis','Атлантида'),('phoenix','Феникс')]
+SETS = [('artist','Художник'),('sakura','Сакура'),('cyber','Кибер'),('atlantis','Атлантида'),('phoenix','Феникс')]
 SYMBOLS = [('badge_moon','Лунный спутник','☾'),('badge_leaf','Росток','❧'),('badge_bolt','Искра творчества','ϟ'),
            ('badge_comet','Комета','☄'),('badge_prism','Призма','◈'),('badge_crown','Созвездие','♛')]
 # Introductory actions give small symbols; cosmetic pieces require sustained effort.
@@ -48,3 +49,15 @@ FULL_SET_EXTRAS = {
     'atlantis': ('badge_wave','palette_mint'),
     'phoenix': ('badge_comet','palette_coral'),
 }
+
+ARTIST_CODES=('artist_frame','artist_profile','artist_name','artist_badge','palette_artist')
+FULL_SET_EXTRAS['artist']=('artist_badge','palette_artist')
+SYMBOLS.append(('artist_badge','Художник','✎'))
+HIDDEN_SYMBOLS=[
+ ('badge_night','Полуночник','☽'),('badge_dawn','Навстречу рассвету','☀'),
+ ('badge_tea','Чайная пауза','♨'),('badge_weekend','Выходной автор','♧'),
+ ('badge_hundred','Сотая страница','⌘'),('badge_circle','Большой круг','∞'),
+ ('badge_dialogue','Длинный разговор','❞'),('badge_focus','В фокусе','◎'),
+ ('badge_gallery','Своя галерея','▧'),('badge_return','Знакомая дверь','↻'),
+]
+SYMBOLS.extend(HIDDEN_SYMBOLS)

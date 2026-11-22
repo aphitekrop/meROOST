@@ -1,3 +1,4 @@
+import ProfileTimezonePicker from "../components/ProfileTimezonePicker.jsx";
 import InviteCopyButton from "../components/InviteCopyButton.jsx";
 import { isAndroidApp } from "../native.js";
 import PrivacyRequests from "../components/PrivacyRequests.jsx";
@@ -157,6 +158,7 @@ function AccountSection() {
   const toast = useToast();
   return (
     <>
+      <ProfileTimezonePicker />
       <Section title="Язык интерфейса">
         <div className="language-demo" aria-label="Выбор языка (в разработке)">
           <button type="button" className="btn btn-soft">Русский</button>

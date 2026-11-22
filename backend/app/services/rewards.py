@@ -40,9 +40,11 @@ for set_id,(set_name,codes) in BASE_SETS.items():
     for item in CATALOG:
         if item['code'] in codes:
             item.update(set_id=set_id,set_name=set_name)
-from app.services.reward_extras import MANUAL_CODES
+from app.services.reward_extras import MANUAL_CODES, ARTIST_CODES
 CATALOG.append(dict(code='starter_frame',name='Базовая рамка',kind='frame',tier=0,description='Простая рамка за регистрацию.'))
 for item in CATALOG:
+    if item['code'] in ARTIST_CODES:
+        item.update(manual=True,admin_only=True,name='Художник',tier=4,description='Подарок авторам артов Roost. Выдаётся администратором.')
     if item['code'] in MANUAL_CODES:
         item.update(name='limited',description='',manual=True,limited=True,tier=4)
         for field in ('threshold','metric','features'):

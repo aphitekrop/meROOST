@@ -580,6 +580,7 @@ class RecommendedPage(BaseModel):
 # ---------- Настройки аккаунта ----------
 
 class SettingsOut(BaseModel):
+    profile_timezone: str | None = None
     privacy_chosen: bool
     model_config = ConfigDict(from_attributes=True)
 

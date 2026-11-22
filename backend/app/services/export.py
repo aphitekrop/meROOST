@@ -126,6 +126,7 @@ async def build_export(db: AsyncSession, user: User, scope: str) -> dict:
         "note": "Самостоятельная копия основных данных аккаунта. Файлы перечислены отдельно; для дополнительных данных и копий файлов обратитесь к оператору. Это не исчерпывающий ответ на запрос по статье 15 GDPR.",
         "exported_at": _iso(datetime.now(timezone.utc)),
         "account": {
+            "profile_timezone": user.profile_timezone,
             "username": user.username,
             "display_name": user.display_name,
             "bio": user.bio,
@@ -184,7 +185,7 @@ async def build_export(db: AsyncSession, user: User, scope: str) -> dict:
             {"id": p.id, "title": p.title, "text": p.text, "audience": p.audience,
              "community_id": p.community_id, "as_community": p.as_community,
              "comments_members_only": p.comments_members_only, "reposts_members_only": p.reposts_members_only,
-             "repost_of_id": p.repost_of_id, "created_at": _iso(p.created_at)}
+             "repost_of_id": p.repost_of_id, "created_at": _iso(p.created_at), "local_hour": p.local_hour, "local_weekday": p.local_weekday}
             for p in posts
         ],
         "comments": [

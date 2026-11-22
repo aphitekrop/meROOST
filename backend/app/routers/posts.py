@@ -149,7 +149,9 @@ async def create_post(data: PostCreate, me: CurrentUser, db: DB):
     elif not data.text.strip() and not media_ids:
         raise HTTPException(422, "Пост не может быть пустым")
 
+    from app.services.profile_clock import publication_clock
     post = Post(
+        **publication_clock(me),
         author_id=me.id,
         text=data.text.strip(),
         title=data.title.strip(),

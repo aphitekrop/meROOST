@@ -36,7 +36,7 @@ async def journal(db: DB, me: CurrentUser):
             item['current']=min(values.get(source['metric'],0),source['target'])
     return dict(items=items,categories=CATEGORIES,rarities=RARITIES,showcase=me.achievement_showcase or [],
                 main_total=30,main_earned=sum(i['unlocked'] for i in items if not i['secret']),
-                secret_total=5,secret_earned=sum(i['unlocked'] for i in items if i['secret']))
+                secret_total=sum(i["secret"] for i in items),secret_earned=sum(i['unlocked'] for i in items if i['secret']))
 
 
 @router.get('/updates')

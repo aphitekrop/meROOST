@@ -24,7 +24,7 @@ class Exclusion(BaseModel):
 def prize_sets():
     groups={}
     for item in CATALOG:
-        if item.get('set_id') and not item.get('limited'):
+        if item.get('set_id') and not item.get('limited') and not item.get('manual'):
             groups.setdefault(item['set_id'],[]).append(item)
     result=[]
     for key,core in groups.items():
@@ -54,7 +54,7 @@ async def board(db: DB, me: CurrentUser, offset: Annotated[int,Query(ge=0)]=0, l
         items=[dict(user=contest.contestant(u),place=p,score=units/2,direct=d,second=s) for u,p,units,d,s in rows],
         next_offset=offset+len(rows) if offset+len(rows)<total else None,
         me=dict(participating=not bool(entry and entry.opted_out),excluded=bool(entry and entry.excluded),reason=entry.reason if entry and entry.excluded else '',place=own['place'] if own else None,score=own['units']/2 if own else 0,choice=result.choice if result else None),
-        sets=prize_sets(),prizes=[dict(code=i['code'],kind=i['kind'],name=i['name'],set_id=i.get('set_id')) for i in CATALOG if i['kind'] in ('frame','profile','name') and not i.get('limited')],can_admin=me.role=='admin')
+        sets=prize_sets(),prizes=[dict(code=i['code'],kind=i['kind'],name=i['name'],set_id=i.get('set_id')) for i in CATALOG if i['kind'] in ('frame','profile','name') and not i.get('limited') and not i.get('manual')],can_admin=me.role=='admin')
 
 @router.put('/participation')
 async def participation(data: Participation, db: DB, me: CurrentUser):
@@ -95,7 +95,7 @@ async def claim(data: Choice, db: DB, me: CurrentUser):
         raise HTTPException(409,'Приз уже выбран')
     parts=[BY_CODE.get(code) for code in data.codes]
     kinds={'frame','profile','name','badge','palette'} if winner.place==1 else {'frame','name'} if winner.place==3 else {'frame','profile','name'}
-    if len(set(data.codes))!=len(data.codes) or len(parts)!=len(kinds) or any(not p or p.get('limited') for p in parts) or {p['kind'] for p in parts}!=kinds:
+    if len(set(data.codes))!=len(data.codes) or len(parts)!=len(kinds) or any(not p or p.get('limited') or p.get('manual') for p in parts) or {p['kind'] for p in parts}!=kinds:
         raise HTTPException(422,'Выберите по одному допустимому предмету каждого типа; limited исключены')
     same_set=len({p.get('set_id') for p in parts})==1 and bool(parts[0].get('set_id'))
     if winner.place==1 and not any(set(data.codes)=={p['code'] for p in s['parts']} for s in prize_sets()):

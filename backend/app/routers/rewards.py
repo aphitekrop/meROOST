@@ -151,3 +151,22 @@ async def close_beta(db: DB, admin: Admin):
     await db.execute(update(RewardControl).where(RewardControl.id == 1).values(beta_closed=True))
     await db.commit()
     return {"beta_closed": True}
+
+
+class GrantSetIn(BaseModel):
+    username: str=Field(min_length=3,max_length=32)
+    set_id: Literal['artist']='artist'
+    reason: str=Field(default='',max_length=500)
+
+@router.post('/admin/grant-set')
+async def grant_set(data: GrantSetIn,db: DB,admin: Admin):
+    from app.services.reward_extras import ARTIST_CODES
+    from app.services.achievements import insert_for,invalidate
+    user=await db.scalar(select(User).where(User.username==data.username.lower().lstrip('@')))
+    if not user:
+        raise HTTPException(404,'Пользователь не найден')
+    for code in ARTIST_CODES:
+        await db.execute(insert_for(db,RewardGrant).values(user_id=user.id,code=code,granted_by=admin.id,reason=data.reason.strip()).on_conflict_do_nothing(index_elements=['user_id','code']))
+    await db.commit()
+    invalidate(user.id)
+    return {'ok':True,'codes':list(ARTIST_CODES)}

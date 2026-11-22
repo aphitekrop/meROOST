@@ -4567,3 +4567,13 @@ html.scroll-locked body { overflow: hidden !important; overscroll-behavior: none
 .contest-set-name { display:inline-flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap;max-width:100%; }
 
 .symbol-badge_heart { color:light-dark(#be2476,#ff9bd6);text-shadow:0 0 8px #f460b644; }
+
+.cosmetic-profile-artist_profile { --reward-art:url('/cosmetics/artist-profile.svg');--reward-detail:url('/cosmetics/artist-detail.svg');background:linear-gradient(135deg,light-dark(#d7f8f3,#183c45),light-dark(#f9d9ee,#452a53));border-color:#87dedb;--profile-ink:light-dark(#24324d,#f4f8ff);--profile-muted:light-dark(#3b4d64,#dce8f6);--profile-link:light-dark(#245974,#adf5ee);--profile-panel:light-dark(#f3fff9,#203b4b);--profile-button:light-dark(#275b69,#b1f1e8);--profile-button-ink:light-dark(#fff,#193d48); }
+.profile-card.cosmetic-profile-artist_profile { color:var(--profile-ink);--text:var(--profile-ink);--text-muted:var(--profile-muted);--link:var(--profile-link);--surface:var(--profile-panel);--surface-soft:var(--profile-panel);--primary-soft:var(--profile-button);--primary-soft-text:var(--profile-button-ink); }
+.cosmetic-profile-artist_profile>.profile-body { background:var(--reward-detail) center/100% 100% no-repeat; }
+.cosmetic-profile-artist_profile .profile-cover:not(.has-img) { background:var(--reward-art) center/cover; }
+.reward-preview.cosmetic-profile-artist_profile { background-image:linear-gradient(0deg,#172739bb,transparent),var(--reward-art);background-size:cover;background-position:center;color:#f2fffb; }
+.frame-artist_frame::after { inset:-15%;border:0;border-radius:0;box-shadow:none;background:url('/cosmetics/artist-frame.svg') center/contain no-repeat;filter:drop-shadow(0 0 3px #54cbbe66); }
+.cosmetic-name-artist_name { background:linear-gradient(110deg,light-dark(#117b79,#81e3e1),light-dark(#a02d72,#f6a4d2),light-dark(#6846ac,#b1a5fa),light-dark(#117b79,#81e3e1));background-clip:text;-webkit-background-clip:text;color:transparent;font-weight:800;text-shadow:0 0 12px #a49dff33; }
+.symbol-artist_badge { color:light-dark(#187c7c,#84dedb);display:inline-flex;align-items:center;vertical-align:middle; }
+.symbol-badge_night { color:light-dark(#635ec6,#c8bcff); }.symbol-badge_dawn,.symbol-badge_tea,.symbol-badge_weekend,.symbol-badge_hundred,.symbol-badge_circle,.symbol-badge_dialogue,.symbol-badge_focus,.symbol-badge_gallery,.symbol-badge_return { color:light-dark(#417e9d,#a9e6ed); }

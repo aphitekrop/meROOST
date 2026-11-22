@@ -13,8 +13,6 @@ from app.models import (
     Block,
     CloseFriend,
     Community,
-    Conversation,
-    Forum,
     PostView,
     ProfileField,
     RecFeedback,
@@ -439,3 +437,20 @@ async def save_profile_fields(data: ProfileFieldsIn, me: CurrentUser, db: DB):
         db.add(ProfileField(user_id=me.id, key=key, value=value, visibility=visibility))
     await db.commit()
     return await get_profile_fields(me, db)
+
+
+from pydantic import BaseModel, Field
+class ProfileTimezoneIn(BaseModel):
+    timezone: str | None = Field(default=None,max_length=64)
+
+@router.put('/timezone',response_model=SettingsOut)
+async def profile_timezone(data: ProfileTimezoneIn, db: DB, me: CurrentUser):
+    from zoneinfo import ZoneInfo,ZoneInfoNotFoundError
+    if data.timezone:
+        try:
+            ZoneInfo(data.timezone)
+        except (ZoneInfoNotFoundError,ValueError):
+            raise HTTPException(422,'Неизвестный часовой пояс. Выберите его из списка')
+    me.profile_timezone=data.timezone or None
+    await db.commit()
+    return me

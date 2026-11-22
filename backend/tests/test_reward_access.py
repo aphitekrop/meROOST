@@ -19,13 +19,13 @@ def test_only_admin_sees_locked_secret_rules_and_rewards(client,make_user):
         role(client,'secret_permissions',value)
         data=client.get('/achievements?reveal=true',headers=user).json()
         hidden=[i for i in data['items'] if i['secret']]
-        assert len(hidden)==5
+        assert len(hidden)==15
         assert all(i['name']=='???' and not i['rewards'] and i['target'] is None for i in hidden)
         assert not any(i.get('admin_visible') for i in hidden)
     role(client,'secret_permissions','admin')
     data=client.get('/achievements',headers=user).json()
     hidden=[i for i in data['items'] if i['secret'] and not i['unlocked']]
-    assert len(hidden)==5
+    assert len(hidden)==15
     assert all(i['name']!='???' and i['rewards'] and i['description'] and i['target'] for i in hidden)
     assert all(i['admin_visible'] for i in hidden)
     assert next(i for i in hidden if i['code']=='secret_bridge')['target']==90

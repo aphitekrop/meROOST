@@ -85,7 +85,7 @@ def test_original_themes_are_independent_three_piece_sets(client,make_user):
 def test_palette_names_and_features_keep_existing_codes(client,make_user):
     user=make_user('perks_theme_names')
     items={i['code']:i for i in client.get('/rewards',headers=user).json()['items'] if i['kind']=='palette'}
-    assert len(items)==6
+    assert len(items)==7
     assert items['palette_rose']['name']=='Пикми'
     assert items['palette_rose']['motif']=='hearts' and items['palette_rose']['hue']==330
     assert all(i.get('features') and i['motif'] for code,i in items.items() if code!='palette_amber')
