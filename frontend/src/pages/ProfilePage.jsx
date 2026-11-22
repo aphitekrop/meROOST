@@ -297,13 +297,14 @@ export default function ProfilePage() {
             ) : (
               <div className="row-gap profile-actions">
                 {profile.can_message && (
-                  <button className="btn btn-soft" onClick={writeMessage} disabled={opening}>
-                    <MessageIcon size={18} /> Написать
+                  <button className="btn btn-soft icon-btn profile-message" onClick={writeMessage} disabled={opening} title="Написать" aria-label="Написать сообщение">
+                    <MessageIcon size={18} />
                   </button>
                 )}
                 {!profile.blocked_me && !profile.i_blocked && (
                   <button
-                    className={`btn ${profile.is_following ? "btn-soft" : "btn-primary"}`}
+                    aria-pressed={profile.is_following}
+                    className={`btn profile-follow ${profile.is_following ? "btn-soft is-following" : "btn-primary"}`}
                     onClick={toggleFollow}
                     disabled={followBusy}
                   >

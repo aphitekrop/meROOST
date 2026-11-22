@@ -4445,3 +4445,25 @@ html.scroll-locked body { overflow: hidden !important; overscroll-behavior: none
 .ap-earned-colors .ap-scheme i{display:grid;place-items:center}.ap-earned-colors .ap-scheme i span{font-size:.8rem;color:var(--text-muted)}
 .symbol-badge_sparkle,.symbol-badge_wave,.symbol-badge_pen,.symbol-badge_camera,.symbol-badge_share,.symbol-badge_chat,.symbol-badge_knot,.symbol-badge_note{color:light-dark(#4178b0,#a8cbed);text-shadow:none}
 .symbol-badge_beta,.symbol-badge_helper{color:light-dark(#6175a0,#c9d9f7)}
+
+/* Compact controls keep readable labels and stable touch targets. */
+.btn { padding: 7px 12px; font-size: .875rem; line-height: 1.3; min-height: 36px; word-break: normal; overflow-wrap: normal; }
+.tabs .tab { padding: 7px 9px; min-height: 36px; font-size: .8125rem; word-break: normal; overflow-wrap: normal; }
+.tabs .tab > svg { width: 18px; height: 18px; flex-basis: 18px; }
+.friends-tabs { flex-wrap: wrap; }
+.friends-tabs .tab { flex: 1 0 max-content; gap: 5px; white-space: nowrap; }
+.profile-card .profile-actions { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; max-width: 100%; }
+.profile-card .profile-actions > .btn { min-height: 40px; padding: 7px 12px; font-size: .8125rem; white-space: nowrap; flex: 0 0 auto; }
+.profile-card .profile-actions .icon-btn { width: 40px; height: 40px; padding: 0; }
+.profile-card .profile-actions .profile-follow { border: 1px solid var(--profile-button-ink, var(--primary-soft-text)); }
+.profile-card .profile-actions .profile-follow.is-following { background: var(--profile-panel, var(--surface-soft)); color: var(--profile-ink, var(--text)); border-color: currentColor; box-shadow: inset 0 0 0 1px currentColor; }
+.profile-follow.is-following::before { content: "✓"; font-weight: 700; }
+.story-ring { box-sizing: border-box; padding: 3px; flex: 0 0 66px; }
+.story-ring > .avatar, .story-ring > .avatar-frame { box-sizing: border-box; width: 60px !important; height: 60px !important; min-width: 0; margin: 0; }
+.story-ring .avatar { box-sizing: border-box; width: 100% !important; height: 100% !important; object-fit: cover; object-position: center; }
+.story-media img, .story-media video { position: absolute; inset: 0; display: block; max-width: 100%; max-height: 100%; object-position: center; }
+@media (max-width: 420px) {
+  .profile-card .profile-top { column-gap: 12px; row-gap: 12px; }
+  .profile-card .profile-actions { flex: 1 1 100%; justify-content: flex-end; }
+  .profile-card .profile-actions > .btn { padding-inline: 10px; }
+}

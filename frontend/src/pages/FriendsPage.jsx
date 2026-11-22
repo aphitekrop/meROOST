@@ -157,7 +157,7 @@ export default function FriendsPage() {
 
   return (
     <>
-      <div className="tabs card" role="tablist">
+      <div className="tabs card friends-tabs" role="tablist">
         {TABS.map((t) => (
           <button
             key={t.key}
