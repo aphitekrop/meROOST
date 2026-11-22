@@ -14,7 +14,7 @@ SYMBOLS = [('badge_moon','Лунный спутник','☾'),('badge_leaf','Р�
 EXTRA_REWARDS = dict(
     welcome=['starter_frame'],avatar=['badge_leaf'],bio=['badge_moon'],cover=['badge_sparkle'],
     day_1=['badge_wave'],day_3=['palette_mint'],day_7=['palette_forest'],day_14=['palette_coral'],
-    day_30=['active_7'],day_90=['active_30','sakura_profile','palette_rose'],
+    day_30=['active_7'],day_90=['active_30','sakura_profile','palette_rose','badge_heart'],
     post_first=['badge_pen'],post_days=['sakura_frame'],post_image=['badge_camera'],repost=['badge_share'],
     comment_first=['badge_chat'],comment_threads=['palette_violet'],follow_first=['badge_bolt'],friend_first=['badge_knot'],
     friend_5=['atlantis_profile'],followers_1=['badge_note'],followers_10=['cyber_profile'],followers_50=['helper_2','sakura_name'],
@@ -25,12 +25,13 @@ EXTRA_REWARDS = dict(
     secret_creator=['phoenix_frame','helper_1'],secret_collection=['cyber_name'],
 )
 SYMBOLS.extend([
-    ('badge_sparkle','Маленькое сияние','✧'),('badge_wave','На волне','≈'),('badge_pen','Пёрышко','✎'),
+    ('badge_heart','Сердечко','♥'),('badge_sparkle','Маленькое сияние','✧'),('badge_wave','На волне','≈'),('badge_pen','Пёрышко','✎'),
     ('badge_camera','Видоискатель','▣'),('badge_share','Стрелка','↗'),('badge_chat','Диалог','⌁'),
     ('badge_knot','Узелок','∞'),('badge_note','Закладка','♧'),('badge_beta','За кулисами','β'),('badge_helper','Помощник','⚙'),
 ])
 MANUAL_CODES = ('beta_founder','beta_profile','helper_3','palette_amber','badge_crown')
 PINK_REQUIREMENTS = {
+    'badge_heart': ('days',90),
     'palette_rose': ('days',90), 'active_30': ('days',90), 'sakura_profile': ('days',90),
     'sakura_frame': ('post_days',30), 'sakura_name': ('followers',300), 'helper_2': ('followers',300),
     'invite_50': ('score',50), 'badge_comet': ('connected_days',90),
@@ -41,7 +42,7 @@ FULL_SET_EXTRAS = {
     'first_light': ('badge_crown','palette_amber'),
     'lunar': ('badge_moon','palette_violet'),
     'aurora': ('badge_prism','palette_mint'),
-    'pickmi': ('invite_badge','palette_rose'),
+    'pickmi': ('badge_heart','palette_rose'),
     'sakura': ('badge_leaf','palette_rose'),
     'cyber': ('badge_bolt','palette_forest'),
     'atlantis': ('badge_wave','palette_mint'),

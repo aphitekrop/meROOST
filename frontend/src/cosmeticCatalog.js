@@ -5,6 +5,7 @@ export const SETS = [
 export const FRAME_CODES = ["starter_frame","beta_founder","invite_10","invite_30","invite_50",...SETS.map(s=>`${s.id}_frame`)];
 export const NAME_CODES = ["helper_1","helper_2","helper_3","lunar_name",...SETS.map(s=>`${s.id}_name`)];
 export const SYMBOLS = {
+  badge_heart:{glyph:"♥",name:"Сердечко"},
   badge_sparkle:{glyph:"✧",name:"Маленькое сияние"},badge_wave:{glyph:"≈",name:"На волне"},
   badge_pen:{glyph:"✎",name:"Пёрышко"},badge_camera:{glyph:"▣",name:"Видоискатель"},badge_share:{glyph:"↗",name:"Стрелка"},
   badge_chat:{glyph:"⌁",name:"Диалог"},badge_knot:{glyph:"∞",name:"Узелок"},badge_note:{glyph:"♧",name:"Закладка"},

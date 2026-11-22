@@ -4565,3 +4565,5 @@ html.scroll-locked body { overflow: hidden !important; overscroll-behavior: none
 .contest-set-palette i { width:14px;height:14px;border:1px solid currentColor;border-radius:50%;flex:none; }
 
 .contest-set-name { display:inline-flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap;max-width:100%; }
+
+.symbol-badge_heart { color:light-dark(#be2476,#ff9bd6);text-shadow:0 0 8px #f460b644; }

@@ -114,6 +114,8 @@ def test_every_full_set_can_be_received_and_applied(client,make_user,monkeypatch
     data=client.get('/contest',headers=winner).json()
     selected=next(s for s in data['sets'] if s['id']==set_id)
     codes=[p['code'] for p in selected['parts']]
+    if set_id=='pickmi':
+        assert 'badge_heart' in codes and 'invite_badge' not in codes
     response=client.post('/contest/prize',headers=winner,json={'codes':codes})
     assert response.status_code==200,response.text
     for part in selected['parts']:
