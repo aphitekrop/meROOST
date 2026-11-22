@@ -19,6 +19,8 @@ from app.models import (
     ActivityDay,
     AchievementGrant,
     GameResult,
+    ContestEntry,
+    ContestResult,
     AchievementState,
     RewardGrant,
     AndroidPushSubscription,
@@ -141,6 +143,7 @@ async def build_export(db: AsyncSession, user: User, scope: str) -> dict:
         },
         "activity_days": [{"day": row.day.isoformat(), "android": row.used_android, "web": row.used_web}
                           for row in (await db.scalars(select(ActivityDay).where(ActivityDay.user_id == user.id).order_by(ActivityDay.day))).all()],
+        "contest": {"participation": {"opted_out": entry.opted_out, "excluded": entry.excluded, "reason": entry.reason} if (entry := await db.get(ContestEntry,user.id)) else {"opted_out":False,"excluded":False,"reason":""}, "result": {"place": result.place, "score": result.units/2, "direct": result.direct, "second": result.second, "choice": result.choice} if (result := await db.get(ContestResult,user.id)) else None},
         "game_results": [{"run_id": r.run_id, "game": r.game, "outcome": r.outcome, "points": r.points, "created_at": _iso(r.created_at)} for r in (await db.scalars(select(GameResult).where(GameResult.user_id == user.id))).all()],
         "achievements": {
             "showcase": user.achievement_showcase or [],

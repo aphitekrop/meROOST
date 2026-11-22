@@ -44,6 +44,8 @@ async def queue_user_files(db, user, receipt=None):
 
 
 async def erase_user(db, user, receipt=None):
+    from app.services.contest import finalize
+    await finalize(db)
     # Все записи БД и задания файлов фиксируются одной транзакцией.
     receipt = await queue_user_files(db, user, receipt)
     await db.execute(delete(Conversation).where(Conversation.id.in_(

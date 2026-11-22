@@ -1033,3 +1033,27 @@ class GameResult(Base):
     outcome: Mapped[str] = mapped_column(String(8))
     points: Mapped[int] = mapped_column(Integer)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class ContestState(Base):
+    __tablename__ = "contest_state"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    finalized: Mapped[bool] = mapped_column(default=False)
+
+
+class ContestEntry(Base):
+    __tablename__ = "contest_entries"
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    opted_out: Mapped[bool] = mapped_column(default=False)
+    excluded: Mapped[bool] = mapped_column(default=False)
+    reason: Mapped[str] = mapped_column(String(500), default="")
+
+
+class ContestResult(Base):
+    __tablename__ = "contest_results"
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    place: Mapped[int] = mapped_column(Integer, unique=True)
+    units: Mapped[int] = mapped_column(Integer)
+    direct: Mapped[int] = mapped_column(Integer)
+    second: Mapped[int] = mapped_column(Integer)
+    choice: Mapped[list | None] = mapped_column(JSON, default=None)

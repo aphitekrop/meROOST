@@ -1,1 +1,1 @@
-d30fe47fbfda4c609e8c50053146b300cd56aafef194fda254e504504d00dcd2  roost-0.3.zip
+fca22efa9d953e42fcaf88befa1d0a3a55662ffb3a8e67ee7bb395c7419b307e  roost-0.3.zip

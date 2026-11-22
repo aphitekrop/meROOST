@@ -29,6 +29,7 @@ from app.routers import (
     users,
     ws,
 )
+from app.services import contest as contest_service
 from app.services import archive as archive_service
 from app.services import roost as roost_service
 from app.services import roost_assistant
@@ -57,11 +58,13 @@ async def lifespan(_: FastAPI):
     cleanup = asyncio.create_task(archive_service.archive_loop())
     erasures = asyncio.create_task(erasure.cleanup_loop())
     reminders = asyncio.create_task(roost_assistant.reminders_loop())
+    contest_task=asyncio.create_task(contest_service.freeze_loop())
     yield
+    contest_task.cancel()
     cleanup.cancel()
     reminders.cancel()
     erasures.cancel()
-    await asyncio.gather(cleanup, reminders, erasures, return_exceptions=True)
+    await asyncio.gather(cleanup, reminders, erasures, contest_task, return_exceptions=True)
     await engine.dispose()
 
 
@@ -111,7 +114,8 @@ app.include_router(posts.router)
 app.include_router(feed.router)
 app.include_router(media.router)
 app.include_router(messenger.router)
-from app.routers import games
+from app.routers import games, contest
+app.include_router(contest.router)
 app.include_router(games.router)
 app.include_router(notifications.router)
 app.include_router(communities.router)

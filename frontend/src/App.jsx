@@ -1,3 +1,4 @@
+import ContestPage from "./pages/ContestPage.jsx";
 import { GAMES_ENABLED } from "./features.js";
 import HttpErrorsPage from "./pages/HttpErrorsPage.jsx";
 import { Navigate, Route, Routes, useLocation, useNavigate } from "react-router-dom";
@@ -87,6 +88,7 @@ export default function App() {
           {GAMES_ENABLED && <Route path="games/:game?" element={<Suspense fallback={<div className="spinner" />}><GamesPage /></Suspense>} />}
           <Route path="search" element={<SearchPage />} />
           <Route path="friends" element={<FriendsPage />} />
+          <Route path="contest" element={<ContestPage />} />
           <Route path="post/:id" element={<PostPage />} />
           {/* Один маршрут с необязательным id: при переходе между диалогами
               страница не пересоздаётся и список слева не перезагружается */}

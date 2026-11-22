@@ -173,6 +173,7 @@ function AccountMenu({ me, isModerator, reports, onLogout }) {
       </button>
       {open && (
         <div className="account-dropdown card" role="menu">
+          <Link to="/contest" className="contest-menu-link" role="menuitem"><span aria-hidden="true">✦</span> КОНКУРС</Link>
           <Link to={`/u/${me.username}`} className="account-head" role="menuitem">
             <Avatar user={me} size={44} />
             <span className="account-head-text">
