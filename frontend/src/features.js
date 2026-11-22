@@ -1,2 +1,2 @@
-// Игры сохранены в проекте, но пока закрыты для всех аккаунтов.
-export const GAMES_ENABLED = false;
+// Три классические мини-игры доступны всем аккаунтам.
+export const GAMES_ENABLED = true;

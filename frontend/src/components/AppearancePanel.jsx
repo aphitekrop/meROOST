@@ -115,7 +115,7 @@ export default function AppearancePanel() {
             ))}
           </div>
         </div>
-        <div className="ap-earned-colors"><span className="switch-label">Цвета за достижения</span><div className="ap-swatches">{EXTRA_PALETTES.map(s=>{
+        <div className="ap-earned-colors"><span className="switch-label">Цвета за достижения</span><div className="ap-swatches">{[...EXTRA_PALETTES].sort((a,b)=>Number(palettes.includes(b.id))-Number(palettes.includes(a.id))).map(s=>{
           const unlocked=palettes.includes(s.id)||me?.role==="admin";
           return <button key={s.id} type="button" className={`ap-scheme ${app.hue===s.hue?"active":""}`} disabled={!unlocked} aria-label={`${s.label}${unlocked?"":" · Закрыто"}`} title={s.limited?s.label:unlocked?`${s.label}: ${s.features}`:"Откройте цвет в достижениях"} onClick={()=>app.set({hue:s.hue})}><i style={{background:unlocked?`hsl(${s.hue} 85% 55%)`:"var(--surface-soft)"}}>{!unlocked&&<span aria-hidden="true">◇</span>}</i>{s.label}{!unlocked&&<small>Закрыто</small>}</button>;
         })}</div>{EXTRA_PALETTES.find(s=>s.hue===app.hue)&&<p className="muted small ap-palette-feature" aria-live="polite">{EXTRA_PALETTES.find(s=>s.hue===app.hue).features}</p>}<Link className="small" to="/settings/appearance/customization">Открыть достижения</Link></div>

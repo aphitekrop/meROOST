@@ -111,6 +111,8 @@ app.include_router(posts.router)
 app.include_router(feed.router)
 app.include_router(media.router)
 app.include_router(messenger.router)
+from app.routers import games
+app.include_router(games.router)
 app.include_router(notifications.router)
 app.include_router(communities.router)
 app.include_router(wall.router)

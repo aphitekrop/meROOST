@@ -10,7 +10,7 @@ export default function Wardrobe({ data, me, busy, choose, requested }) {
   const [picked,setPicked]=useState(null);
   const [wholeSet,setWholeSet]=useState(false);
   useEffect(()=>{if(requested){const item=data.items.find(i=>i.code===requested);if(item){setKind(item.kind);setPicked(item.code);}}},[requested]);
-  const list=data.items.filter(i=>i.kind===kind);
+  const list=data.items.filter(i=>i.kind===kind).sort((a,b)=>Number(b.unlocked)-Number(a.unlocked));
   const selected=list.find(i=>i.code===picked)||list.find(i=>i.code===data.equipped[kind])||list.find(i=>i.unlocked)||list[0];
   const parts=selected?.set_id?data.items.filter(i=>i.set_id===selected.set_id):[];
   const demo={...me,cosmetics:{...data.equipped,[kind]:selected?.code}};

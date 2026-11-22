@@ -3,9 +3,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import AchievementMedal from "./AchievementMedal.jsx";
 
 export default function AchievementJournal({ journal, rewards, busy, onPin, onWardrobe }) {
-  const [params]=useSearchParams();
+  const [params,setParams]=useSearchParams();
   const requested=params.get("achievement");
-  useEffect(()=>{if(requested){const item=journal.items.find(i=>i.code===requested&&i.unlocked);if(item){setDetail(item);setCategory("all");setStatus("all");setQuery("");setPage(Math.floor(journal.items.indexOf(item)/12));}}},[requested,journal.items]);
+  useEffect(()=>{if(requested){const item=journal.items.find(i=>i.code===requested&&i.unlocked);if(item){setDetail(item);setCategory("all");setStatus("all");setQuery("");setPage(Math.floor(journal.items.indexOf(item)/12));const next=new URLSearchParams(params);next.delete("achievement");setParams(next,{replace:true});}}},[requested,journal.items,params,setParams]);
   const [category,setCategory]=useState("all");
   const [status,setStatus]=useState("all");
   const [query,setQuery]=useState("");
@@ -35,7 +35,7 @@ export default function AchievementJournal({ journal, rewards, busy, onPin, onWa
   };
   const pin = item => onPin(journal.showcase.includes(item.code) ? journal.showcase.filter(c=>c!==item.code) : [...journal.showcase,item.code]);
   return <div className="achievement-journal">
-    <section className="achievement-summary card">
+    <section className={`achievement-summary card profile-card cosmetic-profile-${rewards.equipped.profile||"none"} profile-base-${rewards.equipped.profile_base||"none"}`}>
       <div><span className="muted small">Основные достижения</span><strong>{journal.main_earned}<small> / {journal.main_total}</small></strong><progress value={journal.main_earned} max={journal.main_total} aria-label="Полученные основные достижения" /></div>
       <div><span className="muted small">Секретные открытия</span><strong>{journal.secret_earned}<small> / {journal.secret_total}</small></strong><span className="muted small">Условия откроются вместе с наградой</span></div>
     </section>

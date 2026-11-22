@@ -1,3 +1,4 @@
+import GameRating from "../games/GameRating.jsx";
 import { useLayoutEffect, useRef } from 'react';
 import GameArtwork from '../games/GameArtwork.jsx';
 import GameThemeSwitch from '../games/GameThemeSwitch.jsx';
@@ -36,6 +37,7 @@ export default function GamesPage() {
   }, [id, chosen]);
   if (!chosen) return <section className="games-page" data-game-theme={view.theme}>
     <header className="games-heading"><div className="games-heading-copy"><span className="games-heading-icon"><GameIcon size={26} /></span><div><h1>Игры</h1><p className="muted">Небольшой перерыв в ленте</p></div></div><GameThemeSwitch theme={view.theme} onChange={setTheme} /></header>
+    <GameRating me={me} />
     <div className="games-catalog">{Object.entries(GAMES).map(([key, game]) => <Link to={`/games/${key}`} key={key} aria-label={game.title} className={`card game-tile game-tile-${key}`}>
       <GameArtwork game={key} /><div className="game-tile-copy"><h2>{game.title}</h2><p>{game.description}</p></div>
     </Link>)}</div>

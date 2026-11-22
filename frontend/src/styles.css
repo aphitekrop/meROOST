@@ -4504,3 +4504,11 @@ html.scroll-locked body { overflow: hidden !important; overscroll-behavior: none
 .profile-achievement-showcase .profile-trophy strong { color:var(--profile-ink,var(--text)); }
 .profile-card>.profile-body { background-position:center; }
 .notif-achievement-art { display:grid;place-items:center;flex:none; }
+
+.game-personal-rating { padding:18px;margin-bottom:18px; }
+.game-rating-identity { display:flex;align-items:center;gap:12px; }
+.game-rating-identity h2 { margin:0;font-size:1rem; }
+.game-rating-stats { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:18px; }
+.game-rating-stats>div { display:grid;gap:4px;overflow-wrap:anywhere; }
+.game-rating-stats strong { font-size:1.6rem; }
+.game-rating-stats span { font-size:.8rem; }

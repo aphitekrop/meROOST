@@ -1,19 +1,39 @@
-import { useEffect, useState } from 'react';
+import { api } from "../api.js";
+import { useCallback, useEffect, useState } from 'react';
 import { useAuth } from '../auth.jsx';
 
+function newRunId() {
+  if(globalThis.crypto?.randomUUID)return globalThis.crypto.randomUUID();
+  const bytes=new Uint8Array(16);
+  if(globalThis.crypto?.getRandomValues)globalThis.crypto.getRandomValues(bytes);
+  else for(let n=0;n<16;n++)bytes[n]=Math.floor(Math.random()*256);
+  bytes[6]=(bytes[6]&15)|64;bytes[8]=(bytes[8]&63)|128;
+  const hex=Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
+  return `${hex.slice(0,8)}-${hex.slice(8,12)}-${hex.slice(12,16)}-${hex.slice(16,20)}-${hex.slice(20)}`;
+}
 export function useGame(name, create, validate) {
   const { me } = useAuth();
   const key = `roost.games.v1.${me.id}.${name}`;
-  const [game, setGame] = useState(() => {
+  const [game, updateGame] = useState(() => {
     try {
       const raw = localStorage.getItem(key);
       if (raw && raw.length < 1_000_000) {
         const value = JSON.parse(raw);
-        if (validate(value) && Number.isSafeInteger(value.moves) && value.moves >= 0) return value;
+        if (validate(value) && Number.isSafeInteger(value.moves) && value.moves >= 0) return value.rating_run_id||['won','lost'].includes(value.status)?value:{...value,rating_run_id:newRunId()};
       }
     } catch { /* A damaged save must not prevent playing. */ }
-    return create();
+    return {...create(),rating_run_id:newRunId()};
   });
+  const setGame=useCallback(value=>updateGame(old=>{
+    const next=typeof value==='function'?value(old):value;
+    return next.rating_run_id?next:{...next,rating_run_id:newRunId()};
+  }),[]);
+  useEffect(()=>{
+    if(!game.rating_run_id||game.rating_recorded||!['won','lost'].includes(game.status)||!game.moves)return;
+    api.gameResult({run_id:game.rating_run_id,game:name,outcome:game.status,moves:game.moves}).then(()=>{
+      updateGame(old=>old.rating_run_id===game.rating_run_id?{...old,rating_recorded:true}:old);
+    }).catch(()=>{});
+  },[game,name]);
   const [saved, setSaved] = useState(true);
   useEffect(() => {
     try { localStorage.setItem(key, JSON.stringify(game)); setSaved(true); }
