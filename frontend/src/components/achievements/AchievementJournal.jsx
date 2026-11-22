@@ -35,6 +35,7 @@ export default function AchievementJournal({ journal, rewards, busy, onPin, onWa
   };
   const pin = item => onPin(journal.showcase.includes(item.code) ? journal.showcase.filter(c=>c!==item.code) : [...journal.showcase,item.code]);
   return <div className="achievement-journal">
+    <p className="card card-pad small">Дни активности для достижений отсчитываются с 22.11.2026 — с момента введения достижений. Ранее зафиксированные дни не засчитываются.</p>
     <section className={`achievement-summary card profile-card cosmetic-profile-${rewards.equipped.profile||"none"} profile-base-${rewards.equipped.profile_base||"none"}`}>
       <div><span className="muted small">Основные достижения</span><strong>{journal.main_earned}<small> / {journal.main_total}</small></strong><progress value={journal.main_earned} max={journal.main_total} aria-label="Полученные основные достижения" /></div>
       <div><span className="muted small">Секретные открытия</span><strong>{journal.secret_earned}<small> / {journal.secret_total}</small></strong><span className="muted small">Условия откроются вместе с наградой</span></div>
