@@ -1,3 +1,4 @@
+import AchievementWatcher from "./achievements/AchievementWatcher.jsx";
 import { GAMES_ENABLED } from "../features.js";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
@@ -259,6 +260,7 @@ export default function Layout() {
 
   return (
     <div className={chatLayout ? "chat-layout" : "standard-layout"}>
+      <AchievementWatcher userId={me.id} />
       <PullToRefresh />
       <header className="topbar">
         <div className="topbar-inner">

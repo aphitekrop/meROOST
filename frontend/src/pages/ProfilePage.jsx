@@ -1,3 +1,4 @@
+import ProfileAchievementShowcase from "../components/achievements/ProfileAchievementShowcase.jsx";
 import ProfileInviteScore from "../components/ProfileInviteScore.jsx";
 import Wall from "../components/Wall.jsx";
 import { useEffect, useState } from "react";
@@ -340,6 +341,7 @@ export default function ProfilePage() {
                 <h1 className={personal ? "personal-name" : undefined}><UserName user={profile} name={(personal && mine.alias) || profile.display_name} /></h1>
                 <span className="muted"><UserName user={profile} name={`@${profile.username}`} /></span>
                 <ProfileInviteScore username={profile.username} />
+                {!profile.closed && <ProfileAchievementShowcase username={profile.username} own={isMe} />}
                 {personal && mine.alias && <span className="muted small personal-real">({profile.display_name})</span>}
                 {!isMe && (
                   <span className={`profile-status ${profile.online ? "online" : ""}`}>

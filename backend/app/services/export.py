@@ -17,6 +17,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import (
     ActivityDay,
+    AchievementGrant,
+    AchievementState,
     RewardGrant,
     AndroidPushSubscription,
     Block,
@@ -138,6 +140,12 @@ async def build_export(db: AsyncSession, user: User, scope: str) -> dict:
         },
         "activity_days": [{"day": row.day.isoformat(), "android": row.used_android, "web": row.used_web}
                           for row in (await db.scalars(select(ActivityDay).where(ActivityDay.user_id == user.id).order_by(ActivityDay.day))).all()],
+        "achievements": {
+            "showcase": user.achievement_showcase or [],
+            "earned": [{"code": a.code, "earned_at": _iso(a.earned_at), "seen": a.seen}
+                       for a in (await db.scalars(select(AchievementGrant).where(AchievementGrant.user_id == user.id))).all()],
+            "progress": (await db.get(AchievementState, user.id)).metrics if await db.get(AchievementState, user.id) else {},
+        },
         "customization": {
             "equipped": user.cosmetics or {},
             "rewards": [{"code": g.code, "granted_at": _iso(g.granted_at), "reason": g.reason}

@@ -1,0 +1,70 @@
+"""Private journal and an explicitly selected public showcase."""
+from typing import Annotated
+from fastapi import APIRouter, HTTPException
+from pydantic import BaseModel, Field
+from sqlalchemy import select, update
+from app.deps import DB, CurrentUser, OptionalUser
+from app.models import AchievementGrant, User
+from app.services.achievement_catalog import BY_CODE, CATEGORIES, RARITIES
+from app.services.achievements import evaluate, personal_catalog, serialize
+from app.services.privacy import can_view_profile, is_blocked
+
+router=APIRouter(prefix='/achievements', tags=['Достижения'])
+
+
+AchievementCode = Annotated[str, Field(min_length=1, max_length=48)]
+
+
+class Codes(BaseModel):
+    codes: list[AchievementCode] = Field(default_factory=list, max_length=100)
+
+
+class Showcase(BaseModel):
+    codes: list[AchievementCode] = Field(default_factory=list, max_length=3)
+
+
+@router.get('')
+async def journal(db: DB, me: CurrentUser):
+    values, grants=await evaluate(db,me,force=True)
+    items=personal_catalog(values,grants)
+    return dict(items=items,categories=CATEGORIES,rarities=RARITIES,showcase=me.achievement_showcase or [],
+                main_total=30,main_earned=sum(i['unlocked'] for i in items if not i['secret']),
+                secret_total=5,secret_earned=sum(i['unlocked'] for i in items if i['secret']))
+
+
+@router.get('/updates')
+async def updates(db: DB, me: CurrentUser):
+    _,grants=await evaluate(db,me)
+    return {'items':[dict(code=code,name=BY_CODE[code]['name'],rarity=BY_CODE[code]['rarity'])
+                     for code,g in grants.items() if not g.seen and code in BY_CODE]}
+
+
+@router.post('/seen')
+async def seen(data: Codes, db: DB, me: CurrentUser):
+    await db.execute(update(AchievementGrant).where(AchievementGrant.user_id==me.id,AchievementGrant.code.in_(data.codes)).values(seen=True))
+    await db.commit()
+    return {'ok':True}
+
+
+@router.put('/showcase')
+async def showcase(data: Showcase, db: DB, me: CurrentUser):
+    if len(set(data.codes)) != len(data.codes):
+        raise HTTPException(422,'Витрина не должна содержать повторов')
+    _,grants=await evaluate(db,me,force=True)
+    if any(code not in grants or code not in BY_CODE for code in data.codes):
+        raise HTTPException(403,'В витрину можно добавить только полученные достижения')
+    me.achievement_showcase=data.codes or None
+    await db.commit()
+    return {'codes':data.codes}
+
+
+@router.get('/profile/{username}')
+async def public_showcase(username: str, db: DB, viewer: OptionalUser):
+    user=await db.scalar(select(User).where(User.username==username.lower()))
+    if not user:
+        raise HTTPException(404,'Пользователь не найден')
+    if not await can_view_profile(db,viewer,user) or (viewer and viewer.id!=user.id and await is_blocked(db,viewer.id,user.id)):
+        return {'items':[]}
+    codes=user.achievement_showcase or []
+    grants={g.code:g for g in (await db.scalars(select(AchievementGrant).where(AchievementGrant.user_id==user.id,AchievementGrant.code.in_(codes)))).all()}
+    return {'items':[serialize(BY_CODE[code],grants[code]) for code in codes if code in grants and code in BY_CODE]}

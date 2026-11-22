@@ -33,7 +33,7 @@ from app.services import archive as archive_service
 from app.services import roost as roost_service
 from app.services import roost_assistant
 from app.services import video_queue, erasure
-from app.routers import rewards, forums, roost, stickers, wall, files, privacy_requests
+from app.routers import achievements, rewards, forums, roost, stickers, wall, files, privacy_requests
 
 log = logging.getLogger("uvicorn.error")
 
@@ -96,11 +96,16 @@ async def security_headers(request, call_next):
         response.set_cookie("roost_media", authorization[7:], httponly=True,
                             secure=not settings.dev_mode, samesite="lax", path="/",
                             max_age=settings.access_token_ttl_minutes * 60)
+    uid = getattr(request.state, "achievement_user_id", None)
+    if uid and request.method in ("POST", "PUT", "PATCH", "DELETE") and response.status_code < 400 and not request.url.path.startswith("/achievements"):
+        from app.services.achievements import invalidate
+        invalidate(uid)
     return response
 
 
 app.include_router(auth.router)
 app.include_router(rewards.router)
+app.include_router(achievements.router)
 app.include_router(users.router)
 app.include_router(posts.router)
 app.include_router(feed.router)

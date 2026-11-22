@@ -28,7 +28,7 @@ class GrantIn(BaseModel):
 
 @router.get("")
 async def mine(db: DB, me: CurrentUser):
-    numbers, items = await inventory(db, me)
+    numbers, items = await inventory(db, me, force=True)
     # One stable code per account, generated atomically; never rotate during concurrent tabs.
     if not me.invite_code:
         await db.execute(update(User).where(User.id == me.id, User.invite_code.is_(None)).values(invite_code=secrets.token_urlsafe(18)))
@@ -49,13 +49,13 @@ async def choose(data: Selection, db: DB, me: CurrentUser):
             if data.code != "shield" or me.role not in ("moderator", "admin"):
                 raise HTTPException(403, "Этот знак доступен только модератору")
         elif data.kind == "badge_color":
-            _, items = await inventory(db, me)
+            _, items = await inventory(db, me, force=True)
             star = next(i for i in items if i["code"] == "invite_badge")
             if data.code not in BADGE_COLORS or not (star["unlocked"] or me.role == "admin"):
                 raise HTTPException(403, "Сначала получите звезду")
             owned = star["unlocked"]
         else:
-            _, items = await inventory(db, me)
+            _, items = await inventory(db, me, force=True)
             item = next((i for i in items if i["code"] == data.code), None)
             if not item or item["kind"] != data.kind:
                 raise HTTPException(403, "Эта награда пока недоступна")
@@ -120,6 +120,8 @@ async def grant(data: GrantIn, db: DB, admin: Admin):
     if not existing:
         db.add(RewardGrant(user_id=user.id, code=data.code, granted_by=admin.id, reason=data.reason.strip()))
         await db.commit()
+    from app.services.achievements import invalidate
+    invalidate(user.id)
     return {"ok": True}
 
 

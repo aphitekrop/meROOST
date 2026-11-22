@@ -122,6 +122,7 @@ async function request(path, { method = "GET", body, form, formData, params } = 
     if (antispam) onAntispam(message, antispam);
     throw new ApiError(response.status, message);
   }
+  if (method !== "GET" && !path.startsWith("/achievements")) window.dispatchEvent(new Event("roost:achievement-check"));
   return cleanDeep(data); // убираем «Zalgo»-текст
 }
 
@@ -166,6 +167,11 @@ function stickerForm(files, name) {
 }
 
 export const api = {
+  achievements: () => request("/achievements"),
+  achievementUpdates: () => request("/achievements/updates"),
+  achievementsSeen: codes => request("/achievements/seen", { method: "POST", body: { codes } }),
+  achievementShowcase: codes => request("/achievements/showcase", { method: "PUT", body: { codes } }),
+  profileAchievements: username => request(`/achievements/profile/${encodeURIComponent(username)}`),
   rewards: () => request("/rewards"),
   selectReward: body => request("/rewards/selection", { method: "PUT", body }),
   rewardVisibility: show => request("/rewards/visibility", { method: "PUT", body: { show } }),

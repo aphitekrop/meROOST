@@ -95,6 +95,7 @@ class User(Base):
     rec_people: Mapped[bool] = mapped_column(default=True)  # посты людей
     rec_communities: Mapped[bool] = mapped_column(default=True)  # посты сообществ
 
+    achievement_showcase: Mapped[list | None] = mapped_column(JSON(none_as_null=True), default=None)
     invite_code: Mapped[str | None] = mapped_column(String(32), unique=True, default=None)
     inviter_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), index=True, default=None)
     show_invite_score: Mapped[bool] = mapped_column(default=False, server_default=false())
@@ -279,7 +280,7 @@ class Comment(Base):
     post_id: Mapped[int] = mapped_column(
         ForeignKey("posts.id", ondelete="CASCADE"), index=True
     )
-    author_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    author_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
     text: Mapped[str] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     parent_id: Mapped[int | None] = mapped_column(ForeignKey("comments.id", ondelete="SET NULL"))
@@ -1005,3 +1006,18 @@ class RewardControl(Base):
     __tablename__ = "reward_control"
     id: Mapped[int] = mapped_column(primary_key=True)
     beta_closed: Mapped[bool] = mapped_column(default=False, server_default=false())
+
+
+class AchievementGrant(Base):
+    __tablename__ = "achievement_grants"
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    code: Mapped[str] = mapped_column(String(48), primary_key=True)
+    earned_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    seen: Mapped[bool] = mapped_column(default=False, server_default=false())
+
+
+class AchievementState(Base):
+    __tablename__ = "achievement_state"
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    metrics: Mapped[dict] = mapped_column(JSON)
+    checked_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)

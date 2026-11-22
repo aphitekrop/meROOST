@@ -44,6 +44,7 @@ async def get_user_allow_banned(request: Request, db: DB, token: Annotated[str, 
             detail="Нужно войти в аккаунт",
             headers={"WWW-Authenticate": "Bearer"},
         )
+    request.state.achievement_user_id = user.id
     return user
 
 

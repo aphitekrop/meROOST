@@ -43,24 +43,13 @@ async def progress(db, user):
     return dict(direct=direct, second=second, score=direct + second / 2, days=days, followers=followers)
 
 
-async def inventory(db, user):
-    numbers = await progress(db, user)
+async def inventory(db, user, force=False):
+    # The wardrobe is an adapter; the achievement engine is the single issuer.
+    from app.services.achievements import evaluate
+    numbers, _ = await evaluate(db, user, force=force)
     grants = (await db.scalars(select(RewardGrant).where(RewardGrant.user_id == user.id))).all()
     owned = {g.code: g for g in grants}
-    for item in CATALOG:
-        eligible = item.get("metric") and numbers[item["metric"]] >= item["threshold"]
-        # The golden profile belongs to the same beta collection as the frame.
-        if item["code"] == "beta_profile" and "beta_founder" in owned:
-            eligible = True
-        if eligible and item["code"] not in owned:
-            # ON CONFLICT makes simultaneous tabs safe, including on PostgreSQL.
-            from sqlalchemy.dialects.sqlite import insert as sqlite_insert
-            from sqlalchemy.dialects.postgresql import insert as pg_insert
-            insert = sqlite_insert if db.bind.dialect.name == "sqlite" else pg_insert
-            await db.execute(insert(RewardGrant).values(user_id=user.id, code=item["code"], reason="", granted_by=None).on_conflict_do_nothing(index_elements=["user_id", "code"]))
-    await db.commit()
-    grants = (await db.scalars(select(RewardGrant).where(RewardGrant.user_id == user.id))).all()
-    owned = {g.code: g for g in grants}
-    return numbers, [{**item, "unlocked": item["code"] in owned,
+    visible = {key: numbers[key] for key in ("direct", "second", "score", "days", "followers")}
+    return visible, [{**item, "unlocked": item["code"] in owned,
                      "can_preview": user.role == "admin",
                      "reason": owned[item["code"]].reason if item["code"] in owned else ""} for item in CATALOG]

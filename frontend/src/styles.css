@@ -4185,7 +4185,7 @@ html.scroll-locked body { overflow: hidden !important; overscroll-behavior: none
 .publisher-list .avatar { flex-shrink: 0; }
 .publisher-option-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .publisher-option-text b { white-space: normal; overflow-wrap: anywhere; font-size: 0.875rem; }
-.publisher-option-text small { color: var(--muted); font-size: 0.75rem; }
+.publisher-option-text small { color: var(--text-muted); font-size: 0.75rem; }
 .publisher-list button > svg { flex-shrink: 0; color: var(--primary); }
 .group-post-permissions { display: flex; flex-direction: column; gap: 8px; margin: 10px 0; font-size: .85rem; }
 .group-post-permissions label { display: flex; align-items: center; gap: 8px; }
@@ -4280,7 +4280,7 @@ html.scroll-locked body { overflow: hidden !important; overscroll-behavior: none
 .reward-card.limited { border-color:#bd9557; background:radial-gradient(ellipse at top,#dfb65f1a,transparent 80%),var(--surface); }
 .reward-preview { min-height:116px; display:flex; align-items:center; justify-content:center; gap:14px; padding:16px; border-radius:12px; overflow-wrap:anywhere; }
 .reward-preview > div { min-width:0; }
-.reward-rarity { font-size:11px; letter-spacing:2px; color:var(--muted); }
+.reward-rarity { font-size:11px; letter-spacing:2px; color:var(--text-muted); }
 .limited .reward-rarity { color:light-dark(#825f27,#f4d18a); }
 .reward-demo-line { height:6px; border-radius:4px; background:currentColor; opacity:.15; width:80%; margin-top:9px; }
 .reward-invites,.reward-admin form { display:grid; gap:12px; }
@@ -4336,3 +4336,34 @@ html.scroll-locked body { overflow: hidden !important; overscroll-behavior: none
 :is(.cosmetic-profile-active_7,.cosmetic-profile-active_30,.cosmetic-profile-active_90,.cosmetic-profile-beta_profile) > .profile-body { background-image:var(--reward-detail); background-size:100% 100%; background-repeat:no-repeat; }
 .cosmetic-profile-beta_profile .profile-cover:not(.has-img) { background:var(--reward-art) center/cover; }
 .reward-preview.cosmetic-profile-beta_profile { min-height:150px; align-items:flex-end; background-image:linear-gradient(0deg,#182136c9,transparent 85%),var(--reward-art); background-size:cover; background-position:right center; color:#fff0bf; text-shadow:0 1px 3px #182136; }
+
+/* Журнал достижений и гардероб — отдельные экраны коллекции. */
+.achievement-hub-header,.achievement-section-title{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.achievement-hub-header h2,.achievement-hub-header p,.achievement-section-title h3{margin:0}.achievement-hub-header p{margin-top:6px}
+.collection-tabs{display:flex;gap:4px;padding:4px;background:var(--surface);border:1px solid var(--border);border-radius:14px;flex-wrap:wrap}
+.collection-tabs button{flex:1 1 105px;min-width:0;border:0;border-radius:10px;padding:10px 8px;color:var(--text-muted);background:transparent;font-weight:600;overflow-wrap:anywhere}
+.collection-tabs button.active{background:var(--primary-soft);color:var(--primary-soft-text)}
+.achievement-journal,.wardrobe{display:grid;gap:16px;min-width:0}
+.achievement-summary{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:18px;margin:0}.achievement-summary>div{min-width:0;display:grid;align-content:start;gap:8px}.achievement-summary strong{font-size:1.8rem;line-height:1.2}.achievement-summary strong small{color:var(--text-muted);font-size:.85rem;font-weight:400}
+.achievement-hub progress{width:100%;min-width:0;height:6px;accent-color:var(--primary);overflow:hidden;border:0;border-radius:8px;background:var(--surface-soft)}.achievement-hub progress::-webkit-progress-bar{background:var(--surface-soft);border-radius:8px}.achievement-hub progress::-webkit-progress-value{background:var(--primary);border-radius:8px}
+.achievement-showcase-editor{padding:16px;margin:0}.achievement-showcase-editor p{margin:12px 0 0}.achievement-slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.achievement-slot{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border:1px dashed var(--border);border-radius:12px;min-height:94px;padding:10px 5px;background:var(--surface-soft);color:var(--text-muted);font-size:.75rem;overflow-wrap:anywhere}.achievement-slot.filled{border-style:solid;color:var(--text)}
+.achievement-filters{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:8px}.achievement-filters .input{width:100%;min-width:0}.achievement-filter-pills{display:flex;flex-wrap:wrap;gap:6px}.achievement-filter-pills button{white-space:normal}
+.achievement-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:10px}.achievement-card{display:flex;align-items:flex-start;gap:12px;padding:14px;min-width:0;margin:0}.achievement-card.unlocked{border-color:color-mix(in srgb,var(--primary) 35%,var(--border))}
+.achievement-medal{display:inline-flex;flex-shrink:0;color:var(--text-muted)}.achievement-medal svg{width:100%;height:100%}.achievement-medal.earned{filter:drop-shadow(0 0 5px color-mix(in srgb,currentColor 15%,transparent))}
+.rarity-common{color:light-dark(#5c7893,#9db5cc)}.rarity-uncommon{color:light-dark(#2d826c,#83cdb7)}.rarity-rare{color:light-dark(#3869b6,#92b9f5)}.rarity-epic{color:light-dark(#8751b6,#c4a0ef)}.rarity-legendary{color:light-dark(#a57421,#eac77b)}.rarity-mythic{color:light-dark(#a2647f,#f4b7d3)}
+.achievement-card-body{min-width:0;flex:1}.achievement-card-title{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}.achievement-card h4,.achievement-card p{margin:0;overflow-wrap:anywhere}.achievement-card p{margin-top:6px;line-height:1.45}.achievement-rarity{font-size:.65rem}
+.achievement-progress{display:flex;align-items:center;gap:8px;margin-top:12px}.achievement-progress span{font-size:.7rem;white-space:nowrap;color:var(--text-muted)}.achievement-reward-caption{display:block;color:var(--primary);font-size:.7rem;margin-top:8px}.achievement-actions{display:flex;justify-content:space-between;gap:10px;margin-top:10px;flex-wrap:wrap}.achievement-actions button{font-size:.72rem}.achievement-empty,.achievement-loading{padding:20px}
+.achievement-dialog{position:relative;max-width:430px;width:calc(100% - 32px);max-height:85dvh;overflow-y:auto;padding:28px;display:grid;justify-items:start;gap:12px;margin:auto}.achievement-dialog h3,.achievement-dialog p{margin:0}.achievement-dialog-close{position:absolute;right:12px;top:8px;font-size:1.5rem}
+.wardrobe-fitting{overflow:hidden;margin:0}.wardrobe-stage{min-height:210px!important;border-radius:0;position:relative;justify-content:flex-start;padding:34px 26px;gap:22px}.wardrobe-stage>div{overflow-wrap:anywhere;font-size:1.1rem}.wardrobe-preview-label{position:absolute;top:10px;right:12px;font-size:.65rem;background:var(--surface);color:var(--text-muted);border-radius:6px;padding:3px 7px;text-shadow:none}
+.wardrobe-details{padding:16px}.wardrobe-details p{margin:10px 0}.wardrobe-status{font-size:.68rem;color:var(--text-muted)}.wardrobe-status.owned{color:var(--primary)}.wardrobe-buttons{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.wardrobe-buttons .btn{white-space:normal}
+.wardrobe-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:10px}.wardrobe-tile{display:grid;gap:7px;text-align:left;padding:10px;margin:0;min-width:0;background:var(--surface);color:var(--text)}.wardrobe-tile.selected{outline:2px solid var(--primary);outline-offset:-2px}.wardrobe-tile.limited{border-color:light-dark(#bc995c,#a78b55)}.wardrobe-mini{min-height:78px!important;height:78px;width:100%;padding:10px;border-radius:8px;text-align:center;font-size:.8rem}.wardrobe-tile strong{font-size:.8rem;overflow-wrap:anywhere}.wardrobe-tile small{font-size:.68rem;color:var(--text-muted)}
+.profile-achievement-showcase{display:grid;gap:8px;margin:12px 0}.profile-achievement-showcase>div{display:flex;flex-wrap:wrap;gap:8px}.profile-achievement{display:inline-flex;align-items:center;gap:5px;font-size:.7rem;max-width:100%}.profile-achievement>span:last-child{overflow-wrap:anywhere}.profile-showcase-link{display:block;margin-top:10px}
+@media(max-width:420px){.achievement-filters{grid-template-columns:minmax(0,1fr)}.achievement-summary{padding:14px;gap:10px}.wardrobe-stage{gap:15px;padding:28px 18px}}
+
+.achievement-modal-backdrop{position:fixed;inset:0;z-index:1100;display:flex;align-items:center;justify-content:center;padding:16px;background:#080e24a6;overscroll-behavior:contain}
+.achievement-summary>div,.achievement-dialog h3,.achievement-dialog p{overflow-wrap:anywhere}.achievement-dialog .btn{white-space:normal;overflow-wrap:anywhere;max-width:100%}
+
+.achievement-pages{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.achievement-pages button{white-space:normal}
+
+.achievement-list{scroll-margin-top:100px}
