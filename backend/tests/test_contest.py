@@ -76,3 +76,45 @@ def test_admin_exclusion_and_bans(client,make_user):
             await db.commit()
     client.portal.call(ban)
     assert not client.get('/contest',headers=user).json()['items']
+
+
+def test_prize_permissions_repeat_and_limited_tampering(client,make_user,monkeypatch):
+    from app.models import RewardGrant
+    from sqlalchemy import func
+    winner=make_user('contest_secure_winner')
+    peer=make_user('contest_secure_peer')
+    signup(client,'contest_secure_guest',code(client,winner))
+    monkeypatch.setattr(contest,'now',lambda:contest.DEADLINE+timedelta(seconds=1))
+    client.get('/contest',headers=winner)
+    for codes in (['invalid','active_7','lunar_name'],['invite_10','invite_10','lunar_name'],['invite_10','active_7'],['beta_founder','active_7','lunar_name'],['invite_10','beta_profile','lunar_name'],['invite_10','active_7','helper_3']):
+        assert client.post('/contest/prize',headers=winner,json={'codes':codes}).status_code==422
+    complete=['sakura_frame','sakura_profile','sakura_name']
+    assert client.post('/contest/prize',headers=peer,json={'codes':complete,'user_id':1}).status_code==403
+    assert client.post('/contest/prize',headers=winner,json={'codes':complete}).status_code==200
+    assert client.post('/contest/prize',headers=winner,json={'codes':list(reversed(complete))}).status_code==200
+    assert client.post('/contest/prize',headers=winner,json={'codes':['cyber_frame','cyber_profile','cyber_name']}).status_code==409
+    async def count():
+        async with SessionLocal() as db:
+            uid=await db.scalar(select(User.id).where(User.username=='contest_secure_winner'))
+            return await db.scalar(select(func.count()).select_from(RewardGrant).where(RewardGrant.user_id==uid,RewardGrant.code.in_(complete)))
+    assert client.portal.call(count)==3
+    data=client.get('/contest',headers=winner).json()
+    assert data['me']['choice']==complete
+
+
+import pytest
+
+@pytest.mark.parametrize('set_id',['lunar','aurora','pickmi','sakura','cyber','atlantis','phoenix'])
+def test_every_full_set_can_be_received_and_applied(client,make_user,monkeypatch,set_id):
+    winner=make_user('contest_set_winner')
+    signup(client,'contest_set_guest',code(client,winner))
+    monkeypatch.setattr(contest,'now',lambda:contest.DEADLINE+timedelta(seconds=1))
+    data=client.get('/contest',headers=winner).json()
+    selected=next(s for s in data['sets'] if s['id']==set_id)
+    codes=[p['code'] for p in selected['parts']]
+    response=client.post('/contest/prize',headers=winner,json={'codes':codes})
+    assert response.status_code==200,response.text
+    for part in selected['parts']:
+        applied=client.put('/rewards/selection',headers=winner,json={'kind':part['kind'],'code':part['code']})
+        assert applied.status_code==200,applied.text
+        assert applied.json()['equipped'][part['kind']]==part['code']
