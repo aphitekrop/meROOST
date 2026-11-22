@@ -5,7 +5,8 @@ from sqlalchemy.orm import aliased
 from app.models import (AchievementGrant, AchievementState, ActivityDay, Comment, CommunityMember,
                         Follow, Media, Post, RewardGrant, Sticker, StickerCollection, StickerPack, post_media)
 from app.services.achievement_catalog import CATALOG, BY_CODE
-from app.services.rewards import progress
+from app.services.rewards import progress, BY_CODE as REWARD_CATALOG
+from app.services.reward_extras import PINK_REQUIREMENTS
 
 _dirty: set[int] = set()
 CACHE_SECONDS = 60
@@ -48,7 +49,11 @@ async def metrics(db, user):
     result['sticker_packs'] = await count(select(func.count()).select_from(StickerPack).where(StickerPack.owner_id == user.id, select(Sticker.id).where(Sticker.pack_id == StickerPack.id).exists()))
     result['sticker_collection'] = await count(select(func.count()).select_from(StickerCollection).join(StickerPack, StickerPack.id == StickerCollection.pack_id).where(StickerCollection.user_id == user.id, StickerPack.owner_id != user.id))
     result['both_clients'] = int(bool(await db.scalar(select(ActivityDay.user_id).where(ActivityDay.user_id == user.id, ActivityDay.used_android.is_(True), ActivityDay.used_web.is_(True)).limit(1))))
-    result['creator'] = int(bool(result['posts'] and result['groups_owned'] and result['sticker_packs']))
+    owned_groups=select(CommunityMember.community_id).where(CommunityMember.user_id==user.id,CommunityMember.role=='owner')
+    sizes=select(CommunityMember.community_id,func.count().label('members')).where(CommunityMember.community_id.in_(owned_groups)).group_by(CommunityMember.community_id).subquery()
+    result['group_size']=await count(select(func.max(sizes.c.members)))
+    result['connected_days']=result['days'] if result['both_clients'] else 0
+    result['creator']=int(result['post_days']>=30 and result['group_size']>=50 and result['sticker_packs']>=5)
     return result
 
 
@@ -67,7 +72,7 @@ async def evaluate(db, user, force=False):
     for item in CATALOG:
         if item['metric'] == 'collected':
             continue
-        if values.get(item['metric'], 0) >= item['target'] or (item['rewards'] and set(item['rewards']) & rewards):
+        if values.get(item['metric'], 0) >= item['target']:
             eligible.add(item['code'])
     values['collected'] = sum(1 for a in CATALOG if not a['secret'] and a['code'] in eligible)
     if values['collected'] >= 20:
@@ -76,6 +81,15 @@ async def evaluate(db, user, force=False):
         await db.execute(insert_for(db, AchievementGrant).values(user_id=user.id,code=code,earned_at=now,seen=False).on_conflict_do_nothing(index_elements=['user_id','code']))
     for code in eligible & set(BY_CODE):
         for reward in BY_CODE[code]['rewards']:
+            definition=REWARD_CATALOG[reward]
+            if definition.get('manual'):
+                continue  # Exclusive items are issued only by the explicit admin endpoint.
+            required=PINK_REQUIREMENTS.get(reward)
+            if required and values.get(required[0],0)<required[1]:
+                continue
+            achievement=BY_CODE[code]
+            if definition['kind'] in ('palette','profile','frame','name') and values.get(achievement['metric'],0)<achievement['target']:
+                continue
             if reward not in rewards:
                 await db.execute(insert_for(db, RewardGrant).values(user_id=user.id,code=reward,reason='',granted_by=None).on_conflict_do_nothing(index_elements=['user_id','code']))
                 rewards.add(reward)
@@ -94,12 +108,14 @@ def serialize(item, grant=None, values=None):
     return result
 
 
-def personal_catalog(values, grants):
+def personal_catalog(values, grants, reveal=False):
     result=[]
     for i,item in enumerate(CATALOG):
         grant=grants.get(item['code'])
-        if item['secret'] and not grant:
+        if item['secret'] and not grant and not reveal:
             result.append(dict(code=f'unknown_{i}',name='???',description='Условие неизвестно',category='special',secret=True,unlocked=False,rarity=None,rewards=[],current=None,target=None,earned_at=None))
         else:
-            result.append(serialize(item, grant, values))
+            row=serialize(item, grant, values)
+            if item["secret"] and not grant and reveal: row["admin_visible"]=True
+            result.append(row)
     return result

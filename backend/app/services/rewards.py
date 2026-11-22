@@ -31,7 +31,7 @@ for code,name,symbol in SYMBOLS:
     CATALOG.append(dict(code=code,name=name,symbol=symbol,kind='badge',tier=2,description='Декоративный символ рядом с именем. Не даёт служебных прав.'))
 CATALOG.append(dict(code='lunar_name',name='Лунные чернила',kind='name',tier=2,description='14 разных дней активности с 22.11.2026 (UTC).'))
 BASE_SETS = {
-    'first_light': ('Первый свет', ('beta_founder','beta_profile','helper_3')),
+    'first_light': ('limited', ('beta_founder','beta_profile','helper_3')),
     'lunar': ('Лунный сад', ('invite_10','active_7','lunar_name')),
     'pickmi': ('Пикми', ('invite_50','active_30','helper_2')),
     'aurora': ('Полярное сияние', ('invite_30','active_90','helper_1')),
@@ -40,6 +40,24 @@ for set_id,(set_name,codes) in BASE_SETS.items():
     for item in CATALOG:
         if item['code'] in codes:
             item.update(set_id=set_id,set_name=set_name)
+from app.services.reward_extras import MANUAL_CODES
+CATALOG.append(dict(code='starter_frame',name='Базовая рамка',kind='frame',tier=0,description='Простая рамка за регистрацию.'))
+for item in CATALOG:
+    if item['code'] in MANUAL_CODES:
+        item.update(name='limited',description='',manual=True,limited=True,tier=4)
+        for field in ('threshold','metric','features'):
+            item.pop(field,None)
+    elif item['code'] == 'helper_1':
+        item['description']='Цвет имени для комбинации «Полярное сияние».'
+    elif item['code'] == 'helper_2':
+        item['description']='Сложная награда за 300 подписчиков.'
+        item.update(threshold=300,tier=3)
+    elif item['code'] == 'lunar_name':
+        item['description']='Цвет имени для комбинации «Лунный сад».'
+    elif item['code'] in ('active_7','active_30','active_90'):
+        item['description']='Оформление профиля из коллекции.'
+    item.pop('metric',None);item.pop('threshold',None)
+    if item.get('set_id') == 'first_light': item['set_name']='limited'
 CATALOG.sort(key=lambda i: (i["kind"], 0 if i["code"] in ("beta_founder", "beta_profile", "helper_3") else 1))
 BADGE_COLORS = ("gold", "rose", "sky", "mint", "violet", "ruby")
 BY_CODE = {item["code"]: item for item in CATALOG}
@@ -72,4 +90,5 @@ async def inventory(db, user, force=False):
     visible = {key: numbers[key] for key in ("direct", "second", "score", "days", "followers")}
     return visible, [{**item, "unlocked": item["code"] in owned,
                      "can_preview": user.role == "admin",
-                     "reason": owned[item["code"]].reason if item["code"] in owned else ""} for item in CATALOG]
+                     "preview_allowed": item["code"] in owned or user.role == "admin",
+                     "reason": owned[item["code"]].reason if item["code"] in owned and not item.get("limited") else ""} for item in CATALOG]

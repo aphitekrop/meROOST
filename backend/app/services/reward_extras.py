@@ -10,13 +10,28 @@ PALETTES = [
 SETS = [('sakura','Сакура'),('cyber','Кибер'),('atlantis','Атлантида'),('phoenix','Феникс')]
 SYMBOLS = [('badge_moon','Лунный спутник','☾'),('badge_leaf','Росток','❧'),('badge_bolt','Искра творчества','ϟ'),
            ('badge_comet','Комета','☄'),('badge_prism','Призма','◈'),('badge_crown','Созвездие','♛')]
-# Each main achievement has exactly one tangible extra, including the original rewards.
+# Introductory actions give small symbols; cosmetic pieces require sustained effort.
 EXTRA_REWARDS = dict(
-    welcome=['palette_rose'],avatar=['palette_violet'],bio=['palette_mint'],cover=['palette_amber'],
-    day_1=['palette_coral'],day_3=['palette_forest'],day_14=['sakura_profile','lunar_name'],
-    post_first=['sakura_frame'],post_days=['sakura_name'],post_image=['atlantis_profile'],repost=['atlantis_frame'],
-    comment_first=['badge_moon'],comment_threads=['cyber_name'],follow_first=['badge_leaf'],friend_first=['atlantis_name'],
-    friend_5=['phoenix_name'],followers_1=['cyber_frame'],group_join=['cyber_profile'],group_owner=['phoenix_profile'],
-    sticker_create=['phoenix_frame'],sticker_collect=['badge_bolt'],secret_helper=['helper_3'],
-    secret_bridge=['badge_comet'],secret_creator=['badge_prism'],secret_collection=['badge_crown'],
+    welcome=['starter_frame'],avatar=['badge_leaf'],bio=['badge_moon'],cover=['badge_sparkle'],
+    day_1=['badge_wave'],day_3=['palette_mint'],day_7=['palette_forest'],day_14=['palette_coral'],
+    day_30=['active_7'],day_90=['active_30','sakura_profile','palette_rose'],
+    post_first=['badge_pen'],post_days=['sakura_frame'],post_image=['badge_camera'],repost=['badge_share'],
+    comment_first=['badge_chat'],comment_threads=['palette_violet'],follow_first=['badge_bolt'],friend_first=['badge_knot'],
+    friend_5=['atlantis_profile'],followers_1=['badge_note'],followers_10=['cyber_profile'],followers_50=['helper_2','sakura_name'],
+    invite_3=['active_90','invite_badge'],invite_10=['invite_10'],invite_30=['invite_30'],invite_50=['invite_50'],
+    group_join=['badge_prism'],group_owner=['phoenix_profile','atlantis_name'],
+    sticker_create=['atlantis_frame'],sticker_collect=['cyber_frame','phoenix_name'],
+    secret_beta=['badge_beta'],secret_helper=['badge_helper'],secret_bridge=['lunar_name','badge_comet'],
+    secret_creator=['phoenix_frame','helper_1'],secret_collection=['cyber_name'],
 )
+SYMBOLS.extend([
+    ('badge_sparkle','Маленькое сияние','✧'),('badge_wave','На волне','≈'),('badge_pen','Пёрышко','✎'),
+    ('badge_camera','Видоискатель','▣'),('badge_share','Стрелка','↗'),('badge_chat','Диалог','⌁'),
+    ('badge_knot','Узелок','∞'),('badge_note','Закладка','♧'),('badge_beta','За кулисами','β'),('badge_helper','Помощник','⚙'),
+])
+MANUAL_CODES = ('beta_founder','beta_profile','helper_3','palette_amber','badge_crown')
+PINK_REQUIREMENTS = {
+    'palette_rose': ('days',90), 'active_30': ('days',90), 'sakura_profile': ('days',90),
+    'sakura_frame': ('post_days',30), 'sakura_name': ('followers',300), 'helper_2': ('followers',300),
+    'invite_50': ('score',50), 'badge_comet': ('connected_days',90),
+}

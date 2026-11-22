@@ -4437,3 +4437,11 @@ html.scroll-locked body { overflow: hidden !important; overscroll-behavior: none
 :root[data-palette]:not([data-style]) .chat-wallpaper{display:block;position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:var(--palette-pattern);background-size:160px 160px}
 :root[data-palette="palette_rose"] .achievement-slot.filled{border-color:#f28ac4}
 :root[data-palette="palette_violet"] .collection-tabs{box-shadow:0 0 12px #ad80ec22}
+.frame-starter_frame::after{inset:-2px;border:2px solid #9aa7b8;box-shadow:none}
+.wardrobe-locked-stage{min-height:210px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;background:var(--surface-soft);color:var(--text-muted);text-align:center}
+.wardrobe-locked-stage>span{font-size:2.5rem}.wardrobe-locked-stage p{margin:0;font-size:.85rem}
+.wardrobe-locked-mini{display:grid;place-items:center;min-height:78px;border-radius:8px;background:var(--surface-soft);color:var(--text-muted);font-size:2rem}
+.achievement-admin-note{display:block;margin:5px 0;color:var(--primary);font-size:.68rem}
+.ap-earned-colors .ap-scheme i{display:grid;place-items:center}.ap-earned-colors .ap-scheme i span{font-size:.8rem;color:var(--text-muted)}
+.symbol-badge_sparkle,.symbol-badge_wave,.symbol-badge_pen,.symbol-badge_camera,.symbol-badge_share,.symbol-badge_chat,.symbol-badge_knot,.symbol-badge_note{color:light-dark(#4178b0,#a8cbed);text-shadow:none}
+.symbol-badge_beta,.symbol-badge_helper{color:light-dark(#6175a0,#c9d9f7)}

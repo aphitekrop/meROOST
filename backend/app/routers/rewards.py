@@ -122,7 +122,7 @@ async def grant(data: GrantIn, db: DB, admin: Admin):
     item = BY_CODE.get(data.code)
     if not item or not item.get("manual"):
         raise HTTPException(400, "Эта награда выдаётся автоматически")
-    if not data.reason.strip() and data.code not in BETA_CODES:
+    if not data.reason.strip() and data.code == "helper_3":
         raise HTTPException(422, "Укажите, за какую помощь выдаётся награда")
     # Both issuance and closure lock the same row, preventing a grant after closure.
     await db.execute(update(RewardControl).where(RewardControl.id == 1).values(id=1))

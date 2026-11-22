@@ -65,12 +65,12 @@ export default function CustomizationPanel() {
       <h3>Выдача наград · администратор</h3>
       <form onSubmit={e => { e.preventDefault(); run(async () => { await api.grantReward(grant); toast("Награда выдана"); }); }}>
         <label>Логин получателя<input className="input" required value={grant.username} maxLength={32} onChange={e => setGrant({ ...grant, username: e.target.value.replace(/^@/, "") })} /></label>
-        <label>Награда<select className="input" value={grant.code} onChange={e => setGrant({ ...grant, code: e.target.value })}>{data.items.filter(i => i.manual).map(i => <option key={i.code} value={i.code} disabled={["beta_founder", "beta_profile"].includes(i.code) && data.beta_closed}>{i.name} · {i.kind === "profile" ? "профиль" : i.kind === "frame" ? "рамка" : "имя"}</option>)}</select></label>
-        <label>За что выдаётся<textarea className="input" value={grant.reason} maxLength={500} required={!["beta_founder", "beta_profile"].includes(grant.code)} onChange={e => setGrant({ ...grant, reason: e.target.value })} /></label>
+        <label>Награда<select className="input" value={grant.code} onChange={e => setGrant({ ...grant, code: e.target.value })}>{data.items.filter(i => i.manual).map(i => <option key={i.code} value={i.code} disabled={["beta_founder", "beta_profile"].includes(i.code) && data.beta_closed}>{i.name} · {({profile:"профиль",frame:"рамка",name:"имя",palette:"палитра",badge:"символ"})[i.kind]}</option>)}</select></label>
+        <label>Внутренняя заметка<textarea className="input" value={grant.reason} maxLength={500} required={grant.code === "helper_3"} onChange={e => setGrant({ ...grant, reason: e.target.value })} /></label>
         <button className="btn btn-primary" disabled={busy || (["beta_founder", "beta_profile"].includes(grant.code) && data.beta_closed)}>Выдать</button>
       </form>
-      <p className="muted small">Коллекция «Первый свет» выдаётся вручную участникам beta. Полученная рамка также открывает золотой профиль. Сначала выдайте всем участникам, затем навсегда закройте выдачу. Повторно открыть её из интерфейса или API нельзя.</p>
-      <button className="btn btn-soft" disabled={busy || data.beta_closed} onClick={() => { if (window.confirm("Навсегда закрыть выдачу коллекции «Первый свет» (рамка и профиль)? Сначала убедитесь, что она выдана всем участникам. Отменить это действие нельзя.")) run(() => api.closeBetaRewards()); }}>{data.beta_closed ? "Выдача beta закрыта" : "Навсегда закрыть выдачу beta"}</button>
+      <p className="muted small">Золотые limited выдаются отдельно только администратором. Для исходных рамки и фона beta сохранено окончательное закрытие выдачи.</p>
+      <button className="btn btn-soft" disabled={busy || data.beta_closed} onClick={() => { if (window.confirm("Навсегда закрыть выдачу исходных limited (рамка и профиль)? Сначала убедитесь, что она выдана всем участникам. Отменить это действие нельзя.")) run(() => api.closeBetaRewards()); }}>{data.beta_closed ? "Выдача beta закрыта" : "Навсегда закрыть выдачу beta"}</button>
     </section>}    </>}
   </div>;
 }

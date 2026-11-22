@@ -51,9 +51,10 @@ export default function AchievementJournal({ journal, rewards, busy, onPin, onWa
     <div className="achievement-list" ref={listRef}>{visible.map(item=><article className={`card achievement-card ${item.unlocked?"unlocked":""}`} key={item.code}>
       <AchievementMedal item={item}/>
       <div className="achievement-card-body"><div className="achievement-card-title"><h4>{item.name}</h4><span className={`achievement-rarity rarity-${item.rarity||"unknown"}`}>{item.rarity?journal.rarities[item.rarity]:"Секретное"}</span></div>
-        <p className="muted small">{item.description}</p>
-        {item.target!=null && <div className="achievement-progress"><progress value={item.current} max={item.target} aria-label={`Прогресс: ${item.name}`}/><span>{item.unlocked?"Получено":`${item.current} / ${item.target}`}</span></div>}
-        {!!item.rewards.length && <span className="achievement-reward-caption">{item.unlocked?"Получено: ":"Получите: "}{item.rewards.map(rewardName).join(", ")}</span>}
+        {item.admin_visible&&<span className="achievement-admin-note">Видно администратору до получения</span>}<p className="muted small">{item.description}</p>
+        {item.target!=null && <div className="achievement-progress"><progress value={item.current} max={item.target} aria-label={`Прогресс: ${item.name}`}/><span>{item.unlocked&&!item.reward_pending?"Получено":`${item.current} / ${item.target}`}</span></div>}
+        {!!item.rewards.length && <span className="achievement-reward-caption">{item.unlocked&&!item.reward_pending?"Получено: ":"Получите: "}{item.rewards.map(rewardName).join(", ")}</span>}
+        {item.reward_pending&&<p className="muted small">Ранее открытое достижение сохранено. Дополнительные награды требуют выполнения текущего условия.</p>}
         <div className="achievement-actions"><button className="link-btn" onClick={e=>{trigger.current=e.currentTarget;setDetail(item);}}>Подробнее</button>{item.unlocked && <button className="link-btn" disabled={busy||(!journal.showcase.includes(item.code)&&journal.showcase.length>=3)} onClick={()=>pin(item)}>{journal.showcase.includes(item.code)?"Убрать из витрины":"В витрину"}</button>}</div>
       </div>
     </article>)}</div>

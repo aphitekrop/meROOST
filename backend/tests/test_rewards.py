@@ -25,7 +25,7 @@ def test_locked_selection_and_admin_beta_final_closure(client, make_user):
     owner, user = make_user('reward_owner'), make_user('reward_user')
     promote(client, 'reward_owner')
     data = client.get('/rewards', headers=user).json()
-    assert data['equipped'] == {} and all(not i['unlocked'] for i in data['items'] if i['kind']!='palette')
+    assert data['equipped'] == {} and all(not i['unlocked'] for i in data['items'] if i['kind'] in ('frame','profile','name','palette') and i['code']!='starter_frame')
     assert next(i for i in data['items'] if i['code'] == 'beta_founder')['description'] == ''
     assert client.put('/rewards/selection', headers=user, json={'kind':'frame','code':'beta_founder'}).status_code == 403
     grant = dict(username='reward_user', code='beta_founder')
@@ -51,7 +51,8 @@ def test_manual_helpers_require_admin_and_reason(client, make_user):
     assert client.post('/rewards/admin/grant', headers=owner, json={**payload,'code':'invite_50'}).status_code == 400
     assert client.post('/rewards/admin/grant', headers=owner, json=payload).status_code == 200
     data=client.get('/rewards',headers=user).json()
-    assert next(i for i in data['items'] if i['code']=='helper_3')['reason'] == payload['reason']
+    assert next(i for i in data['items'] if i['code']=='helper_3')['reason'] == ''
+    assert next(i for i in client.get('/settings/export?scope=all',headers=user).json()['customization']['rewards'] if i['code']=='helper_3')['reason']==payload['reason']
 
 
 def test_referral_two_circles_only_and_private_score(client, make_user):
@@ -82,8 +83,8 @@ def test_automatic_tiers_and_export(client, make_user, monkeypatch):
             user=await db.scalar(select(User).where(User.username=='tier_owner'))
             for n in range(1,90): db.add(ActivityDay(user_id=user.id,day=today()-timedelta(days=n)))
             from app.models import Follow
-            for n in range(50):
-                peer=User(username=f'tier_friend{n}',display_name='Friend',password_hash='',inviter_id=user.id)
+            for n in range(300):
+                peer=User(username=f'tier_friend{n}',display_name='Friend',password_hash='',inviter_id=user.id if n<50 else None)
                 db.add(peer)
                 await db.flush()
                 db.add(Follow(follower_id=peer.id,followee_id=user.id))
@@ -92,7 +93,7 @@ def test_automatic_tiers_and_export(client, make_user, monkeypatch):
     for _ in range(2):
         data=client.get('/rewards',headers=owner).json()
         owned={i['code'] for i in data['items'] if i['unlocked']}
-        assert owned >= {'invite_badge','invite_10','invite_30','invite_50','active_7','active_30','active_90','helper_1','helper_2'}
+        assert owned >= {'invite_badge','invite_10','invite_30','invite_50','active_7','active_30','active_90','helper_2'}
     assert client.put('/rewards/selection',headers=owner,json={'kind':'profile','code':'active_90'}).status_code == 200
     exported=client.get('/settings/export?scope=all',headers=owner).json()['customization']
     assert len(exported['rewards']) >= 9
@@ -207,14 +208,15 @@ def test_activity_starts_from_launch_day_and_catalog_order(client, make_user):
     data=client.get('/rewards',headers=user).json()
     assert data['activity_start']=='2026-11-22'
     assert data['progress']['days']==1  # Only today's request, not the 99 old days.
-    assert all(not i['unlocked'] for i in data['items'] if i.get('metric')=='days')
+    journal=client.get('/achievements',headers=user).json()
+    assert all(not i['unlocked'] for i in journal['items'] if i['code'] in ('day_3','day_7','day_14','day_30','day_90'))
     assert next(i for i in data['items'] if i['kind']=='profile')['code']=='beta_profile'
     assert next(i for i in data['items'] if i['kind']=='name')['code']=='helper_3'
-    names=[i for i in data['items'] if i['code'] in ('helper_1','helper_2')]
-    assert [(i['metric'],i['threshold']) for i in names]==[('followers',10),('followers',50)]
+    targets={i['code']:i['target'] for i in journal['items']}
+    assert targets['followers_10']==25 and targets['followers_50']==300
 
 
-def test_admin_has_moderation_toggle_and_beta_frame_opens_gold_profile(client, make_user):
+def test_admin_has_moderation_toggle_and_gold_profile_requires_separate_grant(client, make_user):
     owner,user=make_user('gold_admin'),make_user('gold_user')
     promote(client,'gold_admin')
     assert client.get('/rewards',headers=owner).json()['can_moderator_badge'] is True
@@ -223,7 +225,8 @@ def test_admin_has_moderation_toggle_and_beta_frame_opens_gold_profile(client, m
     assert client.post('/rewards/admin/grant',headers=owner,json=dict(username='gold_user',code='beta_founder')).status_code==200
     data=client.get('/rewards',headers=user).json()
     gold=next(i for i in data['items'] if i['code']=='beta_profile')
-    assert gold['unlocked'] and gold['description']==''
+    assert not gold['unlocked'] and gold['description']=='' and gold['name']=='limited'
+    assert client.post('/rewards/admin/grant',headers=owner,json=dict(username='gold_user',code='beta_profile')).status_code==200
     assert client.put('/rewards/selection',headers=user,json={'kind':'profile','code':'beta_profile'}).status_code==200
     client.post('/rewards/admin/close-beta',headers=owner)
     assert client.post('/rewards/admin/grant',headers=owner,json=dict(username='gold_admin',code='beta_profile')).status_code==409

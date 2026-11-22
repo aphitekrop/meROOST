@@ -4,7 +4,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy import select, update
 from app.deps import DB, CurrentUser, OptionalUser
-from app.models import AchievementGrant, User
+from app.models import AchievementGrant, RewardGrant, User
 from app.services.achievement_catalog import BY_CODE, CATEGORIES, RARITIES
 from app.services.achievements import evaluate, personal_catalog, serialize
 from app.services.privacy import can_view_profile, is_blocked
@@ -26,7 +26,14 @@ class Showcase(BaseModel):
 @router.get('')
 async def journal(db: DB, me: CurrentUser):
     values, grants=await evaluate(db,me,force=True)
-    items=personal_catalog(values,grants)
+    items=personal_catalog(values,grants,reveal=me.role=="admin")
+    owned=set((await db.scalars(select(RewardGrant.code).where(RewardGrant.user_id==me.id))).all())
+    for item in items:
+        item['owned_rewards']=[code for code in item['rewards'] if code in owned]
+        item['reward_pending']=bool(item['unlocked'] and any(code not in owned for code in item['rewards']))
+        if item['reward_pending']:
+            source=BY_CODE[item['code']]
+            item['current']=min(values.get(source['metric'],0),source['target'])
     return dict(items=items,categories=CATEGORIES,rarities=RARITIES,showcase=me.achievement_showcase or [],
                 main_total=30,main_earned=sum(i['unlocked'] for i in items if not i['secret']),
                 secret_total=5,secret_earned=sum(i['unlocked'] for i in items if i['secret']))

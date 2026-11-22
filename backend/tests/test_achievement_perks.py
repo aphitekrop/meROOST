@@ -14,44 +14,57 @@ def test_every_achievement_has_real_reward_and_sets_are_separate():
     for set_id in ('sakura','cyber','atlantis','phoenix'):
         parts=[r for r in BY_CODE.values() if r.get('set_id')==set_id]
         assert {r['kind'] for r in parts}=={'frame','profile','name'}
-        sources=[a['code'] for a in main if any(r['code'] in a['rewards'] for r in parts)]
+        sources=[a['code'] for a in CATALOG if any(r['code'] in a['rewards'] for r in parts)]
         assert len(set(sources))==3
 
 
-def test_palette_permission_on_both_settings_and_wardrobe(client,make_user):
+def test_palette_permission_on_both_settings_and_wardrobe(client,make_user,monkeypatch):
+    from datetime import timedelta
+    from app.services import rewards
+    from app.services.activity import today
+    monkeypatch.setattr(rewards,"ACTIVITY_START",today()-timedelta(days=3))
     user=make_user('perks_palette')
     assert client.put('/rewards/selection',headers=user,json={'kind':'palette','code':'palette_violet'}).status_code==403
     denied=client.patch('/settings',headers=user,json={'appearance':{'options':{'hue':280}}})
     assert denied.status_code==403,denied.text
     assert client.patch('/settings',headers=user,json={'appearance':{'options':{'hue':999}}}).status_code==422
     assert client.patch('/settings',headers=user,json={'appearance':{'options':{'hue':224,'font':'mono'}}}).status_code==200
-    # Welcome opens rose. Applying changes private interface settings, not public cosmetics.
-    r=client.put('/rewards/selection',headers=user,json={'kind':'palette','code':'palette_rose'})
+    # Palettes now require activity; welcome gives only a plain frame.
+    seed_days(client,'perks_palette',3)
+    r=client.put('/rewards/selection',headers=user,json={'kind':'palette','code':'palette_mint'})
     assert r.status_code==200,r.text
-    assert r.json()['appearance']['options']=={'hue':330,'font':'mono'}
+    assert r.json()['appearance']['options']=={'hue':160,'font':'mono'}
     assert 'palette' not in r.json()['equipped']
-    assert client.get('/rewards',headers=user).json()['palette']=='palette_rose'
+    assert client.get('/rewards',headers=user).json()['palette']=='palette_mint'
     assert client.get('/users/perks_palette',headers=user).json()['cosmetics'] is None
     assert client.put('/rewards/selection',headers=user,json={'kind':'palette','code':None}).json()['appearance']['options']['hue']==211
 
 
-def test_simple_achievement_unlocks_next_color_and_one_set_piece(client,make_user):
+def test_simple_achievement_unlocks_symbols_and_hard_days_open_only_one_set_piece(client,make_user,monkeypatch):
+    from datetime import timedelta
+    from app.services import rewards
+    from app.services.activity import today
+    monkeypatch.setattr(rewards,"ACTIVITY_START",today()-timedelta(days=100))
     user=make_user('perks_unlock')
     # Bio is intentionally enough: no real name, photo, email or public profile required.
     assert client.patch('/users/me',headers=user,json={'bio':'Люблю рисовать'}).status_code==200
-    assert client.patch('/settings',headers=user,json={'appearance':{'options':{'hue':160}}}).status_code==200
+    assert client.patch('/settings',headers=user,json={'appearance':{'options':{'hue':160}}}).status_code==403
     post=client.post('/posts',headers=user,json={'text':'Первая заметка'})
     assert post.status_code==201,post.text
     data=client.get('/rewards',headers=user).json()
+    assert next(i for i in data['items'] if i['code']=='badge_pen')['unlocked']
+    assert not next(i for i in data['items'] if i['code']=='sakura_frame')['unlocked']
+    seed_days(client,'perks_unlock',90)
+    data=client.get('/rewards',headers=user).json()
     pieces={i['code']:i for i in data['items'] if i.get('set_id')=='sakura'}
-    assert pieces['sakura_frame']['unlocked']
-    assert not pieces['sakura_profile']['unlocked'] and not pieces['sakura_name']['unlocked']
-    assert client.put('/rewards/selection',headers=user,json={'kind':'frame','code':'sakura_frame'}).status_code==200
-    assert client.put('/rewards/selection',headers=user,json={'kind':'profile','code':'sakura_profile'}).status_code==403
+    assert pieces['sakura_profile']['unlocked']
+    assert not pieces['sakura_frame']['unlocked'] and not pieces['sakura_name']['unlocked']
+    assert client.put('/rewards/selection',headers=user,json={'kind':'profile','code':'sakura_profile'}).status_code==200
+    assert client.put('/rewards/selection',headers=user,json={'kind':'frame','code':'sakura_frame'}).status_code==403
     async def check():
         async with SessionLocal() as db:
             u=await db.scalar(select(User).where(User.username=='perks_unlock'))
-            assert u.cosmetics=={'frame':'sakura_frame'}
+            assert u.cosmetics=={'profile':'sakura_profile'}
     client.portal.call(check)
 
 
@@ -75,6 +88,21 @@ def test_palette_names_and_features_keep_existing_codes(client,make_user):
     assert len(items)==6
     assert items['palette_rose']['name']=='Пикми'
     assert items['palette_rose']['motif']=='hearts' and items['palette_rose']['hue']==330
-    assert all(i['features'] and i['motif'] for i in items.values())
+    assert all(i.get('features') and i['motif'] for code,i in items.items() if code!='palette_amber')
+    assert items['palette_amber']['name']=='limited' and items['palette_amber']['description']==''
     for hue in (180,199,217,239,245):
         assert client.patch('/settings',headers=user,json={'appearance':{'options':{'hue':hue}}}).status_code==200
+
+
+
+def seed_days(client,username,n):
+    from datetime import timedelta
+    from app.models import ActivityDay
+    from app.services.activity import today
+    async def seed():
+        async with SessionLocal() as db:
+            uid=await db.scalar(select(User.id).where(User.username==username))
+            for day in range(1,n):
+                db.add(ActivityDay(user_id=uid,day=today()-timedelta(days=day)))
+            await db.commit()
+    client.portal.call(seed)

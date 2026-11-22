@@ -68,7 +68,8 @@ def test_comments_count_other_authors_and_distinct_threads(client,make_user):
         post=client.post('/posts',headers=author,json={'text':f'Обсуждение {n}'}).json()['id']
         client.post(f'/posts/{post}/comments',headers=reader,json={'text':f'Ответ {n}'})
     data=client.get('/achievements',headers=reader).json()
-    assert next(i for i in data['items'] if i['code']=='comment_threads')['unlocked']
+    thread=next(i for i in data['items'] if i['code']=='comment_threads')
+    assert thread['current']==3 and thread['target']==10 and not thread['unlocked']
 
 
 def test_opt_in_showcase_respects_privacy_and_ownership(client,make_user):
@@ -97,7 +98,9 @@ def test_legacy_collection_unlocks_corresponding_achievements_and_exports(client
     client.portal.call(seed)
     data=client.get('/achievements',headers=user).json()
     unlocked={i['code'] for i in data['items'] if i['unlocked']}
-    assert {'day_90','secret_beta','secret_helper'} <= unlocked
+    assert {'secret_beta','secret_helper'} <= unlocked
+    assert 'day_90' not in unlocked
+    assert next(i for i in client.get('/rewards',headers=user).json()['items'] if i['code']=='active_90')['unlocked']
     exported=client.get('/settings/export?scope=all',headers=user).json()
     assert any(a['code']=='secret_beta' for a in exported['achievements']['earned'])
     assert 'beta_founder' in json.dumps(exported['customization'])
