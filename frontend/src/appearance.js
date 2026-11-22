@@ -320,6 +320,23 @@ function applyArt() {
     delete el.dataset.deco;
     clear("--deco-a", "--deco-b");
   }
+  // Earned palettes are complete themes; explicit photo/wallpaper choices stay intact.
+  const palette=EXTRA_PALETTES.find(p=>p.hue===state.hue);
+  if(palette){
+    el.dataset.palette=palette.id;
+    el.style.setProperty("--palette-pattern",`url("/cosmetics/palette-${palette.motif}.svg")`);
+    el.style.setProperty("--palette-corner",`url("/cosmetics/palette-${palette.motif}-corner.svg")`);
+    el.style.setProperty("--palette-emblem",`url("/cosmetics/palette-${palette.motif}-emblem.svg")`);
+    if(state.deco){
+      const motif={hearts:"heart",stars:"star",clouds:"cloud",sun:"star",waves:"drop",leaves:"leaf"}[palette.motif];
+      const k={c:`hsl(${palette.hue} 75% ${isDark()?80:45}%)`,a:"0.9"};
+      el.dataset.deco="1";
+      el.style.setProperty("--deco-a",svgUri(64,24,icon(motif,2,2,-12,.65)+icon(motif,34,8,15,.4),k,1.4));
+      el.style.setProperty("--deco-b",svgUri(64,24,icon(motif,17,4,12,.55),k,1.4));
+    }
+  }else{
+    delete el.dataset.palette;clear("--palette-pattern","--palette-emblem","--palette-corner");
+  }
 }
 
 // Тема переключается отдельно (theme.js): перерисовываем узор под новую тему

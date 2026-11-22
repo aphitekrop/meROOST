@@ -271,7 +271,7 @@ export default function ProfilePage() {
 
   return (
     <>
-      <section className={`card cosmetic-profile-${profile.cosmetics?.profile || "none"}`}>
+      <section className={`card profile-card cosmetic-profile-${profile.cosmetics?.profile || "none"}`}>
         <div className={`profile-cover ${profile.cover_url ? "has-img" : ""}`}>
           {profile.cover_url && <CoverImage src={profile.cover_url} debug={isMe} />}
           {isMe && editing && <CoverEditor hasCover={!!profile.cover_url} onChanged={onCoverChanged} />}
@@ -285,7 +285,7 @@ export default function ProfilePage() {
             )}
             {isMe ? (
               !editing && (
-                <div className="row-gap">
+                <div className="row-gap profile-actions">
                   <button className="btn btn-soft" onClick={() => setEditing(true)}>
                     Редактировать
                   </button>
@@ -295,7 +295,7 @@ export default function ProfilePage() {
                 </div>
               )
             ) : (
-              <div className="row-gap">
+              <div className="row-gap profile-actions">
                 {profile.can_message && (
                   <button className="btn btn-soft" onClick={writeMessage} disabled={opening}>
                     <MessageIcon size={18} /> Написать
@@ -337,12 +337,11 @@ export default function ProfilePage() {
               )}
             </>
           ) : (
-            <>
+            <div className="profile-copy">
               <div className="profile-name">
                 <h1 className={personal ? "personal-name" : undefined}><UserName user={profile} name={(personal && mine.alias) || profile.display_name} /></h1>
                 <span className="muted"><UserName user={profile} name={`@${profile.username}`} /></span>
                 <ProfileInviteScore username={profile.username} />
-                {!profile.closed && <ProfileAchievementShowcase username={profile.username} own={isMe} />}
                 {personal && mine.alias && <span className="muted small personal-real">({profile.display_name})</span>}
                 {!isMe && (
                   <span className={`profile-status ${profile.online ? "online" : ""}`}>
@@ -359,7 +358,7 @@ export default function ProfilePage() {
               ) : (
                 <About username={profile.username} isMe={isMe} />
               )}
-            </>
+            </div>
           )}
 
           {!profile.closed && (
@@ -380,6 +379,7 @@ export default function ProfilePage() {
           )}
         </div>
       </section>
+      {!profile.closed && !editing && <ProfileAchievementShowcase username={profile.username} own={isMe} />}
 
       {noting && (
         <PersonalNoteModal

@@ -53,3 +53,28 @@ def test_simple_achievement_unlocks_next_color_and_one_set_piece(client,make_use
             u=await db.scalar(select(User).where(User.username=='perks_unlock'))
             assert u.cosmetics=={'frame':'sakura_frame'}
     client.portal.call(check)
+
+
+def test_original_themes_are_independent_three_piece_sets(client,make_user):
+    from app.services.rewards import BASE_SETS
+    user=make_user('perks_original_sets')
+    items=client.get('/rewards',headers=user).json()['items']
+    assert len(BASE_SETS)==4
+    for set_id,(name,codes) in BASE_SETS.items():
+        pieces=[i for i in items if i.get('set_id')==set_id]
+        assert {i['code'] for i in pieces}==set(codes)
+        assert {i['kind'] for i in pieces}=={'frame','profile','name'}
+        assert {i['set_name'] for i in pieces}=={name}
+        assert not any(i['unlocked'] for i in pieces)
+    assert next(i for i in items if i['code']=='beta_profile')['description']==''
+
+
+def test_palette_names_and_features_keep_existing_codes(client,make_user):
+    user=make_user('perks_theme_names')
+    items={i['code']:i for i in client.get('/rewards',headers=user).json()['items'] if i['kind']=='palette'}
+    assert len(items)==6
+    assert items['palette_rose']['name']=='Пикми'
+    assert items['palette_rose']['motif']=='hearts' and items['palette_rose']['hue']==330
+    assert all(i['features'] and i['motif'] for i in items.values())
+    for hue in (180,199,217,239,245):
+        assert client.patch('/settings',headers=user,json={'appearance':{'options':{'hue':hue}}}).status_code==200

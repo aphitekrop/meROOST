@@ -12,9 +12,9 @@ export default function Wardrobe({ data, me, busy, choose, requested }) {
   useEffect(()=>{if(requested){const item=data.items.find(i=>i.code===requested);if(item){setKind(item.kind);setPicked(item.code);}}},[requested]);
   const list=data.items.filter(i=>i.kind===kind);
   const selected=list.find(i=>i.code===picked)||list.find(i=>i.code===data.equipped[kind])||list[0];
-  const demo={...me,cosmetics:{...data.equipped,[kind]:selected?.code}};
-  if(wholeSet&&selected?.set_id)for(const type of ['frame','profile','name'])demo.cosmetics[type]=`${selected.set_id}_${type}`;
   const parts=selected?.set_id?data.items.filter(i=>i.set_id===selected.set_id):[];
+  const demo={...me,cosmetics:{...data.equipped,[kind]:selected?.code}};
+  if(wholeSet)for(const part of parts)demo.cosmetics[part.kind]=part.code;
   const applied=selected?.code===(kind==="palette"?data.palette:data.equipped[kind]);
   return <div className="wardrobe">
     <div ref={navRef} className="achievement-filter-pills" role="group" aria-label="Тип украшения">{groups.map(([id,label])=><button className={`btn btn-sm ${kind===id?"btn-primary":"btn-soft"}`} key={id} aria-pressed={kind===id} onClick={()=>{setKind(id);setPicked(null);setWholeSet(false);}}>{label}</button>)}</div>

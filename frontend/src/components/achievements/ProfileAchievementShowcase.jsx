@@ -2,9 +2,21 @@ import { useEffect,useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../../api.js";
 import AchievementMedal from "./AchievementMedal.jsx";
-export default function ProfileAchievementShowcase({ username,own }) {
-  const [items,setItems]=useState([]);
-  useEffect(()=>{let alive=true;setItems([]);api.profileAchievements(username).then(r=>alive&&setItems(r.items||[])).catch(()=>{});return()=>{alive=false;};},[username]);
-  if(!items.length)return own?<Link className="profile-showcase-link small" to="/settings/appearance/customization">Настроить витрину достижений</Link>:null;
-  return <div className="profile-achievement-showcase" aria-label="Витрина достижений"><div>{items.map(item=><span className="profile-achievement" title={`${item.name}: ${item.description}`} key={item.code}><AchievementMedal item={item} size={36}/><span>{item.name}</span></span>)}</div>{own&&<Link className="small" to="/settings/appearance/customization">Изменить витрину</Link>}</div>;
+export default function ProfileAchievementShowcase({username,own}){
+  const [items,setItems]=useState([]),[loaded,setLoaded]=useState(false);
+  useEffect(()=>{
+    let alive=true;setItems([]);setLoaded(false);
+    api.profileAchievements(username).then(r=>{if(alive){setItems(r.items||[]);setLoaded(true);}}).catch(()=>{if(alive)setLoaded(true);});
+    return()=>{alive=false;};
+  },[username]);
+  if(!loaded||(!items.length&&!own))return null;
+  return <section className="card profile-achievement-showcase" aria-label="Витрина достижений">
+    <div className="achievement-section-title"><h3>Достижения</h3>{own&&<Link className="small" to="/settings/appearance/customization">{items.length?"Изменить витрину":"Выбрать достижения"}</Link>}</div>
+    <div className="profile-trophy-grid">{Array.from({length:3},(_,n)=>{
+      const item=items[n];
+      return <div className="profile-trophy" key={item?.code||`empty-${n}`}>
+        {item?<><span className={`profile-trophy-art rarity-${item.rarity}`} title={`${item.name}: ${item.description}`}><AchievementMedal item={item} size={68}/></span><strong>{item.name}</strong></>:<>{own?<Link className="profile-trophy-art empty" to="/settings/appearance/customization" aria-label={`Выбрать достижение ${n+1}`}><span aria-hidden="true">＋</span></Link>:<span className="profile-trophy-art empty" aria-hidden="true">✧</span>}<span className="muted small">{own?"Выбрать":"Свободно"}</span></>}
+      </div>;
+    })}</div>
+  </section>;
 }

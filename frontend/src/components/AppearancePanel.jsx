@@ -115,13 +115,13 @@ export default function AppearancePanel() {
         </div>
         <div className="ap-earned-colors"><span className="switch-label">Цвета за достижения</span><div className="ap-swatches">{EXTRA_PALETTES.map(s=>{
           const unlocked=palettes.includes(s.id)||me?.role==="admin";
-          return <button key={s.id} type="button" className={`ap-scheme ${app.hue===s.hue?"active":""}`} disabled={!unlocked} aria-label={`${s.label}${unlocked?"":" · Закрыто"}`} title={unlocked?s.label:"Откройте цвет в достижениях"} onClick={()=>app.set({hue:s.hue})}><i style={{background:`hsl(${s.hue} 85% 55%)`}}/>{s.label}{!unlocked&&<small>Закрыто</small>}</button>;
-        })}</div><Link className="small" to="/settings/appearance/customization">Открыть достижения</Link></div>
-        {app.hue>=HUE_MIN&&app.hue<=HUE_MAX&&<div className="choice-row ap-row">
-          <span className="switch-label">Свой голубой оттенок</span>
+          return <button key={s.id} type="button" className={`ap-scheme ${app.hue===s.hue?"active":""}`} disabled={!unlocked} aria-label={`${s.label}${unlocked?"":" · Закрыто"}`} title={unlocked?`${s.label}: ${s.features}`:"Откройте цвет в достижениях"} onClick={()=>app.set({hue:s.hue})}><i style={{background:`hsl(${s.hue} 85% 55%)`}}/>{s.label}{!unlocked&&<small>Закрыто</small>}</button>;
+        })}</div>{EXTRA_PALETTES.find(s=>s.hue===app.hue)&&<p className="muted small ap-palette-feature" aria-live="polite">{EXTRA_PALETTES.find(s=>s.hue===app.hue).features}</p>}<Link className="small" to="/settings/appearance/customization">Открыть достижения</Link></div>
+        <div className="choice-row ap-row">
+          <span className="switch-label">Плавный оттенок голубой гаммы</span>
           <input className="ap-range ap-hue" type="range" min={HUE_MIN} max={HUE_MAX} value={Math.min(HUE_MAX,Math.max(HUE_MIN,app.hue))}
             aria-label="Оттенок" onChange={(e) => app.set({ hue: Number(e.target.value) })} />
-        </div>}
+        </div>
         <Row label="Что красить" hint="Выбранный цвет интерфейса">
           <Segmented options={YES_NO("Весь интерфейс", "Только акценты")} value={app.tintApp}
             onChange={(v) => app.set({ tintApp: v })} />
