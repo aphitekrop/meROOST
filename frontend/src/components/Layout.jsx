@@ -1,3 +1,4 @@
+import InviteCopyButton from "./InviteCopyButton.jsx";
 import AchievementWatcher from "./achievements/AchievementWatcher.jsx";
 import { GAMES_ENABLED } from "../features.js";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -183,9 +184,9 @@ function AccountMenu({ me, isModerator, reports, onLogout }) {
           <Link to={`/u/${me.username}`} role="menuitem">
             <UserIcon size={19} /> Профиль
           </Link>
-          <Link to="/friends" role="menuitem">
+          <div className="friends-menu-entry"><Link to="/friends" role="menuitem">
             <HeartHandIcon size={19} /> Друзья и подписчики
-          </Link>
+          </Link><InviteCopyButton /></div>
           <Link to="/communities" role="menuitem">
             <UsersIcon size={19} /> Группы
           </Link>
@@ -313,9 +314,9 @@ export default function Layout() {
           <NavLink to={`/u/${me.username}`} className="nav-extra">
             <span className="nav-icon"><UserIcon /></span><span className="nav-label">Профиль</span>
           </NavLink>
-          <NavLink to="/friends" className="nav-extra">
+          <div className="nav-extra friends-nav-entry"><NavLink to="/friends">
             <span className="nav-icon"><HeartHandIcon /></span><span className="nav-label">Друзья</span>
-          </NavLink>
+          </NavLink><InviteCopyButton /></div>
           {isModerator && (
             <NavLink to="/moderation" className="nav-extra">
               <span className="nav-icon">

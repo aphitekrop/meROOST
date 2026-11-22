@@ -1,3 +1,4 @@
+import CosmeticSets from "./achievements/CosmeticSets.jsx";
 import { setAppearance } from "../appearance.js";
 import { useEffect, useState } from "react";
 import { api } from "../api.js";
@@ -30,24 +31,18 @@ export default function CustomizationPanel() {
   async function choose(kind,code) {
     await run(async()=>{const result=await api.selectReward({kind,code});setMe(old=>({...old,cosmetics:result.equipped}));if(result.appearance){setAppearance({hue:result.appearance.options.hue});setSettings(old=>({...old,appearance:result.appearance}));}});
   }
-  async function copyInvite() {
-    try {if(!navigator.clipboard)throw new Error();await navigator.clipboard.writeText(invite);toast("Ссылка скопирована");}
-    catch {toast("Выделите и скопируйте ссылку");}
-  }
   if(!data||!journal)return <div className="card achievement-loading">{error||"Открываем коллекцию…"}{error&&<button className="btn" onClick={load}>Повторить</button>}</div>;
-  const invite=`${window.location.origin}/register?invite=${encodeURIComponent(data.invite_code)}`;
   const tools=data.can_moderator_badge||me.role==="admin";
   return <div className="customization-panel achievement-hub">
     <header className="achievement-hub-header"><div><h2>Ваша коллекция</h2><p className="muted small">Открывайте достижения, выбирайте украшения, собирайте своих.</p></div><button className="link-btn" disabled={busy} onClick={()=>run(async()=>{})} aria-label="Обновить достижения">↻</button></header>
-    <nav className="collection-tabs" data-tools={tools?"true":"false"} style={{"--collection-count":tools?4:3}} aria-label="Разделы коллекции">{[["achievements","Достижения"],["wardrobe","Гардероб"],["invites","Приглашения"],...(tools?[["tools",me.role==="admin"?"Управление":"Модерация"]]:[])].map(([id,label])=><button key={id} className={view===id?"active":""} aria-current={view===id?"page":undefined} onClick={()=>setView(id)}>{label}</button>)}</nav>
+    <nav className="collection-tabs" data-tools={tools?"true":"false"} style={{"--collection-count":tools?5:4}} aria-label="Разделы коллекции">{[["achievements","Достижения"],["wardrobe","Гардероб"],["sets","Наборы"],["invites","Прогресс"],...(tools?[["tools",me.role==="admin"?"Управление":"Модерация"]]:[])].map(([id,label])=><button key={id} className={view===id?"active":""} aria-current={view===id?"page":undefined} onClick={()=>setView(id)}>{label}</button>)}</nav>
     {error&&<p className="error" role="alert">{error}</p>}
     {view==="achievements"&&<AchievementJournal journal={journal} rewards={data} busy={busy} onPin={codes=>run(()=>api.achievementShowcase(codes))} onWardrobe={code=>{setRequested(code);setView("wardrobe");}}/>}
     {view==="wardrobe"&&<Wardrobe data={data} me={me} busy={busy} choose={choose} requested={requested}/>}
+    {view==="sets"&&<CosmeticSets data={data} me={me}/>}
     {view==="invites"&&<>
     <section className="card reward-invites">
       <h3>Приглашения</h3>
-      <label>Ваша ссылка<input className="input" value={invite} readOnly onFocus={e => e.target.select()} /></label>
-      <button className="btn btn-soft" onClick={copyInvite}>Копировать ссылку</button>
       <p><strong>{data.progress.score}</strong> очков · напрямую: {data.progress.direct} · второй круг: {data.progress.second}</p>
       <p className="muted small">Регистрация по вашей ссылке: +1. Приглашение этим участником: +0,5. Дальнейшая цепочка не считается. Повторный вход существующего аккаунта очков не даёт.</p>
       <label className="reward-check"><input type="checkbox" checked={data.show_invite_score} disabled={busy} onChange={e => run(() => api.rewardVisibility(e.target.checked))} />Показывать очки в открытом профиле</label>

@@ -4467,3 +4467,33 @@ html.scroll-locked body { overflow: hidden !important; overscroll-behavior: none
   .profile-card .profile-actions { flex: 1 1 100%; justify-content: flex-end; }
   .profile-card .profile-actions > .btn { padding-inline: 10px; }
 }
+
+.friends-invite-heading,.profile-friends-invite,.friends-menu-entry,.friends-nav-entry { display:flex;align-items:center;gap:8px;min-width:0; }
+.friends-invite-heading { justify-content:space-between;margin-bottom:12px; }
+.profile-friends-invite { margin-top:14px;justify-content:flex-end; }
+.invite-copy { width:36px;height:36px;min-width:36px;padding:0;flex:none; }
+.friends-menu-entry>a { flex:1;min-width:0; }
+.friends-nav-entry>a { display:flex;align-items:center;gap:8px;min-width:0;flex:1; }
+.friends-nav-entry .invite-copy { margin-right:4px; }
+.base-color-options { display:flex;gap:8px;flex-wrap:wrap; }
+.profile-base-picker { padding-block:12px;border-bottom:1px solid var(--border);margin-bottom:12px; }
+.profile-base-swatch { border:2px solid transparent;color:var(--base-ink,var(--text));background:var(--base-fill,var(--surface-soft)); }
+.profile-base-swatch[aria-pressed="true"] { border-color:var(--text);box-shadow:0 0 0 2px var(--surface); }
+.profile-base-sky { --base-fill:light-dark(#d8ecff,#172d46);--base-ink:light-dark(#163653,#e9f4ff); }
+.profile-base-lavender { --base-fill:light-dark(#ece2ff,#302448);--base-ink:light-dark(#37234c,#f3eaff); }
+.profile-base-mint { --base-fill:light-dark(#d5f4e8,#173b32);--base-ink:light-dark(#153e31,#e1fff2); }
+.profile-base-peach { --base-fill:light-dark(#ffe3cf,#493027);--base-ink:light-dark(#4a2c20,#fff0e4); }
+.profile-base-slate { --base-fill:light-dark(#e3e8ee,#252e38);--base-ink:light-dark(#263544,#edf3fa); }
+.profile-base-rose { --base-fill:light-dark(#f9e1eb,#412637);--base-ink:light-dark(#482337,#ffeaf4); }
+.profile-card.cosmetic-profile-none[class*="profile-base-"]:not(.profile-base-none) { background:var(--base-fill);color:var(--base-ink);--text:var(--base-ink);--text-muted:var(--base-ink);--link:var(--base-ink);--profile-ink:var(--base-ink);--profile-muted:var(--base-ink);--profile-panel:var(--base-fill);--profile-button:var(--base-ink);--profile-button-ink:var(--base-fill); }
+.set-profile-preview { margin-top:16px;overflow:hidden; }
+.set-profile-preview .profile-cover { height:100px; }
+.set-profile-preview .profile-top { margin-top:-36px; }
+.set-parts { padding:14px;display:grid;gap:12px; }
+.set-parts>div { display:grid;gap:4px; }
+.collection-tabs { grid-template-columns:repeat(auto-fit,minmax(105px,1fr)); }
+
+.account-dropdown .friends-menu-entry { padding-right:8px; }
+.account-dropdown .friends-menu-entry>a { display:flex;align-items:center;gap:12px;padding:11px 12px;color:var(--text);font-size:.9375rem;border-radius:var(--radius-sm); }
+.account-dropdown .friends-menu-entry>a:hover { background:var(--primary-softer);text-decoration:none; }
+.account-dropdown .friends-menu-entry>a svg { flex:none;color:var(--primary); }

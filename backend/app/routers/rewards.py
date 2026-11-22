@@ -12,7 +12,7 @@ router = APIRouter(prefix="/rewards", tags=["Награды"])
 
 
 class Selection(BaseModel):
-    kind: Literal["frame", "profile", "name", "badge", "badge_color", "moderator", "palette"]
+    kind: Literal["frame", "profile", "name", "badge", "badge_color", "moderator", "palette", "profile_base"]
     code: str | None = Field(default=None, max_length=40)
 
 
@@ -51,7 +51,10 @@ async def choose(data: Selection, db: DB, me: CurrentUser):
     item = None
     owned = True
     if data.code is not None:
-        if data.kind == "moderator":
+        if data.kind == "profile_base":
+            if data.code not in ("sky", "lavender", "mint", "peach", "slate", "rose"):
+                raise HTTPException(422, "Неизвестная базовая заливка")
+        elif data.kind == "moderator":
             if data.code != "shield" or me.role not in ("moderator", "admin"):
                 raise HTTPException(403, "Этот знак доступен только модератору")
         elif data.kind == "badge_color":

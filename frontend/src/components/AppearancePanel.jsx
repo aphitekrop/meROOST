@@ -1,3 +1,4 @@
+import ProfileBasePicker from "./ProfileBasePicker.jsx";
 import { api } from "../api.js";
 import { useAuth } from "../auth.jsx";
 import { EXTRA_PALETTES } from "../cosmeticCatalog.js";
@@ -89,6 +90,7 @@ export default function AppearancePanel() {
   return (
     <div className="card settings-section">
       <h3>Оформление</h3>
+      <ProfileBasePicker />
       <p className="settings-hint muted">Сохраняется в аккаунте и применяется на ваших устройствах.</p>
 
       <div className="ap-preview" aria-hidden="true">

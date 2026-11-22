@@ -1,3 +1,4 @@
+import { inviteHref } from "../invites.js";
 import AuthLanguage from "../components/AuthLanguage.jsx";
 import { useState } from "react";
 import { Link } from "react-router-dom";
@@ -80,7 +81,7 @@ export default function LoginPage() {
         </form>
         <GoogleButton clientId={config?.google_client_id} onCredential={google} />
         <div className="auth-foot">
-          {t("Нет аккаунта?", "New to Roost?")} <Link to="/register">{t("Зарегистрироваться", "Create an account")}</Link>
+          {t("Нет аккаунта?", "New to Roost?")} <Link to={inviteHref("/register")}>{t("Зарегистрироваться", "Create an account")}</Link>
         </div>
         <p className="small"><Link to="/help/errors">Ошибки и помощь</Link> · <Link to="/terms">Правила</Link> · <Link to="/legal-contact">Обращения и жалобы</Link></p>
       </div>

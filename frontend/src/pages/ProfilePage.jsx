@@ -1,3 +1,4 @@
+import InviteCopyButton from "../components/InviteCopyButton.jsx";
 import ProfileAchievementShowcase from "../components/achievements/ProfileAchievementShowcase.jsx";
 import ProfileInviteScore from "../components/ProfileInviteScore.jsx";
 import Wall from "../components/Wall.jsx";
@@ -271,7 +272,7 @@ export default function ProfilePage() {
 
   return (
     <>
-      <section className={`card profile-card cosmetic-profile-${profile.cosmetics?.profile || "none"}`}>
+      <section className={`card profile-card cosmetic-profile-${profile.cosmetics?.profile || "none"} profile-base-${profile.cosmetics?.profile_base || "none"}`}>
         <div className={`profile-cover ${profile.cover_url ? "has-img" : ""}`}>
           {profile.cover_url && <CoverImage src={profile.cover_url} debug={isMe} />}
           {isMe && editing && <CoverEditor hasCover={!!profile.cover_url} onChanged={onCoverChanged} />}
@@ -362,6 +363,7 @@ export default function ProfilePage() {
             </div>
           )}
 
+          {isMe && <div className="profile-friends-invite"><Link to="/friends">Друзья</Link><InviteCopyButton /></div>}
           {!profile.closed && (
           <div className="stats">
             <div className="stat">

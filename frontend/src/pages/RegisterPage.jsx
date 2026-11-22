@@ -1,3 +1,4 @@
+import { inviteHref } from "../invites.js";
 import { registrationInvite } from "../invites.js";
 import RegistrationRules from "../components/RegistrationRules.jsx";
 import UsernameAvailability, { useUsernameAvailability } from "../components/UsernameAvailability.jsx";
@@ -178,7 +179,7 @@ export default function RegisterPage() {
           </>
         )}
         <div className="auth-foot">
-          {t("Уже есть аккаунт?", "Already have an account?")} <Link to="/login">{t("Войти", "Sign in")}</Link>
+          {t("Уже есть аккаунт?", "Already have an account?")} <Link to={inviteHref("/login")}>{t("Войти", "Sign in")}</Link>
         </div>
       </div>
     </div>

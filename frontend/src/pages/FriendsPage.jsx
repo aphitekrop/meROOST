@@ -1,3 +1,4 @@
+import InviteCopyButton from "../components/InviteCopyButton.jsx";
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { api } from "../api.js";
@@ -157,6 +158,7 @@ export default function FriendsPage() {
 
   return (
     <>
+      <div className="friends-invite-heading"><h2>Друзья</h2><InviteCopyButton /></div>
       <div className="tabs card friends-tabs" role="tablist">
         {TABS.map((t) => (
           <button
