@@ -12,7 +12,7 @@ router=APIRouter(prefix="/games",tags=["Игры"])
 
 class ResultIn(BaseModel):
     run_id: UUID
-    game: Literal["mines","sudoku","solitaire"]
+    game: Literal["mines","sudoku","solitaire","snake","2048","water"]
     outcome: Literal["won","lost"]
     moves: int=Field(ge=1,le=1000000)
 

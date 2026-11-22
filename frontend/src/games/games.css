@@ -158,3 +158,22 @@
 @container game-style (max-width: 7em) {
   .game-style-switch > button { grid-column: 1 / -1; }
 }
+
+.games-catalog { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.games-expansion-note { text-align:center;padding:12px 4px; }
+.game-direction-pad { display:grid;grid-template-columns:repeat(3,48px);gap:6px;align-self:center; }
+.game-direction-pad .btn { font-size:24px;min-height:44px;padding:4px; }
+.direction-up { grid-column:2; }.direction-left { grid-column:1;grid-row:2; }.direction-down{grid-column:2;grid-row:2;}.direction-right{grid-column:3;grid-row:2;}
+.snake-board { width:320px;height:320px;display:grid;grid-template-columns:repeat(16,1fr);grid-template-rows:repeat(16,1fr);background:var(--surface-soft);border:3px solid var(--border-strong);border-radius:8px;padding:3px;gap:1px;touch-action:none;box-sizing:border-box; }
+.snake-board>span { border-radius:3px; }.snake-board .snake-part{background:var(--primary);}.snake-board .snake-head{background:var(--primary-strong);box-shadow:inset 0 0 0 2px var(--text);}.snake-board .snake-food{background:#f4658e;border-radius:50%;box-shadow:inset 2px 2px #fff7;}
+.tiles2048-board { width:320px;height:320px;box-sizing:border-box;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));padding:8px;gap:8px;background:var(--border-strong);border-radius:12px;touch-action:none; }
+.tile2048 { display:grid;place-items:center;min-width:0;border-radius:7px;background:var(--surface-soft);color:var(--text);font-size:25px;font-weight:800;font-variant-numeric:tabular-nums; }
+.tile2048-2{background:#eee4da;color:#65584c}.tile2048-4{background:#ede0c8;color:#65584c}.tile2048-8{background:#f2b179;color:#33251a}.tile2048-16{background:#f59563;color:#33221a}.tile2048-32{background:#f67c5f;color:#321a1a}.tile2048-64{background:#ec6242;color:#fff}.tile2048-128{background:#e9ce72;color:#3f3214}.tile2048-256{background:#edcc61;color:#3f3214}.tile2048-512{background:#e9c44d;color:#3f3214}.tile2048-1024{background:#e6b62e;color:#352607;font-size:22px}.tile2048-2048{background:#f6d238;color:#352607;font-size:22px;box-shadow:0 0 12px #f6d23888}
+.water-board { display:grid;grid-template-columns:repeat(5,54px);gap:16px 12px;padding:12px 8px;width:340px;box-sizing:border-box; }
+.water-tube { display:flex;flex-direction:column;align-items:center;gap:6px;background:transparent;border:2px solid transparent;border-radius:10px;padding:5px;color:var(--text);cursor:pointer;font:inherit;font-size:13px; }
+.water-tube.is-selected { border-color:var(--primary);background:var(--primary-softer);transform:translateY(-5px); }
+.water-tube:focus-visible{outline:2px solid var(--primary);outline-offset:2px}.water-glass { display:flex;flex-direction:column;box-sizing:border-box;width:38px;height:124px;border:2px solid var(--text-muted);border-top:0;border-radius:0 0 16px 16px;overflow:hidden;background:var(--surface-soft); }
+.water-unit { flex:1;display:grid;place-items:center;font-size:11px;color:#17212e;min-height:0; }.water-unit small{background:#fff9;border-radius:50%;width:16px;height:16px;display:grid;place-items:center;}
+.water-color-0{background:#f479bb}.water-color-1{background:#72d5e8}.water-color-2{background:#b1e36c}.water-color-3{background:#f2cf58}.water-color-4{background:#af8ce7}.water-color-5{background:#f4a363}.water-color-6{background:#5fd0b2}.water-color-7{background:#f37973}
+[data-game-theme="classic"] .snake-board{background:#172c19;border-color:#849b68}[data-game-theme="classic"] .snake-board .snake-part{background:#a9d77e}[data-game-theme="classic"] .snake-board .snake-head{background:#d6efab;box-shadow:inset 0 0 0 2px #486131}[data-game-theme="classic"] .tiles2048-board{background:#bbada0}[data-game-theme="classic"] .tile2048-0{background:#cdc1b4}[data-game-theme="classic"] .water-glass{border-color:#52657c;background:#e8eef4}
+@media(max-width:640px){.games-catalog{grid-template-columns:repeat(2,minmax(0,1fr))}}

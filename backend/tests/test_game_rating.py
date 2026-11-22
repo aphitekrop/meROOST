@@ -11,12 +11,12 @@ def test_personal_rating_is_idempotent_and_private(client,make_user):
     assert client.post('/games/results',headers=user,json={**body,'outcome':'lost'}).status_code==409
     assert client.get('/games/rating',headers=peer).json()['score']==0
     assert client.get('/games/rating').status_code==401
-    for game in ('sudoku','solitaire'):
+    for game in ('sudoku','solitaire','snake','2048','water'):
         assert client.post('/games/results',headers=user,json={**body,'run_id':str(uuid4()),'game':game}).status_code==200
     client.post('/games/results',headers=user,json={**body,'run_id':str(uuid4()),'outcome':'lost'})
-    assert client.get('/games/rating',headers=user).json()==dict(score=300,played=4,wins=3,points_per_win=100)
+    assert client.get('/games/rating',headers=user).json()==dict(score=600,played=7,wins=6,points_per_win=100)
     assert client.post('/games/results',headers=user,json={**body,'game':'unknown'}).status_code==422
     assert client.post('/games/results',headers=user,json={**body,'run_id':'invalid'}).status_code==422
     exported=client.get('/settings/export?scope=all',headers=user).json()
-    assert len(exported['game_results'])==4
+    assert len(exported['game_results'])==7
     assert 'game_results' not in client.get('/settings/export?scope=public',headers=user).json()

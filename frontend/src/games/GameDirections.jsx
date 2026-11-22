@@ -1,0 +1,7 @@
+import { useEffect,useRef } from 'react';
+export function useGameDirections(onDirection){
+ const handler=useRef(onDirection),points=useRef(new Map()),multiple=useRef(false);handler.current=onDirection;
+ useEffect(()=>{function key(e){const direction={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right'}[e.key];if(!direction||e.ctrlKey||e.metaKey||e.altKey||e.target.closest?.('input,select,textarea'))return;e.preventDefault();handler.current(direction);}window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key);},[]);
+ return {onPointerDown:e=>{points.current.set(e.pointerId,[e.clientX,e.clientY]);if(points.current.size>1)multiple.current=true;},onPointerUp:e=>{const start=points.current.get(e.pointerId);points.current.delete(e.pointerId);if(start&&!multiple.current){const dx=e.clientX-start[0],dy=e.clientY-start[1];if(Math.max(Math.abs(dx),Math.abs(dy))>24)handler.current(Math.abs(dx)>Math.abs(dy)?dx>0?'right':'left':dy>0?'down':'up');}if(!points.current.size)multiple.current=false;},onPointerCancel:e=>{points.current.delete(e.pointerId);multiple.current=points.current.size>0;}};
+}
+export default function GameDirections({onDirection}){return <div className="game-direction-pad" role="group" aria-label="Управление стрелками">{[['up','↑','Вверх'],['left','←','Влево'],['down','↓','Вниз'],['right','→','Вправо']].map(([id,mark,label])=><button key={id} className={`btn btn-soft direction-${id}`} aria-label={label} onClick={()=>onDirection(id)}>{mark}</button>)}</div>;}

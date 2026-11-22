@@ -3,6 +3,10 @@ export default function GameArtwork({ game, className = '' }) {
   const frame = <rect x="1" y="1" width="94" height="94" rx="5" fill={game === 'solitaire' ? '#28733f' : game === 'mines' ? '#bdbdbd' : '#f9fbff'} stroke={game === 'solitaire' ? '#1b542e' : '#b8c5d5'} strokeWidth="2" />;
   return <svg className={`game-app-icon ${className}`} data-game-icon={game} viewBox="0 0 96 96" width="96" height="96" fill="none" aria-hidden="true" focusable="false">
     {frame}
+    {game === 'snake' && <><rect x="7" y="7" width="82" height="82" rx="4" fill="#173b24"/><path d="M22 65h29V44H31V25h31" stroke="#9de87a" strokeWidth="12" strokeLinejoin="round" strokeLinecap="round"/><circle cx="65" cy="25" r="8" fill="#b5f594"/><circle cx="68" cy="22" r="2" fill="#10291a"/><circle cx="71" cy="68" r="7" fill="#ef5b6c"/><path d="m71 59 4-5" stroke="#9ad37d" strokeWidth="3"/></>}
+    {game === '2048' && <><rect x="7" y="7" width="82" height="82" rx="5" fill="#bbada0"/>{[[12,12,'2','#eee4da'],[50,12,'4','#ede0c8'],[12,50,'8','#f2b179'],[50,50,'16','#f59563']].map(([x,y,n,c])=><g key={n}><rect x={x} y={y} width="34" height="34" rx="3" fill={c}/><text x={x+17} y={y+24} fontSize="21" fontFamily="Arial,sans-serif" fontWeight="bold" fill="#6d5746" textAnchor="middle">{n}</text></g>)}</>}
+    {game === 'water' && <><rect x="7" y="7" width="82" height="82" rx="5" fill="#18263f"/>{[18,41,64].map((x,i)=><g key={x}>{['#f479bb','#72d5e8','#b1e36c'].map((c,j)=><rect key={c} x={x+2} y={32+j*13} width="14" height="13" fill={['#f479bb','#72d5e8','#b1e36c'][(i+j)%3]}/>)}<path d={`M${x} 22v47q0 8 9 8t9-8V22M${x-1} 22h20`} stroke="#dfebff" strokeWidth="2"/></g>)}</>}
+
     {game === 'mines' && <>
       {[0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => {
         const x = 9 + i % 3 * 26, y = 9 + Math.floor(i / 3) * 26;

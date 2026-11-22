@@ -1,3 +1,6 @@
+import SnakeGame from "../games/SnakeGame.jsx";
+import Game2048 from "../games/Game2048.jsx";
+import WaterGame from "../games/WaterGame.jsx";
 import GameRating from "../games/GameRating.jsx";
 import { useLayoutEffect, useRef } from 'react';
 import GameArtwork from '../games/GameArtwork.jsx';
@@ -12,6 +15,9 @@ import SolitaireGame from '../games/SolitaireGame.jsx';
 import '../games/games.css';
 
 const GAMES = {
+  snake: { title:"Змейка", description:"Десять яблок — и победа", component:SnakeGame },
+  "2048": { title:"2048", description:"Складывайте одинаковые числа", component:Game2048 },
+  water: { title:"Колбы", description:"Перелейте и соберите цвета", component:WaterGame },
   mines: { title: 'Сапёр', description: 'Мины, числа и немного осторожности', component: MinesGame },
   sudoku: { title: 'Судоку', description: 'Девять цифр — одно решение', component: SudokuGame },
   solitaire: { title: 'Косынка', description: 'Классика по одной или три карты', component: SolitaireGame },
@@ -38,10 +44,11 @@ export default function GamesPage() {
   if (!chosen) return <section className="games-page" data-game-theme={view.theme}>
     <header className="games-heading"><div className="games-heading-copy"><span className="games-heading-icon"><GameIcon size={26} /></span><div><h1>Игры</h1><p className="muted">Небольшой перерыв в ленте</p></div></div><GameThemeSwitch theme={view.theme} onChange={setTheme} /></header>
     <GameRating me={me} />
-    <div className="games-catalog">{Object.entries(GAMES).map(([key, game]) => <Link to={`/games/${key}`} key={key} aria-label={game.title} className={`card game-tile game-tile-${key}`}>
+    <div className="games-catalog">{['mines','sudoku','solitaire','snake','2048','water'].map(key => { const game=GAMES[key]; return <Link to={`/games/${key}`} key={key} aria-label={game.title} className={`card game-tile game-tile-${key}`}>
       <GameArtwork game={key} /><div className="game-tile-copy"><h2>{game.title}</h2><p>{game.description}</p></div>
-    </Link>)}</div>
+    </Link>; })}</div>
     <p className="muted small games-save-note">Партии сохраняются на этом устройстве. Можно вернуться к ним позже.</p>
+    <p className="muted small games-expansion-note">Игры будут пополнятся по требованиям пользователей и возможностям разработчика</p>
   </section>;
   const Game = chosen.component;
   return <GameView.Provider value={{ zoom, setZoom }}>
