@@ -286,13 +286,14 @@ export default function ProfilePage() {
             )}
             {isMe ? (
               !editing && (
-                <div className="row-gap profile-actions">
+                <div className="row-gap profile-actions profile-owner-actions">
                   <button className="btn btn-soft" onClick={() => setEditing(true)}>
                     Редактировать
                   </button>
                   <Link className="btn btn-soft icon-btn btn-round" to="/settings" title="Настройки" aria-label="Настройки">
                     <SettingsIcon size={18} />
                   </Link>
+                  <div className="profile-friends-invite"><Link to="/friends" className="profile-friends-link">Друзья</Link><InviteCopyButton /></div>
                 </div>
               )
             ) : (
@@ -363,7 +364,7 @@ export default function ProfilePage() {
             </div>
           )}
 
-          {isMe && <div className="profile-friends-invite"><Link to="/friends">Друзья</Link><InviteCopyButton /></div>}
+
           {!profile.closed && (
           <div className="stats">
             <div className="stat">

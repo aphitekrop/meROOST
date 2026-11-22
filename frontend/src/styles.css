@@ -4600,3 +4600,8 @@ html.scroll-locked body { overflow: hidden !important; overscroll-behavior: none
 @media(max-width:400px){.contest-ranks>li{gap:8px;padding:14px 9px}.contest-person{gap:9px}.contest-display-name{font-size:1rem}.contest-points>b{font-size:1.2rem}}
 
 .collection-tabs[data-tools] { grid-template-columns:repeat(2,minmax(0,1fr)); }
+
+.profile-card .profile-owner-actions { display:grid;grid-template-columns:minmax(0,1fr) 40px;align-items:center;column-gap:6px;row-gap:4px; }
+.profile-owner-actions .profile-friends-invite { grid-column:1/-1;justify-content:flex-end;gap:8px;margin:0; }
+.profile-friends-link { font-size:.8125rem;line-height:1.3;padding:6px 0;color:var(--profile-link,var(--link)); }
+.profile-owner-actions .profile-friends-invite .invite-copy { width:40px;min-width:40px;height:36px;min-height:36px;padding:0; }
