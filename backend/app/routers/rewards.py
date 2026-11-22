@@ -12,7 +12,7 @@ router = APIRouter(prefix="/rewards", tags=["Награды"])
 
 
 class Selection(BaseModel):
-    kind: Literal["frame", "profile", "name", "badge", "badge_color", "moderator"]
+    kind: Literal["frame", "profile", "name", "badge", "badge_color", "moderator", "palette"]
     code: str | None = Field(default=None, max_length=40)
 
 
@@ -29,13 +29,19 @@ class GrantIn(BaseModel):
 @router.get("")
 async def mine(db: DB, me: CurrentUser):
     numbers, items = await inventory(db, me, force=True)
+    from app.services.achievement_catalog import CATALOG as ACHIEVEMENTS
+    for item in items:
+        source=next((a for a in ACHIEVEMENTS if not a['secret'] and item['code'] in a['rewards']),None)
+        if source:
+            item['achievement']={key:source[key] for key in ('code','name','description')}
     # One stable code per account, generated atomically; never rotate during concurrent tabs.
     if not me.invite_code:
         await db.execute(update(User).where(User.id == me.id, User.invite_code.is_(None)).values(invite_code=secrets.token_urlsafe(18)))
         await db.commit()
         await db.refresh(me)
     control = await db.get(RewardControl, 1)
-    return dict(items=items, equipped=me.public_cosmetics or {}, progress=numbers, badge_colors=BADGE_COLORS, can_moderator_badge=me.role in ("moderator", "admin"), activity_start=ACTIVITY_START.isoformat(),
+    from app.services.palettes import selected_palette
+    return dict(palette=selected_palette(me), items=items, equipped=me.public_cosmetics or {}, progress=numbers, badge_colors=BADGE_COLORS, can_moderator_badge=me.role in ("moderator", "admin"), activity_start=ACTIVITY_START.isoformat(),
                 invite_code=me.invite_code, show_invite_score=me.show_invite_score,
                 beta_closed=bool(control and control.beta_closed))
 
@@ -62,6 +68,18 @@ async def choose(data: Selection, db: DB, me: CurrentUser):
             owned = item["unlocked"]
             if not owned and me.role != "admin":
                 raise HTTPException(403, "Эта награда пока недоступна")
+    if data.kind == 'palette':
+        await db.execute(update(User).where(User.id==me.id).values(id=me.id))
+        await db.refresh(me)
+        appearance=dict(me.appearance or {})
+        options=dict(appearance.get('options') or {})
+        options['hue']=item['hue'] if item else 211
+        appearance['options']=options
+        me.appearance=appearance
+        await db.commit()
+        from app.realtime import manager
+        await manager.send_to_user(me.id,dict(type='appearance_updated',theme=me.theme,appearance=appearance))
+        return dict(equipped=me.public_cosmetics or {},appearance=appearance)
     # Preserve selections from another tab; serialize changes before reading JSON.
     await db.execute(update(User).where(User.id == me.id).values(id=me.id))
     await db.refresh(me)

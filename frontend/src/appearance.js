@@ -1,3 +1,4 @@
+import { EXTRA_PALETTES } from "./cosmeticCatalog.js";
 // Кастомизация внешнего вида: цвет приложения, стиль-оформление, шрифт, размер текста,
 // пузыри сообщений, углы, плотность, фон чатов.
 // Хранится в localStorage устройства и применяется мгновенно (как тема).
@@ -108,7 +109,8 @@ const oneOf = (list, v, fallback) => (list.some((o) => o.id === v) ? v : fallbac
 
 function sanitize(raw) {
   const s = { ...DEFAULT, ...(raw && typeof raw === "object" ? raw : {}) };
-  s.hue = clamp(Math.round(Number(s.hue)) || BASE_HUE, HUE_MIN, HUE_MAX);
+  s.hue = Math.round(Number(s.hue)) || BASE_HUE;
+  if (!(s.hue >= HUE_MIN && s.hue <= HUE_MAX) && !EXTRA_PALETTES.some(p=>p.hue === s.hue)) s.hue = BASE_HUE;
   s.textSize = clamp(Math.round(Number(s.textSize)) || 100, 85, 130);
   s.msgSize = clamp(Math.round(Number(s.msgSize)) || 100, 85, 140);
   s.radius = oneOf(RADII, s.radius, DEFAULT.radius);
@@ -125,7 +127,7 @@ function sanitize(raw) {
   s.tintStatus = s.tintStatus !== false;
   s.bubbleGradient = !!s.bubbleGradient;
   s.deco = s.deco !== false;
-  delete s.accent; // старое поле (зелёный, коралловый… в сине-голубой схеме не нужны)
+  delete s.accent; // прежние настройки акцента заменены оттенком
   return Object.fromEntries(Object.keys(DEFAULT).map((key) => [key, s[key]]));
 }
 

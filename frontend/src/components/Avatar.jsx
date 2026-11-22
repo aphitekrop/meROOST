@@ -1,3 +1,4 @@
+import { FRAME_CODES } from "../cosmeticCatalog.js";
 import { useState } from "react";
 import { mediaUrl } from "../config.js";
 
@@ -12,7 +13,7 @@ export default function Avatar({ user, size = 40 }) {
   }
   const style = { width: size, height: size, fontSize: Math.round(size * 0.42) };
 
-  const frame = ["beta_founder", "invite_10", "invite_30", "invite_50"].includes(user?.cosmetics?.frame) ? user.cosmetics.frame : null;
+  const frame = FRAME_CODES.includes(user?.cosmetics?.frame) ? user.cosmetics.frame : null;
   const wrap = node => frame ? <span className={`avatar-frame frame-${frame}`} style={{ width: size, height: size }}>{node}<span className="frame-ornament" aria-hidden="true">{frame === "beta_founder" ? "✦" : frame === "invite_10" ? "◆" : ""}</span></span> : node;
   if (user?.avatar_url && !broken) {
     return wrap(

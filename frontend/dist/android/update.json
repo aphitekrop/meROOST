@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "webBuild": "7d2c47f9-dcf7-4b23-a3b0-be9308df9502",
+  "webBuild": "57d4ceb9-3acd-4fa1-b571-252a5e6cd91c",
   "android": {
     "package": "org.meroost.app.beta",
     "versionCode": 9,

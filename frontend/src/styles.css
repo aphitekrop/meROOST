@@ -4367,3 +4367,37 @@ html.scroll-locked body { overflow: hidden !important; overscroll-behavior: none
 .achievement-pages{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.achievement-pages button{white-space:normal}
 
 .achievement-list{scroll-margin-top:100px}
+
+/* Насыщенные коллекционные темы: текст остаётся на читаемой подложке. */
+.cosmetic-profile-active_7{background:radial-gradient(ellipse at right top,#6c7dff44,transparent 65%),linear-gradient(135deg,light-dark(#d2dfff,#202c63),light-dark(#b9d5f3,#253d61));border-color:#8eabff}
+.cosmetic-profile-active_30{background:radial-gradient(ellipse at right top,#ff5ecb55,transparent 65%),linear-gradient(135deg,light-dark(#ffd0ec,#60205c),light-dark(#e8baf5,#44234e));border-color:#f890d7}
+.cosmetic-profile-active_90{background:radial-gradient(ellipse at right top,#3cf0c555,transparent 70%),linear-gradient(135deg,light-dark(#bdf6e8,#10464d),light-dark(#d4c5ff,#35265e));border-color:#5fe3d0}
+.cosmetic-profile-beta_profile{background:radial-gradient(ellipse at right top,#ffce5e33,transparent 70%),linear-gradient(135deg,light-dark(#ffedb7,#493342),light-dark(#f6d39c,#303343));border-color:#f4ce7c}
+.cosmetic-profile-sakura_profile{--reward-art:url('/cosmetics/sakura-profile.svg');--reward-detail:url('/cosmetics/sakura-detail.svg');background:linear-gradient(135deg,light-dark(#ffc9ec,#64215f),light-dark(#dfc5ff,#44255b));border-color:#ff84d1}
+.cosmetic-profile-cyber_profile{--reward-art:url('/cosmetics/cyber-profile.svg');--reward-detail:url('/cosmetics/cyber-detail.svg');background:linear-gradient(135deg,light-dark(#dcffc3,#1e3c39),light-dark(#dbc6ff,#36204f));border-color:#adf65f}
+.cosmetic-profile-atlantis_profile{--reward-art:url('/cosmetics/atlantis-profile.svg');--reward-detail:url('/cosmetics/atlantis-detail.svg');background:linear-gradient(135deg,light-dark(#b4f6ed,#10494d),light-dark(#b7dcff,#203b67));border-color:#38e5dc}
+.cosmetic-profile-phoenix_profile{--reward-art:url('/cosmetics/phoenix-profile.svg');--reward-detail:url('/cosmetics/phoenix-detail.svg');background:linear-gradient(135deg,light-dark(#ffe0b3,#622c35),light-dark(#ffc4d6,#492443));border-color:#ff9864}
+:is(.cosmetic-profile-sakura_profile,.cosmetic-profile-cyber_profile,.cosmetic-profile-atlantis_profile,.cosmetic-profile-phoenix_profile)>.profile-body{background-image:var(--reward-detail);background-size:100% 100%;background-repeat:no-repeat}
+:is(.cosmetic-profile-sakura_profile,.cosmetic-profile-cyber_profile,.cosmetic-profile-atlantis_profile,.cosmetic-profile-phoenix_profile) .profile-cover:not(.has-img){background:var(--reward-art) center/cover}
+.reward-preview:is(.cosmetic-profile-sakura_profile,.cosmetic-profile-cyber_profile,.cosmetic-profile-atlantis_profile,.cosmetic-profile-phoenix_profile){background-image:linear-gradient(0deg,#11172dba,transparent 80%),var(--reward-art);background-size:cover;background-position:center;color:#fff;min-height:150px;text-shadow:0 1px 3px #10162c}
+.frame-sakura_frame::after,.frame-cyber_frame::after,.frame-atlantis_frame::after,.frame-phoenix_frame::after{inset:-14%;border:0;border-radius:0;box-shadow:none;background:center/contain no-repeat;filter:drop-shadow(0 0 4px #b478f08c)}
+.frame-sakura_frame::after{background-image:url('/cosmetics/sakura-frame.svg')}.frame-cyber_frame::after{background-image:url('/cosmetics/cyber-frame.svg')}.frame-atlantis_frame::after{background-image:url('/cosmetics/atlantis-frame.svg')}.frame-phoenix_frame::after{background-image:url('/cosmetics/phoenix-frame.svg')}
+.cosmetic-name-sakura_name{color:light-dark(#b52c8b,#ff9ede);text-shadow:0 0 8px #ff55c052;font-weight:750}
+.cosmetic-name-cyber_name{color:light-dark(#36770d,#b8ff56);text-shadow:0 0 8px #9eff5155;font-family:var(--font);font-weight:800}
+.cosmetic-name-atlantis_name{color:light-dark(#05747c,#5df7ef);text-shadow:0 0 8px #2de6dd66;font-weight:750}
+.cosmetic-name-phoenix_name{color:light-dark(#b4401e,#ffc46b);text-shadow:0 0 8px #ff703b70;font-weight:800}
+.symbol-badge_moon{color:light-dark(#7652bf,#c0a1ff)}.symbol-badge_leaf{color:light-dark(#25832d,#9ef57d)}.symbol-badge_bolt{color:light-dark(#be6b05,#ffe255)}.symbol-badge_comet{color:light-dark(#a33ab4,#f4a0ff)}.symbol-badge_prism{color:light-dark(#147ab3,#73e3ff)}.symbol-badge_crown{color:light-dark(#a47312,#ffdd72)}
+.reward-name-badge{font-size:1em;text-shadow:0 0 6px currentColor}
+.rarity-common{color:#418dff}.rarity-uncommon{color:light-dark(#139e75,#42efb1)}.rarity-rare{color:light-dark(#2661ed,#63b4ff)}.rarity-epic{color:light-dark(#a32de6,#d785ff)}.rarity-legendary{color:light-dark(#cf7b09,#ffd35a)}.rarity-mythic{color:light-dark(#db3d8f,#ff9bd8)}.rarity-unknown{color:light-dark(#8550d4,#c291ff)}
+.achievement-medal{filter:drop-shadow(0 2px 5px #3262b32b)}.achievement-medal.earned{filter:drop-shadow(0 0 7px color-mix(in srgb,currentColor 40%,transparent))}
+.achievement-reward-caption{padding:7px 9px;border-radius:9px;background:var(--primary-soft);color:var(--primary-soft-text);font-weight:600;font-size:.74rem;line-height:1.5}
+.collection-tabs{display:grid;grid-template-columns:repeat(var(--collection-count,3),minmax(0,1fr));align-items:stretch;gap:5px}.collection-tabs button{min-height:46px;display:grid;place-items:center;padding:9px 6px;line-height:1.2;font-size:.83rem}
+.wardrobe>.achievement-filter-pills{flex-wrap:nowrap;overflow-x:auto;padding:3px 1px 9px;scrollbar-width:thin}.wardrobe>.achievement-filter-pills button{flex:0 0 auto;white-space:nowrap}
+.wardrobe-set-info{display:grid;gap:6px;margin:12px 0;padding:12px;border:1px solid var(--border);border-radius:10px;background:var(--surface-soft);font-size:.78rem}.wardrobe-set-info label{display:flex;gap:8px;align-items:center}.wardrobe-set-info span{color:var(--text-muted)}
+.wardrobe-unlock-hint{padding:10px;border-inline-start:3px solid var(--primary);background:var(--primary-soft);border-radius:6px}
+.palette-preview-dot{display:inline-grid;place-items:center;width:50px;height:50px;border-radius:50%;color:white;box-shadow:0 0 12px #6c55b455;font-size:30px}
+.ap-earned-colors{display:grid;gap:10px;padding:12px 0}.ap-earned-colors .ap-scheme:disabled{opacity:1;cursor:not-allowed;border-style:dashed}.ap-earned-colors small{font-size:.6rem;display:block;color:var(--text-muted)}
+.profile-customize-link{margin:4px 0 14px;white-space:normal}
+@media(max-width:720px){.collection-tabs[data-tools="true"]{grid-template-columns:repeat(2,minmax(0,1fr))}.collection-tabs[data-tools="false"]{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+.wardrobe-stage{color-scheme:dark}.wardrobe-stage .avatar{text-shadow:none}

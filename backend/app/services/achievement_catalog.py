@@ -42,6 +42,11 @@ CATALOG = [
     entry("secret_creator", "Мастерская", "special", "creator", 1, "Создайте собственную запись, группу и стикерпак.", "epic", secret=True),
     entry("secret_collection", "Созвездие открытий", "special", "collected", 20, "Получите 20 основных достижений.", "legendary", secret=True),
 ]
+from app.services.reward_extras import EXTRA_REWARDS
+for achievement in CATALOG:
+    if achievement['code'] in EXTRA_REWARDS:
+        achievement['rewards'] = EXTRA_REWARDS[achievement['code']]
+assert all(a['rewards'] for a in CATALOG)
 BY_CODE = {a["code"]: a for a in CATALOG}
 CATEGORIES = dict(start="Знакомство", rhythm="Ритм", create="Творчество", social="Общение",
                   audience="Аудитория", invite="Приглашения", groups="Группы", stickers="Стикеры", special="Особые")

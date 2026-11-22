@@ -25,7 +25,10 @@ export default function AchievementJournal({ journal, rewards, busy, onPin, onWa
   const pages=Math.max(1,Math.ceil(items.length/12));
   const currentPage=Math.min(page,pages-1);
   const visible=items.slice(currentPage*12,currentPage*12+12);
-  const rewardName=code=>rewards.items.find(r=>r.code===code)?.name || "Украшение";
+  const rewardName=code=>{
+    const item=rewards.items.find(r=>r.code===code);
+    return item?`${{frame:"Рамка",profile:"Фон",name:"Имя",badge:"Символ",palette:"Палитра"}[item.kind]||"Украшение"}: ${item.name}`:"Украшение";
+  };
   const pin = item => onPin(journal.showcase.includes(item.code) ? journal.showcase.filter(c=>c!==item.code) : [...journal.showcase,item.code]);
   return <div className="achievement-journal">
     <section className="achievement-summary card">
@@ -50,7 +53,7 @@ export default function AchievementJournal({ journal, rewards, busy, onPin, onWa
       <div className="achievement-card-body"><div className="achievement-card-title"><h4>{item.name}</h4><span className={`achievement-rarity rarity-${item.rarity||"unknown"}`}>{item.rarity?journal.rarities[item.rarity]:"Секретное"}</span></div>
         <p className="muted small">{item.description}</p>
         {item.target!=null && <div className="achievement-progress"><progress value={item.current} max={item.target} aria-label={`Прогресс: ${item.name}`}/><span>{item.unlocked?"Получено":`${item.current} / ${item.target}`}</span></div>}
-        {!!item.rewards.length && <span className="achievement-reward-caption">Награда: {item.rewards.map(rewardName).join(", ")}</span>}
+        {!!item.rewards.length && <span className="achievement-reward-caption">{item.unlocked?"Получено: ":"Получите: "}{item.rewards.map(rewardName).join(", ")}</span>}
         <div className="achievement-actions"><button className="link-btn" onClick={e=>{trigger.current=e.currentTarget;setDetail(item);}}>Подробнее</button>{item.unlocked && <button className="link-btn" disabled={busy||(!journal.showcase.includes(item.code)&&journal.showcase.length>=3)} onClick={()=>pin(item)}>{journal.showcase.includes(item.code)?"Убрать из витрины":"В витрину"}</button>}</div>
       </div>
     </article>)}</div>

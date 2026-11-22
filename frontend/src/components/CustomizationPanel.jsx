@@ -1,3 +1,4 @@
+import { setAppearance } from "../appearance.js";
 import { useEffect, useState } from "react";
 import { api } from "../api.js";
 import { useAuth } from "../auth.jsx";
@@ -7,7 +8,7 @@ import Wardrobe from "./achievements/Wardrobe.jsx";
 import { useToast } from "./Toast.jsx";
 
 export default function CustomizationPanel() {
-  const { me,setMe }=useAuth();
+  const { me,setMe,setSettings }=useAuth();
   const toast=useToast();
   const [data,setData]=useState(null),[journal,setJournal]=useState(null);
   const [view,setView]=useState("achievements"),[requested,setRequested]=useState(null);
@@ -27,7 +28,7 @@ export default function CustomizationPanel() {
     finally {setBusy(false);}
   }
   async function choose(kind,code) {
-    await run(async()=>{const result=await api.selectReward({kind,code});setMe(old=>({...old,cosmetics:result.equipped}));});
+    await run(async()=>{const result=await api.selectReward({kind,code});setMe(old=>({...old,cosmetics:result.equipped}));if(result.appearance){setAppearance({hue:result.appearance.options.hue});setSettings(old=>({...old,appearance:result.appearance}));}});
   }
   async function copyInvite() {
     try {if(!navigator.clipboard)throw new Error();await navigator.clipboard.writeText(invite);toast("Ссылка скопирована");}
@@ -38,7 +39,7 @@ export default function CustomizationPanel() {
   const tools=data.can_moderator_badge||me.role==="admin";
   return <div className="customization-panel achievement-hub">
     <header className="achievement-hub-header"><div><h2>Ваша коллекция</h2><p className="muted small">Открывайте достижения, выбирайте украшения, собирайте своих.</p></div><button className="link-btn" disabled={busy} onClick={()=>run(async()=>{})} aria-label="Обновить достижения">↻</button></header>
-    <nav className="collection-tabs" aria-label="Разделы коллекции">{[["achievements","Достижения"],["wardrobe","Гардероб"],["invites","Приглашения"],...(tools?[["tools",me.role==="admin"?"Управление":"Модерация"]]:[])].map(([id,label])=><button key={id} className={view===id?"active":""} aria-current={view===id?"page":undefined} onClick={()=>setView(id)}>{label}</button>)}</nav>
+    <nav className="collection-tabs" data-tools={tools?"true":"false"} style={{"--collection-count":tools?4:3}} aria-label="Разделы коллекции">{[["achievements","Достижения"],["wardrobe","Гардероб"],["invites","Приглашения"],...(tools?[["tools",me.role==="admin"?"Управление":"Модерация"]]:[])].map(([id,label])=><button key={id} className={view===id?"active":""} aria-current={view===id?"page":undefined} onClick={()=>setView(id)}>{label}</button>)}</nav>
     {error&&<p className="error" role="alert">{error}</p>}
     {view==="achievements"&&<AchievementJournal journal={journal} rewards={data} busy={busy} onPin={codes=>run(()=>api.achievementShowcase(codes))} onWardrobe={code=>{setRequested(code);setView("wardrobe");}}/>}
     {view==="wardrobe"&&<Wardrobe data={data} me={me} busy={busy} choose={choose} requested={requested}/>}

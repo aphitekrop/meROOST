@@ -82,6 +82,9 @@ async def get_settings(me: CurrentUser):
 
 @router.patch("", response_model=SettingsOut)
 async def update_settings(data: SettingsUpdate, me: CurrentUser, db: DB):
+    if data.appearance is not None:
+        from app.services.palettes import validate_hue
+        await validate_hue(db,me,data.appearance.model_dump())
     for field, value in data.model_dump(exclude_unset=True).items():
         if value is not None:
             setattr(me, field, value)

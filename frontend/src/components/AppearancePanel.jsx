@@ -1,4 +1,8 @@
-import { useEffect, useRef } from "react";
+import { api } from "../api.js";
+import { useAuth } from "../auth.jsx";
+import { EXTRA_PALETTES } from "../cosmeticCatalog.js";
+import { Link } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
 import {
   BUBBLES, CHAT_BGS, DENSITIES, DIMS, FONTS, HUE_MAX, HUE_MIN, POWERS, RADII, SCALES, SCHEMES, SCOPES, STYLES,
   useAppearance,
@@ -58,6 +62,9 @@ const YES_NO = (yes, no) => [
 
 export default function AppearancePanel() {
   const app = useAppearance();
+  const { me } = useAuth();
+  const [palettes,setPalettes] = useState([]);
+  useEffect(()=>{ let alive=true;api.rewards().then(r=>alive&&setPalettes(r.items.filter(i=>i.kind==="palette"&&i.unlocked).map(i=>i.code))).catch(()=>{});return()=>{alive=false;}; },[]);
   const toast = useToast();
   useEffect(() => {
     const onError = () => toast("Не удалось сохранить оформление в аккаунте. Попробуйте ещё раз.");
@@ -106,12 +113,16 @@ export default function AppearancePanel() {
             ))}
           </div>
         </div>
-        <div className="choice-row ap-row">
-          <span className="switch-label">Свой оттенок</span>
-          <input className="ap-range ap-hue" type="range" min={HUE_MIN} max={HUE_MAX} value={app.hue}
+        <div className="ap-earned-colors"><span className="switch-label">Цвета за достижения</span><div className="ap-swatches">{EXTRA_PALETTES.map(s=>{
+          const unlocked=palettes.includes(s.id)||me?.role==="admin";
+          return <button key={s.id} type="button" className={`ap-scheme ${app.hue===s.hue?"active":""}`} disabled={!unlocked} aria-label={`${s.label}${unlocked?"":" · Закрыто"}`} title={unlocked?s.label:"Откройте цвет в достижениях"} onClick={()=>app.set({hue:s.hue})}><i style={{background:`hsl(${s.hue} 85% 55%)`}}/>{s.label}{!unlocked&&<small>Закрыто</small>}</button>;
+        })}</div><Link className="small" to="/settings/appearance/customization">Открыть достижения</Link></div>
+        {app.hue>=HUE_MIN&&app.hue<=HUE_MAX&&<div className="choice-row ap-row">
+          <span className="switch-label">Свой голубой оттенок</span>
+          <input className="ap-range ap-hue" type="range" min={HUE_MIN} max={HUE_MAX} value={Math.min(HUE_MAX,Math.max(HUE_MIN,app.hue))}
             aria-label="Оттенок" onChange={(e) => app.set({ hue: Number(e.target.value) })} />
-        </div>
-        <Row label="Что красить" hint="Только синий и голубой">
+        </div>}
+        <Row label="Что красить" hint="Выбранный цвет интерфейса">
           <Segmented options={YES_NO("Весь интерфейс", "Только акценты")} value={app.tintApp}
             onChange={(v) => app.set({ tintApp: v })} />
         </Row>

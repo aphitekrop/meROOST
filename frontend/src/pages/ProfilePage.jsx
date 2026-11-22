@@ -100,6 +100,7 @@ function EditProfileForm({ me, onSaved, onCancel }) {
         <textarea className="textarea" rows={3} maxLength={500} value={form.bio} onChange={set("bio")} />
       </label>
       {error && <div className="alert alert-error">{error}</div>}
+      <Link className="btn btn-soft profile-customize-link" to="/settings/appearance/customization">✦ Кастомизация</Link>
       <div className="row-gap">
         <button className="btn btn-primary" disabled={saving}>
           {saving ? "Сохраняем…" : "Сохранить"}

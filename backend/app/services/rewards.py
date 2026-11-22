@@ -20,6 +20,15 @@ CATALOG.extend([
     dict(code="helper_2", name="Спектр", kind="name", tier=2, threshold=50, metric="followers", description="50 подписчиков. Переливающееся имя для тех, кто собирает своё окружение."),
     dict(code="helper_3", name="Архитектор света", kind="name", tier=4, manual=True, limited=True, description="Особое имя за подтверждённые полезные отчёты об ошибках. Выдаёт только администратор с указанием причины."),
 ])
+from app.services.reward_extras import PALETTES, SETS, SYMBOLS
+for palette in PALETTES:
+    CATALOG.append(dict(**palette, kind='palette', tier=1, description='Дополнительный цвет интерфейса. Применяется на ваших устройствах.'))
+for set_id,set_name in SETS:
+    for kind,label in [('frame','рамка'),('profile','фон профиля'),('name','цвет имени')]:
+        CATALOG.append(dict(code=f'{set_id}_{kind}',name=set_name,kind=kind,tier=2 if set_id in ('sakura','atlantis') else 3,
+                            set_id=set_id,set_name=set_name,description=f'Часть набора «{set_name}». Открывается отдельно от остальных предметов.'))
+for code,name,symbol in SYMBOLS:
+    CATALOG.append(dict(code=code,name=name,symbol=symbol,kind='badge',tier=2,description='Декоративный символ рядом с именем. Не даёт служебных прав.'))
 CATALOG.sort(key=lambda i: (i["kind"], 0 if i["code"] in ("beta_founder", "beta_profile", "helper_3") else 1))
 BADGE_COLORS = ("gold", "rose", "sky", "mint", "violet", "ruby")
 BY_CODE = {item["code"]: item for item in CATALOG}
