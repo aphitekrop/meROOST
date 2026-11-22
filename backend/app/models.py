@@ -106,6 +106,17 @@ class User(Base):
     theme: Mapped[str] = mapped_column(String(16), default="system")  # system | light | dark
 
     @property
+    def public_cosmetics(self) -> dict | None:
+        result = dict(self.cosmetics or {})
+        preview = result.pop("_admin_preview", [])
+        if self.role != "admin":
+            for kind in preview:
+                result.pop(kind, None)
+        if self.role != "moderator":
+            result.pop("moderator", None)
+        return result or None
+
+    @property
     def has_password(self) -> bool:
         return bool(self.password_hash)
 

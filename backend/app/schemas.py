@@ -132,7 +132,7 @@ class UserPublic(BaseModel):
     bio: str
     avatar_url: str | None
     cover_url: str | None = None
-    cosmetics: dict | None = None
+    cosmetics: dict | None = Field(default=None, validation_alias=AliasChoices("public_cosmetics", "cosmetics"))
     # «Табличка»: красное «ЗАБАНЕН» рядом с именем — только после бана модерацией
     is_banned: bool = Field(default=False, validation_alias=AliasChoices("shown_banned", "is_banned"))
 

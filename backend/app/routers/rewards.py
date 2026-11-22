@@ -6,13 +6,13 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select, update
 from app.deps import DB, CurrentUser, Admin, OptionalUser
 from app.models import RewardControl, RewardGrant, User
-from app.services.rewards import BY_CODE, inventory, progress
+from app.services.rewards import BADGE_COLORS, BY_CODE, inventory, progress
 
 router = APIRouter(prefix="/rewards", tags=["Награды"])
 
 
 class Selection(BaseModel):
-    kind: Literal["frame", "profile", "name", "badge"]
+    kind: Literal["frame", "profile", "name", "badge", "badge_color", "moderator"]
     code: str | None = Field(default=None, max_length=40)
 
 
@@ -35,26 +35,50 @@ async def mine(db: DB, me: CurrentUser):
         await db.commit()
         await db.refresh(me)
     control = await db.get(RewardControl, 1)
-    return dict(items=items, equipped=me.cosmetics or {}, progress=numbers,
+    return dict(items=items, equipped=me.public_cosmetics or {}, progress=numbers, badge_colors=BADGE_COLORS, can_moderator_badge=me.role == "moderator",
                 invite_code=me.invite_code, show_invite_score=me.show_invite_score,
                 beta_closed=bool(control and control.beta_closed))
 
 
 @router.put("/selection")
 async def choose(data: Selection, db: DB, me: CurrentUser):
+    item = None
+    owned = True
     if data.code is not None:
-        _, items = await inventory(db, me)
-        item = next((i for i in items if i["code"] == data.code), None)
-        if not item or item["kind"] != data.kind or not item["unlocked"]:
-            raise HTTPException(403, "Эта награда пока недоступна")
+        if data.kind == "moderator":
+            if data.code != "shield" or me.role != "moderator":
+                raise HTTPException(403, "Этот знак доступен только модератору")
+        elif data.kind == "badge_color":
+            _, items = await inventory(db, me)
+            star = next(i for i in items if i["code"] == "invite_badge")
+            if data.code not in BADGE_COLORS or not (star["unlocked"] or me.role == "admin"):
+                raise HTTPException(403, "Сначала получите звезду")
+            owned = star["unlocked"]
+        else:
+            _, items = await inventory(db, me)
+            item = next((i for i in items if i["code"] == data.code), None)
+            if not item or item["kind"] != data.kind:
+                raise HTTPException(403, "Эта награда пока недоступна")
+            owned = item["unlocked"]
+            if not owned and me.role != "admin":
+                raise HTTPException(403, "Эта награда пока недоступна")
+    # Preserve selections from another tab; serialize changes before reading JSON.
+    await db.execute(update(User).where(User.id == me.id).values(id=me.id))
+    await db.refresh(me)
     selected = dict(me.cosmetics or {})
+    preview = set(selected.pop("_admin_preview", []))
+    preview.discard(data.kind)
     if data.code is None:
         selected.pop(data.kind, None)
     else:
         selected[data.kind] = data.code
+        if not owned:
+            preview.add(data.kind)
+    if preview:
+        selected["_admin_preview"] = sorted(preview)
     me.cosmetics = selected or None
     await db.commit()
-    return {"equipped": selected}
+    return {"equipped": me.public_cosmetics or {}}
 
 
 @router.put("/visibility")
@@ -80,14 +104,14 @@ async def grant(data: GrantIn, db: DB, admin: Admin):
     item = BY_CODE.get(data.code)
     if not item or not item.get("manual"):
         raise HTTPException(400, "Эта награда выдаётся автоматически")
-    if not data.reason.strip() and not item.get("limited"):
+    if not data.reason.strip() and data.code != "beta_founder":
         raise HTTPException(422, "Укажите, за какую помощь выдаётся награда")
     # Both issuance and closure lock the same row, preventing a grant after closure.
     await db.execute(update(RewardControl).where(RewardControl.id == 1).values(id=1))
     control = await db.get(RewardControl, 1)
     if control is None:
         raise HTTPException(503, "Настройки выдачи ещё не готовы")
-    if item.get("limited") and control.beta_closed:
+    if data.code == "beta_founder" and control.beta_closed:
         raise HTTPException(409, "Выдача бета-рамки закрыта навсегда")
     user = await db.scalar(select(User).where(User.username == data.username.lower().lstrip("@")))
     if not user:

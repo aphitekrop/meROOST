@@ -4294,3 +4294,36 @@ html.scroll-locked body { overflow: hidden !important; overscroll-behavior: none
 .frame-beta_founder::before,.frame-beta_founder .frame-ornament { display:none; }
 
 .reward-invites,.reward-admin { padding:16px; }
+
+/* Второй рисунок коллекции: орбита — начальная ступень, старшие рамки — отдельные силуэты. */
+.frame-invite_10::after { inset:-4px; border:4px double #bfcfff; box-shadow:0 0 0 1px #7778c9,0 0 9px #8a80ef99; }
+.frame-invite_30::after,.frame-invite_50::after { inset:-14%; border:0; border-radius:0; box-shadow:none; background:center/contain no-repeat; }
+.frame-invite_30::after { background-image:url('/cosmetics/crown-frame.svg'); filter:drop-shadow(0 0 3px #a2b7eb77); }
+.frame-invite_50::after { background-image:url('/cosmetics/eclipse-frame.svg'); filter:drop-shadow(0 0 4px #c67dec88); }
+.frame-invite_30 .frame-ornament,.frame-invite_50 .frame-ornament { display:none; }
+.cosmetic-profile-active_7 { --reward-art:url('/cosmetics/moon-garden.svg'); background:linear-gradient(145deg,light-dark(#e3eafa,#222943),light-dark(#dfeef0,#20343d)); border-color:light-dark(#7b90ba,#7185b3); }
+.cosmetic-profile-active_30 { --reward-art:url('/cosmetics/pickme.svg'); background:linear-gradient(145deg,light-dark(#ffe2f0,#442a40),light-dark(#f4d6f3,#3c2747)); border-color:light-dark(#ce7fae,#ba79a7); }
+.cosmetic-profile-active_90 { --reward-art:url('/cosmetics/aurora.svg'); background:linear-gradient(145deg,light-dark(#dcf5ef,#1b3439),light-dark(#e4dcfc,#302746)); border-color:light-dark(#639f9b,#70b7b2); }
+:is(.cosmetic-profile-active_7,.cosmetic-profile-active_30,.cosmetic-profile-active_90) .profile-cover:not(.has-img) { background-image:var(--reward-art); background-size:cover; background-position:center; }
+.reward-preview:is(.cosmetic-profile-active_7,.cosmetic-profile-active_30,.cosmetic-profile-active_90) { min-height:150px; align-items:flex-end; background-image:linear-gradient(0deg,#122039c9,transparent 85%),var(--reward-art); background-size:cover; background-position:center; color:#fff; text-shadow:0 1px 3px #13203b; }
+.reward-preview.cosmetic-profile-active_30 { color:#39142f; text-shadow:0 1px 3px #fff5; background-image:linear-gradient(0deg,#ffdaefbb,transparent 90%),var(--reward-art); }
+.cosmetic-name-helper_1 { color:light-dark(#006875,#7df2ee); text-shadow:0 0 6px light-dark(#21aaa944,#68fff37a); font-weight:700; }
+.cosmetic-name-helper_2 { color:light-dark(#7540b0,#d0a5ff); background:linear-gradient(110deg,light-dark(#8a258d,#ffa9e9),light-dark(#5346bb,#b3b9ff),light-dark(#00727c,#89ece3)); background-clip:text; -webkit-background-clip:text; -webkit-text-fill-color:transparent; font-weight:700; }
+.cosmetic-name-helper_3 { color:light-dark(#88601d,#ffde91); background:linear-gradient(115deg,light-dark(#81561c,#ffd377) 5%,light-dark(#9e6e23,#fff3c8) 30%,light-dark(#805038,#cfa2ef) 60%,light-dark(#8e6021,#ffdf9d) 95%); background-clip:text; -webkit-background-clip:text; -webkit-text-fill-color:transparent; text-shadow:0 0 8px #d9ad4a40; font-weight:800; }
+.cosmetic-name-helper_3::after { content:' ✧'; font-size:.9em; }
+.badge-color-gold { color:light-dark(#996b22,#f1ca78); }
+.badge-color-rose { color:light-dark(#b12f76,#f7a2cd); }
+.badge-color-sky { color:light-dark(#256ba9,#9dcaff); }
+.badge-color-mint { color:light-dark(#087467,#76dfbe); }
+.badge-color-violet { color:light-dark(#7940b5,#c9a7fa); }
+.badge-color-ruby { color:light-dark(#b33749,#ff9cac); }
+.moderator-symbol { display:inline-flex; width:1em; height:1.1em; vertical-align:-.13em; margin-inline-start:.3em; color:light-dark(#31758e,#85d2e1); }
+.moderator-symbol svg { width:100%; height:100%; }
+.reward-color-picker,.reward-moderator { padding:16px; }
+.star-color-options { display:flex; flex-wrap:wrap; gap:10px; }
+.star-color-option { width:44px; height:44px; border:1px solid var(--border); border-radius:12px; background:var(--surface); font-size:26px; }
+.star-color-option.selected { outline:2px solid var(--primary); outline-offset:2px; }
+.reward-preview-note { border-inline-start:3px solid var(--primary); padding:10px 14px; background:var(--primary-soft); border-radius:8px; }
+.reward-moderator .reward-check { display:flex; align-items:center; gap:10px; }
+
+.reward-preview.cosmetic-profile-active_7 { background-position:right center; }

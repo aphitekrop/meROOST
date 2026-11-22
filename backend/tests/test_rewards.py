@@ -38,6 +38,7 @@ def test_locked_selection_and_admin_beta_final_closure(client, make_user):
     assert client.post('/rewards/admin/close-beta', headers=owner).status_code == 200
     assert client.post('/rewards/admin/grant', headers=owner, json=dict(username='reward_owner',code='beta_founder')).status_code == 409
     assert client.get('/rewards', headers=user).json()['equipped']['frame'] == 'beta_founder'
+    assert client.post('/rewards/admin/grant',headers=owner,json=dict(username='reward_user',code='helper_3',reason='Подтверждён полезный отчёт')).status_code == 200
     assert client.put('/rewards/selection', headers=user, json={'kind':'frame','code':None}).json()['equipped'] == {}
 
 
@@ -84,10 +85,10 @@ def test_automatic_tiers_and_export(client, make_user):
     for _ in range(2):
         data=client.get('/rewards',headers=owner).json()
         owned={i['code'] for i in data['items'] if i['unlocked']}
-        assert owned == {'invite_badge','invite_10','invite_30','invite_50','active_7','active_30','active_90'}
+        assert owned == {'invite_badge','invite_10','invite_30','invite_50','active_7','active_30','active_90','helper_1','helper_2'}
     assert client.put('/rewards/selection',headers=owner,json={'kind':'profile','code':'active_90'}).status_code == 200
     exported=client.get('/settings/export?scope=all',headers=owner).json()['customization']
-    assert len(exported['rewards']) == 7
+    assert len(exported['rewards']) == 9
     assert exported['equipped']['profile'] == 'active_90'
     assert client.get('/users/tier_owner',headers=owner).json()['cosmetics']['profile'] == 'active_90'
 
@@ -125,3 +126,61 @@ def test_email_and_google_attribution_only_on_creation(client, make_user, monkey
     assert again.status_code == 200 and not again.json()['new_account']
     assert client.get('/rewards',headers=owner).json()['progress']['direct'] == 2
     assert client.get('/rewards',headers=other).json()['progress']['direct'] == 0
+
+
+
+def test_admin_preview_is_not_grant_and_disappears_after_demotion(client, make_user):
+    owner=make_user('preview_owner')
+    promote(client, 'preview_owner')
+    assert client.post('/rewards/admin/close-beta', headers=owner).status_code == 200
+    assert client.put('/rewards/selection', headers=owner, json={'kind':'frame','code':'beta_founder'}).status_code == 200
+    data=client.get('/rewards', headers=owner).json()
+    assert data['equipped']['frame'] == 'beta_founder'
+    assert next(i for i in data['items'] if i['code']=='beta_founder')['unlocked'] is False
+    assert client.get('/users/preview_owner', headers=owner).json()['cosmetics'] == {'frame':'beta_founder'}
+    async def demote():
+        async with SessionLocal() as db:
+            user=await db.scalar(select(User).where(User.username=='preview_owner'))
+            user.role='user'
+            await db.commit()
+    client.portal.call(demote)
+    assert not client.get('/users/preview_owner', headers=owner).json()['cosmetics']
+    assert client.put('/rewards/selection', headers=owner, json={'kind':'frame','code':'beta_founder'}).status_code == 403
+
+
+def test_moderator_symbol_opt_in_and_role_checked_server_side(client, make_user):
+    user=make_user('quiet_moderator')
+    assert client.put('/rewards/selection',headers=user,json={'kind':'moderator','code':'shield'}).status_code == 403
+    async def role(value):
+        async with SessionLocal() as db:
+            u=await db.scalar(select(User).where(User.username=='quiet_moderator'))
+            u.role=value
+            await db.commit()
+    client.portal.call(role,'moderator')
+    data=client.get('/rewards',headers=user).json()
+    assert data['can_moderator_badge'] is True and 'moderator' not in data['equipped']
+    assert client.put('/rewards/selection',headers=user,json={'kind':'frame','code':'beta_founder'}).status_code == 403
+    assert client.put('/rewards/selection',headers=user,json={'kind':'moderator','code':'shield'}).status_code == 200
+    public=client.get('/users/quiet_moderator',headers=user).json()
+    assert public['cosmetics']['moderator']=='shield' and 'role' not in public
+    client.put('/rewards/selection',headers=user,json={'kind':'moderator','code':None})
+    assert not client.get('/users/quiet_moderator',headers=user).json()['cosmetics']
+    client.put('/rewards/selection',headers=user,json={'kind':'moderator','code':'shield'})
+    client.portal.call(role,'user')
+    assert not client.get('/users/quiet_moderator',headers=user).json()['cosmetics']
+
+
+def test_star_color_requires_reward_and_preserves_other_selection(client, make_user):
+    user=make_user('colored_star')
+    assert client.put('/rewards/selection',headers=user,json={'kind':'badge_color','code':'rose'}).status_code == 403
+    async def unlock():
+        from app.models import RewardGrant
+        async with SessionLocal() as db:
+            u=await db.scalar(select(User).where(User.username=='colored_star'))
+            db.add(RewardGrant(user_id=u.id,code='invite_badge'))
+            await db.commit()
+    client.portal.call(unlock)
+    assert client.put('/rewards/selection',headers=user,json={'kind':'badge','code':'invite_badge'}).status_code == 200
+    assert client.put('/rewards/selection',headers=user,json={'kind':'badge_color','code':'rose'}).json()['equipped'] == {'badge':'invite_badge','badge_color':'rose'}
+    assert client.put('/rewards/selection',headers=user,json={'kind':'badge_color','code':'<script>'}).status_code == 403
+    assert client.put('/rewards/selection',headers=user,json={'kind':'name','code':'helper_1'}).status_code == 403
