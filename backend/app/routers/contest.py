@@ -14,7 +14,7 @@ class Participation(BaseModel):
     participate: bool
 
 class Choice(BaseModel):
-    codes: list[str]=Field(min_length=2,max_length=3)
+    codes: list[str]=Field(min_length=2,max_length=5)
 
 class Exclusion(BaseModel):
     username: str=Field(min_length=3,max_length=32)
@@ -26,7 +26,15 @@ def prize_sets():
     for item in CATALOG:
         if item.get('set_id') and not item.get('limited'):
             groups.setdefault(item['set_id'],[]).append(item)
-    return [dict(id=key,name=parts[0]['set_name'],parts=[dict(code=p['code'],kind=p['kind'],name=p['name']) for p in parts]) for key,parts in groups.items() if {p['kind'] for p in parts}=={'frame','profile','name'}]
+    result=[]
+    for key,core in groups.items():
+        if {p['kind'] for p in core}!={'frame','profile','name'}:
+            continue
+        parts=[BY_CODE[code] for code in core[0]['set_parts']]
+        if any(p.get('limited') for p in parts):
+            continue
+        result.append(dict(id=key,name=core[0]['set_name'],parts=[dict(code=p['code'],kind=p['kind'],name=p['name'],**({'hue':p['hue']} if p['kind']=='palette' else {})) for p in parts]))
+    return result
 
 @router.get('')
 async def board(db: DB, me: CurrentUser, offset: Annotated[int,Query(ge=0)]=0, limit: Annotated[int,Query(ge=1,le=100)]=50):
@@ -86,12 +94,12 @@ async def claim(data: Choice, db: DB, me: CurrentUser):
             return {'ok':True,'codes':winner.choice}
         raise HTTPException(409,'Приз уже выбран')
     parts=[BY_CODE.get(code) for code in data.codes]
-    kinds={'frame','name'} if winner.place==3 else {'frame','profile','name'}
+    kinds={'frame','profile','name','badge','palette'} if winner.place==1 else {'frame','name'} if winner.place==3 else {'frame','profile','name'}
     if len(set(data.codes))!=len(data.codes) or len(parts)!=len(kinds) or any(not p or p.get('limited') for p in parts) or {p['kind'] for p in parts}!=kinds:
         raise HTTPException(422,'Выберите по одному допустимому предмету каждого типа; limited исключены')
     same_set=len({p.get('set_id') for p in parts})==1 and bool(parts[0].get('set_id'))
-    if winner.place==1 and not same_set:
-        raise HTTPException(422,'Первое место: выберите один полный набор')
+    if winner.place==1 and not any(set(data.codes)=={p['code'] for p in s['parts']} for s in prize_sets()):
+        raise HTTPException(422,'Первое место: выберите полный набор из пяти предметов')
     if winner.place==2 and same_set:
         raise HTTPException(422,'Второе место: выберите отдельные предметы, не один полный набор')
     winner.choice=data.codes

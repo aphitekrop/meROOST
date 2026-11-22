@@ -35,3 +35,15 @@ PINK_REQUIREMENTS = {
     'sakura_frame': ('post_days',30), 'sakura_name': ('followers',300), 'helper_2': ('followers',300),
     'invite_50': ('score',50), 'badge_comet': ('connected_days',90),
 }
+
+# Shared symbols and palettes can complement more than one visual set.
+FULL_SET_EXTRAS = {
+    'first_light': ('badge_crown','palette_amber'),
+    'lunar': ('badge_moon','palette_violet'),
+    'aurora': ('badge_prism','palette_mint'),
+    'pickmi': ('invite_badge','palette_rose'),
+    'sakura': ('badge_leaf','palette_rose'),
+    'cyber': ('badge_bolt','palette_forest'),
+    'atlantis': ('badge_wave','palette_mint'),
+    'phoenix': ('badge_comet','palette_coral'),
+}

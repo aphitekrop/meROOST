@@ -37,7 +37,7 @@ def test_final_places_and_separate_prizes(client,make_user,monkeypatch):
         for j in range(3-n):signup(client,f'contest_guest{n}{j}',code(client,h))
         people.append(h)
     first,second,third=people
-    complete=['invite_10','active_7','lunar_name']
+    complete=['invite_10','active_7','lunar_name','badge_moon','palette_violet']
     assert client.post('/contest/prize',headers=first,json={'codes':complete}).status_code==409
     monkeypatch.setattr(contest,'now',lambda:contest.DEADLINE+timedelta(seconds=1))
     data=client.get('/contest',headers=first).json()
@@ -88,7 +88,9 @@ def test_prize_permissions_repeat_and_limited_tampering(client,make_user,monkeyp
     client.get('/contest',headers=winner)
     for codes in (['invalid','active_7','lunar_name'],['invite_10','invite_10','lunar_name'],['invite_10','active_7'],['beta_founder','active_7','lunar_name'],['invite_10','beta_profile','lunar_name'],['invite_10','active_7','helper_3']):
         assert client.post('/contest/prize',headers=winner,json={'codes':codes}).status_code==422
-    complete=['sakura_frame','sakura_profile','sakura_name']
+    complete=['sakura_frame','sakura_profile','sakura_name','badge_leaf','palette_rose']
+    assert client.post('/contest/prize',headers=winner,json={'codes':complete[:3]}).status_code==422
+    assert client.post('/contest/prize',headers=winner,json={'codes':complete[:-1]+['palette_mint']}).status_code==422
     assert client.post('/contest/prize',headers=peer,json={'codes':complete,'user_id':1}).status_code==403
     assert client.post('/contest/prize',headers=winner,json={'codes':complete}).status_code==200
     assert client.post('/contest/prize',headers=winner,json={'codes':list(reversed(complete))}).status_code==200
@@ -97,7 +99,7 @@ def test_prize_permissions_repeat_and_limited_tampering(client,make_user,monkeyp
         async with SessionLocal() as db:
             uid=await db.scalar(select(User.id).where(User.username=='contest_secure_winner'))
             return await db.scalar(select(func.count()).select_from(RewardGrant).where(RewardGrant.user_id==uid,RewardGrant.code.in_(complete)))
-    assert client.portal.call(count)==3
+    assert client.portal.call(count)==5
     data=client.get('/contest',headers=winner).json()
     assert data['me']['choice']==complete
 
@@ -117,4 +119,7 @@ def test_every_full_set_can_be_received_and_applied(client,make_user,monkeypatch
     for part in selected['parts']:
         applied=client.put('/rewards/selection',headers=winner,json={'kind':part['kind'],'code':part['code']})
         assert applied.status_code==200,applied.text
-        assert applied.json()['equipped'][part['kind']]==part['code']
+        if part['kind']=='palette':
+            assert applied.json()['appearance']['options']['hue']==part['hue']
+        else:
+            assert applied.json()['equipped'][part['kind']]==part['code']

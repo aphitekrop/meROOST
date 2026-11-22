@@ -12,7 +12,7 @@ export default function Wardrobe({ data, me, busy, choose, requested }) {
   useEffect(()=>{if(requested){const item=data.items.find(i=>i.code===requested);if(item){setKind(item.kind);setPicked(item.code);}}},[requested]);
   const list=data.items.filter(i=>i.kind===kind).sort((a,b)=>Number(b.unlocked)-Number(a.unlocked));
   const selected=list.find(i=>i.code===picked)||list.find(i=>i.code===data.equipped[kind])||list.find(i=>i.unlocked)||list[0];
-  const parts=selected?.set_id?data.items.filter(i=>i.set_id===selected.set_id):[];
+  const parts=selected?.set_id?data.items.filter(i=>selected.set_parts?.includes(i.code)||i.set_id===selected.set_id):[];
   const demo={...me,cosmetics:{...data.equipped,[kind]:selected?.code}};
   const canPreview=Boolean(selected?.preview_allowed);
   const canPreviewSet=parts.length>0&&parts.every(p=>p.preview_allowed);
@@ -25,7 +25,7 @@ export default function Wardrobe({ data, me, busy, choose, requested }) {
       <div className="wardrobe-details"><div className="achievement-section-title"><h3>{selected.name}</h3><span className={`wardrobe-status ${selected.unlocked?"owned":""}`}>{selected.unlocked?"В коллекции":selected.limited?"Особое":"Закрыто"}</span></div>
         {selected.description && <p className="muted small">{selected.description}</p>}{selected.reason && <p className="small">За помощь: {selected.reason}</p>}
         {selected.achievement&&<p className="wardrobe-unlock-hint"><b>{selected.achievement.name}</b> · {selected.achievement.description}</p>}
-        {!!parts.length&&<div className="wardrobe-set-info"><b>Набор «{selected.set_name}»</b><span>{parts.filter(i=>i.unlocked).length} / 3 получено · каждая часть открывается отдельно</span><label><input type="checkbox" checked={wholeSet&&canPreviewSet} disabled={!canPreviewSet} onChange={e=>setWholeSet(e.target.checked)}/>Примерить весь набор</label>{!canPreviewSet&&<span>Для полной примерки нужны все три предмета.</span>}</div>}
+        {!!parts.length&&<div className="wardrobe-set-info"><b>Набор «{selected.set_name}»</b><span>{parts.filter(i=>i.unlocked).length} / {parts.length} получено · каждая часть открывается отдельно</span><label><input type="checkbox" checked={wholeSet&&canPreviewSet} disabled={!canPreviewSet} onChange={e=>setWholeSet(e.target.checked)}/>Примерить весь набор</label>{!canPreviewSet&&<span>Для полной примерки нужны все пять предметов.</span>}</div>}
         {wholeSet&&selected.set_id&&<p className="small">Применится выбранный предмет: {selected.name} · {{frame:"рамка",profile:"фон",name:"цвет имени"}[kind]}.</p>}<div className="wardrobe-buttons"><button className="btn btn-primary" disabled={busy||applied||!(selected.unlocked||selected.can_preview)} onClick={()=>choose(kind,selected.code)}>{applied?"Применено":selected.unlocked?"Применить":selected.can_preview?"Применить для примерки":"Пока недоступно"}</button><button className="btn btn-soft" disabled={busy||!(kind==="palette"?data.palette:data.equipped[kind])} onClick={()=>choose(kind,null)}>Снять {groups.find(g=>g[0]===kind)?.[1].toLocaleLowerCase()}</button></div>
       </div>
     </section>}

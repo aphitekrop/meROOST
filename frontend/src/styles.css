@@ -4560,3 +4560,8 @@ html.scroll-locked body { overflow: hidden !important; overscroll-behavior: none
 .contest-ranks>li.contest-is-me { border:2px solid var(--primary);box-shadow:inset 4px 0 var(--primary);background:var(--primary-softer); }
 .contest-you { display:inline-block;margin-left:6px;padding:2px 6px;border-radius:6px;background:var(--primary);color:var(--on-primary);font-size:.7rem; }
 @media(prefers-reduced-motion:reduce){.contest-rank-fold,.contest-rule-fold{transition:none}}
+
+.contest-set-palette { display:flex;align-items:center;justify-content:center;gap:6px;font-size:.72rem;flex-wrap:wrap;max-width:100%; }
+.contest-set-palette i { width:14px;height:14px;border:1px solid currentColor;border-radius:50%;flex:none; }
+
+.contest-set-name { display:inline-flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap;max-width:100%; }

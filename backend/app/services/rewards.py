@@ -60,6 +60,10 @@ for item in CATALOG:
     if item.get('set_id') == 'first_light': item['set_name']='limited'
 CATALOG.sort(key=lambda i: (i["kind"], 0 if i["code"] in ("beta_founder", "beta_profile", "helper_3") else 1))
 BADGE_COLORS = ("gold", "rose", "sky", "mint", "violet", "ruby")
+from app.services.reward_extras import FULL_SET_EXTRAS
+for item in CATALOG:
+    if item.get('set_id'):
+        item['set_parts']=[p['code'] for p in CATALOG if p.get('set_id')==item['set_id']]+list(FULL_SET_EXTRAS[item['set_id']])
 BY_CODE = {item["code"]: item for item in CATALOG}
 
 
