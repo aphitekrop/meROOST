@@ -1,3 +1,4 @@
+import { FRAME_CODES } from "../cosmeticCatalog.js";
 import AchievementMedal from "../components/achievements/AchievementMedal.jsx";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
@@ -19,11 +20,16 @@ const KINDS = {
 };
 
 const TABS = [
-  ["", "Все"], ["achievement", "Достижения"], ["like", "Лайки"], ["repost", "Репосты"],
+  ["", "Все"], ["gift", "Подарки"], ["achievement", "Достижения"], ["like", "Лайки"], ["repost", "Репосты"],
   ["reply", "Ответы"], ["mention", "Отметки"], ["comment", "Комментарии"], ["follow", "Подписки"],
 ];
 
 function NotificationItem({ n }) {
+  if(n.type==="gift"&&n.gift){
+    const gift=n.gift,frame=gift.codes.find(code=>FRAME_CODES.includes(code));
+    const target=gift.set_id?`/settings/appearance/customization?set=${encodeURIComponent(gift.set_id)}`:`/settings/appearance/customization?reward=${encodeURIComponent(gift.codes[0])}`;
+    return <li className={`notif notif-gift ${n.is_read?"":"unread"}`}><Link className="notif-gift-art" to={target} aria-label="Открыть подарок"><Avatar user={{display_name:"✦",cosmetics:{frame}}} size={44}/></Link><Link to={target} className="notif-body"><b>Вам подарок от администратора!</b><div>{gift.name}</div><div className="notif-snippet">Уже в вашей коллекции. Откройте, чтобы выбрать оформление.</div><div className="notif-time">{timeAgo(n.created_at)}</div></Link></li>;
+  }
   if(n.type==="achievement"&&n.achievement){
     const a=n.achievement;
     const target=`/settings/appearance/customization?achievement=${encodeURIComponent(a.code)}`;

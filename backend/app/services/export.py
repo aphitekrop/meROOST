@@ -17,6 +17,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import (
     ActivityDay,
+    Notification,
     AchievementGrant,
     GameResult,
     ContestEntry,
@@ -146,6 +147,7 @@ async def build_export(db: AsyncSession, user: User, scope: str) -> dict:
                           for row in (await db.scalars(select(ActivityDay).where(ActivityDay.user_id == user.id).order_by(ActivityDay.day))).all()],
         "contest": {"participation": {"opted_out": entry.opted_out, "excluded": entry.excluded, "reason": entry.reason} if (entry := await db.get(ContestEntry,user.id)) else {"opted_out":False,"excluded":False,"reason":""}, "result": {"place": result.place, "score": result.units/2, "direct": result.direct, "second": result.second, "choice": result.choice} if (result := await db.get(ContestResult,user.id)) else None},
         "game_results": [{"run_id": r.run_id, "game": r.game, "outcome": r.outcome, "points": r.points, "created_at": _iso(r.created_at)} for r in (await db.scalars(select(GameResult).where(GameResult.user_id == user.id))).all()],
+        "gift_notifications": [{"id": n.id,"gift": n.gift_payload,"is_read": n.is_read,"created_at": _iso(n.created_at)} for n in (await db.scalars(select(Notification).where(Notification.user_id==user.id,Notification.type=="gift"))).all()],
         "achievements": {
             "showcase": user.achievement_showcase or [],
             "earned": [{"code": a.code, "earned_at": _iso(a.earned_at), "seen": a.seen}

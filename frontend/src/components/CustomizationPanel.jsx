@@ -1,3 +1,4 @@
+import { useSearchParams } from "react-router-dom";
 import CosmeticSets from "./achievements/CosmeticSets.jsx";
 import { setAppearance } from "../appearance.js";
 import { useEffect, useState } from "react";
@@ -11,8 +12,10 @@ import { useToast } from "./Toast.jsx";
 export default function CustomizationPanel() {
   const { me,setMe,setSettings }=useAuth();
   const toast=useToast();
+  const [params]=useSearchParams();
+  const rewardLink=params.get("reward"),setLink=params.get("set"),achievementLink=params.get("achievement");
   const [data,setData]=useState(null),[journal,setJournal]=useState(null);
-  const [view,setView]=useState("achievements"),[requested,setRequested]=useState(null);
+  const [view,setView]=useState(achievementLink?"achievements":setLink?"sets":"wardrobe"),[requested,setRequested]=useState(rewardLink);
   const [error,setError]=useState(""),[busy,setBusy]=useState(false);
   const [grant,setGrant]=useState({username:"",code:"helper_3",reason:""});
   async function load() {
@@ -22,6 +25,7 @@ export default function CustomizationPanel() {
     } catch(e) {setError(e.message);}
   }
   useEffect(()=>{load();},[]);
+  useEffect(()=>{if(achievementLink)setView("achievements");else if(setLink)setView("sets");else if(rewardLink){setRequested(rewardLink);setView("wardrobe");}},[achievementLink,setLink,rewardLink]);
   async function run(fn) {
     if(busy)return;
     setBusy(true);setError("");
@@ -34,12 +38,12 @@ export default function CustomizationPanel() {
   if(!data||!journal)return <div className="card achievement-loading">{error||"Открываем коллекцию…"}{error&&<button className="btn" onClick={load}>Повторить</button>}</div>;
   const tools=data.can_moderator_badge||me.role==="admin";
   return <div className="customization-panel achievement-hub">
-    <header className="achievement-hub-header"><div><h2>Ваша коллекция</h2><p className="muted small">Открывайте достижения, выбирайте украшения, собирайте своих.</p></div><button className="link-btn" disabled={busy} onClick={()=>run(async()=>{})} aria-label="Обновить достижения">↻</button></header>
-    <nav className="collection-tabs" data-tools={tools?"true":"false"} style={{"--collection-count":tools?5:4}} aria-label="Разделы коллекции">{[["achievements","Достижения"],["wardrobe","Гардероб"],["sets","Наборы"],["invites","Прогресс"],...(tools?[["tools",me.role==="admin"?"Управление":"Модерация"]]:[])].map(([id,label])=><button key={id} className={view===id?"active":""} aria-current={view===id?"page":undefined} onClick={()=>setView(id)}>{label}</button>)}</nav>
+    <header className="achievement-hub-header"><div><h2>Оформление профиля</h2><p className="muted small">Выберите украшение и нажмите «Применить». Новые украшения открываются за достижения или приходят в подарок.</p></div><button className="link-btn" disabled={busy} onClick={()=>run(async()=>{})} aria-label="Обновить достижения">↻</button></header>
+    <nav className="collection-tabs" data-tools={tools?"true":"false"} style={{"--collection-count":tools?5:4}} aria-label="Разделы коллекции">{[["wardrobe","Мои украшения"],["achievements","Достижения"],["sets","Готовые наборы"],["invites","Приглашения"],...(tools?[["tools",me.role==="admin"?"Управление":"Модерация"]]:[])].map(([id,label])=><button key={id} className={view===id?"active":""} aria-current={view===id?"page":undefined} onClick={()=>setView(id)}>{label}</button>)}</nav>
     {error&&<p className="error" role="alert">{error}</p>}
     {view==="achievements"&&<AchievementJournal journal={journal} rewards={data} busy={busy} onPin={codes=>run(()=>api.achievementShowcase(codes))} onWardrobe={code=>{setRequested(code);setView("wardrobe");}}/>}
-    {view==="wardrobe"&&<Wardrobe data={data} me={me} busy={busy} choose={choose} requested={requested}/>}
-    {view==="sets"&&<CosmeticSets data={data} me={me}/>}
+    {view==="wardrobe"&&<Wardrobe data={data} me={me} busy={busy} choose={choose} requested={requested} onAchievements={()=>setView("achievements")}/>}
+    {view==="sets"&&<CosmeticSets data={data} me={me} requested={setLink} onChoose={code=>{setRequested(code);setView("wardrobe");}}/>}
     {view==="invites"&&<>
     <section className="card reward-invites">
       <h3>Приглашения</h3>

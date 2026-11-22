@@ -137,10 +137,12 @@ async def grant(data: GrantIn, db: DB, admin: Admin):
     user = await db.scalar(select(User).where(User.username == data.username.lower().lstrip("@")))
     if not user:
         raise HTTPException(404, "Пользователь не найден")
-    existing = await db.scalar(select(RewardGrant.id).where(RewardGrant.user_id == user.id, RewardGrant.code == data.code))
-    if not existing:
-        db.add(RewardGrant(user_id=user.id, code=data.code, granted_by=admin.id, reason=data.reason.strip()))
-        await db.commit()
+    from app.services.achievements import insert_for
+    from app.services.notifications import cosmetic_gift,deliver
+    inserted=await db.execute(insert_for(db,RewardGrant).values(user_id=user.id,code=data.code,granted_by=admin.id,reason=data.reason.strip()).on_conflict_do_nothing(index_elements=['user_id','code']).returning(RewardGrant.id))
+    notice=await cosmetic_gift(db,recipient=user,admin=admin,codes=[data.code]) if inserted.scalar_one_or_none() is not None else None
+    await db.commit()
+    await deliver(db,notice)
     from app.services.achievements import invalidate
     invalidate(user.id)
     return {"ok": True}
@@ -165,8 +167,13 @@ async def grant_set(data: GrantSetIn,db: DB,admin: Admin):
     user=await db.scalar(select(User).where(User.username==data.username.lower().lstrip('@')))
     if not user:
         raise HTTPException(404,'Пользователь не найден')
+    changed=False
     for code in ARTIST_CODES:
-        await db.execute(insert_for(db,RewardGrant).values(user_id=user.id,code=code,granted_by=admin.id,reason=data.reason.strip()).on_conflict_do_nothing(index_elements=['user_id','code']))
+        inserted=await db.execute(insert_for(db,RewardGrant).values(user_id=user.id,code=code,granted_by=admin.id,reason=data.reason.strip()).on_conflict_do_nothing(index_elements=['user_id','code']).returning(RewardGrant.id))
+        changed=inserted.scalar_one_or_none() is not None or changed
+    from app.services.notifications import cosmetic_gift,deliver
+    notice=await cosmetic_gift(db,recipient=user,admin=admin,codes=list(ARTIST_CODES),set_id='artist') if changed else None
     await db.commit()
+    await deliver(db,notice)
     invalidate(user.id)
     return {'ok':True,'codes':list(ARTIST_CODES)}

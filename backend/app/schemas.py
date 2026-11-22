@@ -540,6 +540,7 @@ class NotificationPost(BaseModel):
 
 
 class NotificationOut(BaseModel):
+    gift: dict | None = None
     achievement: dict | None = None
     id: int
     type: str  # like | comment | follow | repost

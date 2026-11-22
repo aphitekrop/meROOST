@@ -134,6 +134,7 @@ def serialize(n: Notification) -> NotificationOut:
             achievement["unlocked"] = True
     return NotificationOut(
         achievement=achievement,
+        gift=n.gift_payload if n.type=="gift" else None,
         id=n.id,
         type=n.type,
         actor=None if anonymous_mention(n) else UserPublic.model_validate(n.actor),
@@ -201,4 +202,15 @@ async def deliver(db: AsyncSession, *notifications: Notification | None) -> None
             },
         )
         # Сайт закрыт — push на телефон
-        push.send([loaded.user_id], _push_payload(loaded, recipient))
+        if loaded.type != "gift":
+            push.send([loaded.user_id], _push_payload(loaded, recipient))
+
+
+async def cosmetic_gift(db, *, recipient, admin, codes, set_id=None):
+    from app.services.rewards import BY_CODE
+    labels={'frame':'Рамка','profile':'Фон','name':'Никнейм','badge':'Символ','palette':'Палитра'}
+    title=f'Набор «{BY_CODE[codes[0]]["set_name"]}»' if set_id else f'{labels[BY_CODE[codes[0]]["kind"]]} «{BY_CODE[codes[0]]["name"]}»'
+    n=Notification(user_id=recipient.id,actor_id=admin.id,type='gift',gift_payload=dict(codes=codes,set_id=set_id,name=title))
+    db.add(n)
+    await db.flush()
+    return n

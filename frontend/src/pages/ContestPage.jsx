@@ -15,7 +15,7 @@ function SetPreview({set}){
 }
 function RankRow({row,ownerId}){
  const self=row.user.id===ownerId;
- return <li className={`${row.place<=3?"contest-top":""} ${self?"contest-is-me":""}`} aria-current={self?"true":undefined}><strong className="contest-place">{row.place}</strong><Link to={`/u/${row.user.username}`} className="contest-person"><Avatar user={row.user} size={36}/><span><UserName user={row.user}/><small>@{row.user.username}{self&&<b className="contest-you">Вы</b>}</small></span></Link><span className="contest-points"><b>{row.score}</b><small>очков</small></span>{row.direct!==undefined&&<span className="contest-breakdown">{row.direct} напрямую · {row.second} второй круг</span>}</li>;
+ return <li className={`${row.place<=3?"contest-top":""} ${self?"contest-is-me":""}`} aria-current={self?"true":undefined}><strong className="contest-place">{row.place}</strong><Link to={`/u/${row.user.username}`} className="contest-person"><Avatar user={row.user} size={44}/><span className="contest-identity"><span className="contest-display-name" title={row.user.display_name||row.user.username}><UserName user={row.user}/></span><small className="contest-handle">@{row.user.username}{self&&<b className="contest-you">Вы</b>}</small></span></Link><span className="contest-points"><b>{row.score}</b><small>очков</small></span>{row.direct!==undefined&&<span className="contest-breakdown"><span>Напрямую: <b>{row.direct}</b></span><span>Второй круг: <b>{row.second}</b></span></span>}</li>;
 }
 export default function ContestPage(){
  const {me}=useAuth(),toast=useToast();

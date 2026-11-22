@@ -527,6 +527,7 @@ class Notification(Base):
     )
     type: Mapped[str] = mapped_column(String(16))
     achievement_code: Mapped[str | None] = mapped_column(String(32), default=None)
+    gift_payload: Mapped[dict | None] = mapped_column(JSON, default=None)
     post_id: Mapped[int | None] = mapped_column(
         ForeignKey("posts.id", ondelete="CASCADE"), default=None
     )
