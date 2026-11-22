@@ -42,7 +42,7 @@ export function Logo() {
       <img className="logo-mark" src="/icons/logo.svg" alt="" width="32" height="32" />
       <span className="logo-text">
         {APP_NAME}
-        <span className="logo-beta">0.3 · beta</span>
+        <span className="logo-beta">0.5 · beta</span>
       </span>
     </Link>
   );

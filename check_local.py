@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 from urllib.request import urlopen
 
-BUILD = "roost-0.3-privacy"
+BUILD = "roost-0.5-privacy"
 ROOT = Path(__file__).resolve().parent
 
 

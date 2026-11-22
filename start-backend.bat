@@ -8,7 +8,7 @@ if not exist .venv (
     python -m venv .venv
 )
 echo Папка backend: %CD%
-echo Сборка: roost-0.3-privacy
+echo Сборка: roost-0.5-privacy
 
 echo Проверяю библиотеки...
 "%CD%\.venv\Scripts\python.exe" -m pip install -q -r requirements.txt

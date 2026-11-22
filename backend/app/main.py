@@ -68,8 +68,8 @@ async def lifespan(_: FastAPI):
     await engine.dispose()
 
 
-VERSION = "0.3"
-BUILD_ID = "roost-0.3-privacy"
+VERSION = "0.5"
+BUILD_ID = "roost-0.5-privacy"
 
 app = FastAPI(title="Roost API", version=VERSION, lifespan=lifespan)
 

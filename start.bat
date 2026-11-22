@@ -12,7 +12,7 @@ if errorlevel 1 (
     exit /b 1
 )
 echo Папка запуска: %~dp0
-echo Сборка: roost-0.3-privacy
+echo Сборка: roost-0.5-privacy
 
 start "Соцсеть: бэкенд" cmd /k "%~dp0start-backend.bat"
 start "Соцсеть: фронтенд" cmd /k "%~dp0start-frontend.bat"

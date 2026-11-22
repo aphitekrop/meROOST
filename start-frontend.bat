@@ -4,7 +4,7 @@ title Соцсеть: фронтенд
 cd /d "%~dp0frontend"
 
 echo Папка frontend: %CD%
-echo Сборка: roost-0.3-privacy
+echo Сборка: roost-0.5-privacy
 
 rem Проверяем зависимости и при обновлении поверх старого node_modules.
 echo Проверяю зависимости фронтенда...

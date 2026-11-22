@@ -2,6 +2,7 @@
 from pathlib import Path
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 import hashlib
+import json
 import re
 import subprocess
 
@@ -21,7 +22,8 @@ for name in sorted(names):
     if secret.search(data):
         raise ValueError(f'Possible secret: {name}')
     entries.append((name, data))
-output = ROOT / 'downloads/roost-0.3.zip'
+version = '.'.join(json.loads((ROOT / 'frontend/package.json').read_text())['version'].split('.')[:2])
+output = ROOT / f'downloads/roost-{version}.zip'
 output.parent.mkdir(exist_ok=True)
 with ZipFile(output, 'w', ZIP_DEFLATED) as archive:
     for name, data in entries:
@@ -34,5 +36,5 @@ with ZipFile(output) as archive:
     assert archive.testzip() is None
     assert 'roost/frontend/public/android/roost-beta.apk' in archive.namelist()
     assert not any('/.gradle/' in name or '/app/build/' in name or name.endswith(('.keystore', '.jks')) for name in archive.namelist())
-(ROOT / 'downloads/SHA256SUMS.txt').write_text(hashlib.sha256(output.read_bytes()).hexdigest() + '  roost-0.3.zip\n')
+(ROOT / 'downloads/SHA256SUMS.txt').write_text(hashlib.sha256(output.read_bytes()).hexdigest() + f'  {output.name}\n')
 print(f'{output.name}: {len(entries)} files, {output.stat().st_size} bytes, integrity OK')
