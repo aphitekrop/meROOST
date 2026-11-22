@@ -125,7 +125,15 @@ def serialize(n: Notification) -> NotificationOut:
         source = n.post.repost_of if (n.type != "mention" and n.post.repost_of and not n.post.text) else n.post
         image = source.media[0].url if source.media else None
         post = NotificationPost(id=n.post.id, text=_snippet(source.text), image_url=image)
+    achievement = None
+    if n.type == "achievement":
+        from app.services.achievement_catalog import BY_CODE
+        item = BY_CODE.get(n.achievement_code)
+        if item:
+            achievement = {k:item[k] for k in ("code","name","category","description","rarity","rewards","secret")}
+            achievement["unlocked"] = True
     return NotificationOut(
+        achievement=achievement,
         id=n.id,
         type=n.type,
         actor=None if anonymous_mention(n) else UserPublic.model_validate(n.actor),

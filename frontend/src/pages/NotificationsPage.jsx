@@ -1,3 +1,4 @@
+import AchievementMedal from "../components/achievements/AchievementMedal.jsx";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../api.js";
@@ -18,11 +19,16 @@ const KINDS = {
 };
 
 const TABS = [
-  ["", "Все"], ["like", "Лайки"], ["repost", "Репосты"],
+  ["", "Все"], ["achievement", "Достижения"], ["like", "Лайки"], ["repost", "Репосты"],
   ["reply", "Ответы"], ["mention", "Отметки"], ["comment", "Комментарии"], ["follow", "Подписки"],
 ];
 
 function NotificationItem({ n }) {
+  if(n.type==="achievement"&&n.achievement){
+    const a=n.achievement;
+    const target=`/settings/appearance/customization?achievement=${encodeURIComponent(a.code)}`;
+    return <li className={`notif ${n.is_read?"":"unread"}`}><Link to={target} className="notif-achievement-art"><AchievementMedal item={a} size={48}/></Link><Link to={target} className="notif-body"><b>Получено достижение «{a.name}»</b><div className="notif-snippet">{a.description}</div><div className="notif-time">{timeAgo(n.created_at)}</div></Link></li>;
+  }
   const kind = KINDS[n.type] || { Icon: HeartIcon, text: n.type, cls: "" };
   const target = n.forum_id ? `/forums/${n.forum_id}` : n.post ? `/post/${n.post.id}` : n.actor ? `/u/${n.actor.username}` : "/";
   return (

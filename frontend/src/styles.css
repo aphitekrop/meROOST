@@ -4497,3 +4497,10 @@ html.scroll-locked body { overflow: hidden !important; overscroll-behavior: none
 .account-dropdown .friends-menu-entry>a { display:flex;align-items:center;gap:12px;padding:11px 12px;color:var(--text);font-size:.9375rem;border-radius:var(--radius-sm); }
 .account-dropdown .friends-menu-entry>a:hover { background:var(--primary-softer);text-decoration:none; }
 .account-dropdown .friends-menu-entry>a svg { flex:none;color:var(--primary); }
+
+.settings-invite-footer { grid-column:1/-1;text-align:center;padding:22px 12px;color:var(--text-muted); }
+.settings-invite-footer p { margin:0 0 10px; }
+.profile-achievement-showcase { padding:16px; }
+.profile-achievement-showcase .profile-trophy strong { color:var(--profile-ink,var(--text)); }
+.profile-card>.profile-body { background-position:center; }
+.notif-achievement-art { display:grid;place-items:center;flex:none; }

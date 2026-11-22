@@ -31,14 +31,15 @@ def test_notifications(client, make_user):
     client.post(f"/posts/{post['id']}/like", headers=ann)
 
     items = client.get("/notifications", headers=ann).json()["items"]
-    assert [n["type"] for n in items] == ["repost", "follow", "comment", "like"]
-    assert items[2]["comment_text"] == "класс"
-    assert client.get("/notifications/unread", headers=ann).json() == {"count": 4}
+    social = [n for n in items if n["type"] != "achievement"]
+    assert [n["type"] for n in social] == ["repost", "follow", "comment", "like"]
+    assert social[2]["comment_text"] == "класс"
+    assert client.get("/notifications/unread", headers=ann).json() == {"count": len(items)}
 
     # Сняли лайк и отписались — уведомления исчезли
     client.delete(f"/posts/{post['id']}/like", headers=ben)
     client.delete("/users/ann_n/follow", headers=ben)
-    types = [n["type"] for n in client.get("/notifications", headers=ann).json()["items"]]
+    types = [n["type"] for n in client.get("/notifications", headers=ann).json()["items"] if n["type"] != "achievement"]
     assert types == ["repost", "comment"]
 
     assert client.post("/notifications/read", headers=ann).status_code == 204

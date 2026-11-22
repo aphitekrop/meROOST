@@ -8,7 +8,7 @@
 """
 from datetime import date, datetime, timezone
 
-from sqlalchemy import Column, Date, DateTime, ForeignKey, Float, Integer, JSON, LargeBinary, String, Table, Text, UniqueConstraint, false
+from sqlalchemy import Index, Column, Date, DateTime, ForeignKey, Float, Integer, JSON, LargeBinary, String, Table, Text, UniqueConstraint, false
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db import Base
@@ -513,6 +513,7 @@ class Notification(Base):
     """Событие для пользователя: like | comment | follow | repost."""
 
     __tablename__ = "notifications"
+    __table_args__ = (Index("uq_notifications_user_achievement", "user_id", "achievement_code", unique=True),)
 
     id: Mapped[int] = mapped_column(primary_key=True)
     user_id: Mapped[int] = mapped_column(  # кому
@@ -522,6 +523,7 @@ class Notification(Base):
         ForeignKey("users.id", ondelete="CASCADE")
     )
     type: Mapped[str] = mapped_column(String(16))
+    achievement_code: Mapped[str | None] = mapped_column(String(32), default=None)
     post_id: Mapped[int | None] = mapped_column(
         ForeignKey("posts.id", ondelete="CASCADE"), default=None
     )

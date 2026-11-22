@@ -1,3 +1,4 @@
+import InviteCopyButton from "../components/InviteCopyButton.jsx";
 import { isAndroidApp } from "../native.js";
 import PrivacyRequests from "../components/PrivacyRequests.jsx";
 import UsernameAvailability, { useUsernameAvailability } from "../components/UsernameAvailability.jsx";
@@ -1130,6 +1131,7 @@ export default function SettingsPage() {
         <h2 className="settings-title">{title}</h2>
         {settings ? <Content /> : <div className="spinner" />}
       </div>
+      <footer className="settings-invite-footer"><p>Скопируйте ссылку приглашения, чтобы позвать друзей</p><InviteCopyButton label="Скопировать" /></footer>
     </div>
   );
 }

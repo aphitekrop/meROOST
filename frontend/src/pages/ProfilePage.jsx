@@ -382,7 +382,7 @@ export default function ProfilePage() {
           )}
         </div>
       </section>
-      {!profile.closed && !editing && <ProfileAchievementShowcase username={profile.username} own={isMe} />}
+      {!profile.closed && !editing && <ProfileAchievementShowcase username={profile.username} own={isMe} cosmetics={profile.cosmetics} />}
 
       {noting && (
         <PersonalNoteModal

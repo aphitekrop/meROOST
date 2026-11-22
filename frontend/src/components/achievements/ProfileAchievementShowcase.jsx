@@ -2,7 +2,7 @@ import { useEffect,useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../../api.js";
 import AchievementMedal from "./AchievementMedal.jsx";
-export default function ProfileAchievementShowcase({username,own}){
+export default function ProfileAchievementShowcase({username,own,cosmetics}){
   const [items,setItems]=useState([]),[loaded,setLoaded]=useState(false);
   useEffect(()=>{
     let alive=true;setItems([]);setLoaded(false);
@@ -10,7 +10,7 @@ export default function ProfileAchievementShowcase({username,own}){
     return()=>{alive=false;};
   },[username]);
   if(!loaded||(!items.length&&!own))return null;
-  return <section className="card profile-achievement-showcase" aria-label="Витрина достижений">
+  return <section className={`card profile-card profile-achievement-showcase cosmetic-profile-${cosmetics?.profile||"none"} profile-base-${cosmetics?.profile_base||"none"}`} aria-label="Витрина достижений">
     <div className="achievement-section-title"><h3>Достижения</h3>{own&&<Link className="small" to="/settings/appearance/customization">{items.length?"Изменить витрину":"Выбрать достижения"}</Link>}</div>
     <div className="profile-trophy-grid">{Array.from({length:3},(_,n)=>{
       const item=items[n];

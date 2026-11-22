@@ -21,6 +21,8 @@ async def list_notifications(
     count: Annotated[int, Query(ge=1, le=50)] = 30,
 ):
     """Уведомления от новых к старым. Дальше: before_id = next_before."""
+    from app.services.achievements import evaluate
+    await evaluate(db, me, force=True)
     stmt = select(Notification).where(Notification.user_id == me.id)
     if kind is not None:
         stmt = stmt.where(Notification.type == kind)

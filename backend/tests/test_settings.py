@@ -141,7 +141,7 @@ def test_notification_settings(client, make_user):
     client.patch("/settings", json={"notify_likes": False}, headers=quiet)
     client.post(f"/posts/{post['id']}/like", headers=fan)
     client.post(f"/posts/{post['id']}/comments", json={"text": "привет"}, headers=fan)
-    types = [n["type"] for n in client.get("/notifications", headers=quiet).json()["items"]]
+    types = [n["type"] for n in client.get("/notifications", headers=quiet).json()["items"] if n["type"] != "achievement"]
     assert types == ["comment"]
 
 

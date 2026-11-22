@@ -3,7 +3,7 @@ from datetime import datetime, timezone
 from sqlalchemy import func, select
 from sqlalchemy.orm import aliased
 from app.models import (AchievementGrant, AchievementState, ActivityDay, Comment, CommunityMember,
-                        Follow, Media, Post, RewardGrant, Sticker, StickerCollection, StickerPack, post_media)
+                        Follow, Media, Notification, Post, RewardGrant, Sticker, StickerCollection, StickerPack, post_media)
 from app.services.achievement_catalog import CATALOG, BY_CODE
 from app.services.rewards import progress, BY_CODE as REWARD_CATALOG
 from app.services.reward_extras import PINK_REQUIREMENTS
@@ -93,8 +93,25 @@ async def evaluate(db, user, force=False):
             if reward not in rewards:
                 await db.execute(insert_for(db, RewardGrant).values(user_id=user.id,code=reward,reason='',granted_by=None).on_conflict_do_nothing(index_elements=['user_id','code']))
                 rewards.add(reward)
+    # One inbox entry per earned achievement, including grants from older releases.
+    notices=[]
+    existing_notices=set((await db.scalars(select(Notification.achievement_code).where(Notification.user_id==user.id, Notification.achievement_code.is_not(None)))).all())
+    for code in sorted((eligible & set(BY_CODE)) - existing_notices):
+        result=await db.execute(insert_for(db, Notification).values(user_id=user.id, actor_id=user.id,
+            type="achievement", achievement_code=code, created_at=grants[code].earned_at if code in grants else now).on_conflict_do_nothing(
+            index_elements=['user_id','achievement_code']).returning(Notification.id))
+        notice_id=result.scalar_one_or_none()
+        if notice_id is not None:
+            notices.append(notice_id)
     await db.execute(insert_for(db, AchievementState).values(user_id=user.id, metrics=values, checked_at=now).on_conflict_do_update(index_elements=['user_id'],set_=dict(metrics=values,checked_at=now)))
     await db.commit()
+    if notices:
+        from app.services.notifications import NOTIFICATION_LOAD, unread_count, serialize as serialize_notice
+        from app.realtime import manager
+        rows=(await db.scalars(select(Notification).where(Notification.id.in_(notices)).options(*NOTIFICATION_LOAD))).all()
+        unread=await unread_count(db,user.id)
+        for notice in rows:
+            await manager.send_to_user(user.id, {"type":"notification", "notification":serialize_notice(notice).model_dump(mode="json"), "unread":unread})
     _dirty.discard(user.id)
     grants = {g.code:g for g in (await db.scalars(select(AchievementGrant).where(AchievementGrant.user_id == user.id))).all()}
     return values, grants

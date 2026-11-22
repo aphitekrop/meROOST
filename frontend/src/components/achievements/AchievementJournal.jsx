@@ -1,7 +1,11 @@
+import { useSearchParams } from "react-router-dom";
 import { useEffect, useMemo, useRef, useState } from "react";
 import AchievementMedal from "./AchievementMedal.jsx";
 
 export default function AchievementJournal({ journal, rewards, busy, onPin, onWardrobe }) {
+  const [params]=useSearchParams();
+  const requested=params.get("achievement");
+  useEffect(()=>{if(requested){const item=journal.items.find(i=>i.code===requested&&i.unlocked);if(item){setDetail(item);setCategory("all");setStatus("all");setQuery("");setPage(Math.floor(journal.items.indexOf(item)/12));}}},[requested,journal.items]);
   const [category,setCategory]=useState("all");
   const [status,setStatus]=useState("all");
   const [query,setQuery]=useState("");
