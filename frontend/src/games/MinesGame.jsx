@@ -1,3 +1,4 @@
+import GameSetup, { LEVELS } from './GameSetup.jsx';
 import GameBoard from './GameView.jsx';
 import { useState } from 'react';
 import { flagMine, newMines, revealMine, validMines } from './mines.js';
@@ -5,19 +6,16 @@ import { GameTime, useGame } from './useGame.jsx';
 
 export default function MinesGame() {
   const [game, setGame, saved] = useGame('mines', () => newMines(), validMines);
+  const [choosing,setChoosing]=useState(true);
   const [flags, setFlags] = useState(false);
-  function restart(level = game.level) {
-    if (game.status === 'playing' && !window.confirm('Начать новую партию сапёра? Текущая партия заменится.')) return;
-    setGame(newMines(level));
-  }
+  function restart({level}) {setGame(newMines(level));setFlags(false);setChoosing(false);}
+  if(choosing)return <GameSetup title="Сапёр" game={game} initial={{level:game.level}} groups={[{key:'level',label:'Размер поля',kind:'mines',options:LEVELS.map((o,i)=>({...o,detail:['9 × 9 · 10 мин','16 × 16 · 40 мин','30 × 16 · 99 мин'][i]}))}]} onStart={restart} onContinue={()=>setChoosing(false)}/>;
   return <>
     <div className="game-toolbar">
-      <label>Поле <select className="input" value={game.level} onChange={e => restart(e.target.value)}>
-        <option value="easy">9 × 9 · 10 мин</option><option value="medium">16 × 16 · 40 мин</option><option value="hard">30 × 16 · 99 мин</option>
-      </select></label>
-      <button className="btn btn-soft" onClick={() => restart()}>Новая игра</button>
+      <span>{({easy:'9 × 9 · 10 мин',medium:'16 × 16 · 40 мин',hard:'30 × 16 · 99 мин'})[game.level]}</span>
+      <button className="btn btn-soft" onClick={() => setChoosing(true)}>Новая игра</button>
     </div>
-    <div className="game-score"><span>Мин осталось: <b>{game.mines - game.cells.filter(c => c.flag).length}</b></span><button className="mine-reset" aria-label="Начать сапёра заново" onClick={() => restart()}>{game.status === "lost" ? "😵" : game.status === "won" ? "😎" : "🙂"}</button><GameTime game={game} />
+    <div className="game-score"><span>Мин осталось: <b>{game.mines - game.cells.filter(c => c.flag).length}</b></span><button className="mine-reset" aria-label="Начать сапёра заново" onClick={() => setChoosing(true)}>{game.status === "lost" ? "😵" : game.status === "won" ? "😎" : "🙂"}</button><GameTime game={game} />
       <button className={`btn btn-sm ${flags ? 'btn-primary' : 'btn-soft'}`} aria-pressed={flags} onClick={() => setFlags(v => !v)}>⚑ Флажки</button>
     </div>
     <div className="game-announcement" role="status">{game.status === 'won' ? 'Все мины найдены. Победа!' : game.status === 'lost' ? 'Здесь была мина. Попробуем ещё?' : flags ? 'Касание ставит или снимает флажок' : 'Откройте клетку. Первый ход безопасен'}</div>

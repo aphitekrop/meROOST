@@ -1,3 +1,4 @@
+import GameSetup from './GameSetup.jsx';
 import GameBoard from './GameView.jsx';
 import { useState } from 'react';
 import { collectSolitaire, drawSolitaire, moveSolitaire, newSolitaire, rankLabel, redCard, solitaireCards, SUITS, undoSolitaire, validSolitaire } from './solitaire.js';
@@ -9,11 +10,9 @@ function CardFace({ card }) {
 }
 export default function SolitaireGame() {
   const [game, setGame, saved] = useGame('solitaire', () => newSolitaire(), validSolitaire);
+  const [choosing,setChoosing]=useState(true);
   const [selected, setSelected] = useState(null), [notice, setNotice] = useState('');
-  function restart(draw = game.draw) {
-    if (game.moves && game.status !== 'won' && !window.confirm('Раздать новую косынку? Текущая партия заменится.')) return;
-    setGame(newSolitaire(draw)); setSelected(null); setNotice('');
-  }
+  function restart({draw}) {setGame(newSolitaire(Number(draw)));setSelected(null);setNotice('');setChoosing(false);}
   function attempt(target) {
     if (!selected) return false;
     const next = moveSolitaire(game, selected, target);
@@ -38,10 +37,10 @@ export default function SolitaireGame() {
     if (next !== game) { setGame(next); setSelected(null); }
   }
   const selection = solitaireCards(game, selected);
+  if(choosing)return <GameSetup title="Косынка" game={game} initial={{draw:game.draw}} groups={[{key:'draw',label:'Раздача карт',kind:'solitaire',options:[{id:1,name:'По одной карте',detail:'Классическая раздача'},{id:3,name:'По три карты',detail:'Более сложный вариант'}]}]} onStart={restart} onContinue={()=>setChoosing(false)}/>;
   return <>
     <div className="game-toolbar">
-      <label>Раздача <select className="input" value={game.draw} onChange={e => restart(Number(e.target.value))}><option value={1}>По 1 карте</option><option value={3}>По 3 карты</option></select></label>
-      <button className="btn btn-soft" onClick={() => restart()}>Новая игра</button>
+      <span>Раздача по {game.draw===1?'одной карте':'три карты'}</span><button className="btn btn-soft" onClick={()=>setChoosing(true)}>Новая игра</button>
     </div>
     <div className="game-score"><span>В домах: <b>{game.foundations.flat().length}/52</b> · Ходов: {game.moves}</span><GameTime game={game} /></div>
     <div className="game-announcement" role="status">{game.status === 'won' ? 'Все карты собраны. Победа!' : notice || (selection.length ? `Выбрано: ${cardName(selection[0])}${selection.length > 1 ? ` и ещё ${selection.length - 1}` : ''}. Выберите место.` : 'Выберите карту, затем место для неё')}</div>

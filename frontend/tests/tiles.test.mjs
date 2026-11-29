@@ -27,3 +27,16 @@ test('hexa: placement, undo, tools, save validation, wins and full-board losses'
  game={...newHexa(),board:HEX_CELLS.map(c=>[(c.q-c.r+6)%3]),tray:[[0],[1],[2]]};game.board[9]=[];assert.equal(placeHexa(game,9,0).status,'lost');
  for(let seed=1;seed<50;seed++){let g=newHexa(seeded(seed)),rng=seeded(seed);for(let n=0;n<40&&g.status==='playing';n++){const empty=g.board.map((s,i)=>s.length?-1:i).filter(i=>i>=0);g=placeHexa(g,empty[Math.floor(rng()*empty.length)],g.tray.findIndex(Boolean),rng);assert(validHexa(g));assert(g.board.every(s=>s.length<=30));}}
 });
+
+test('mahjong: turtle, butterfly and fortress all have legal solutions and valid saves',async()=>{
+ const {MAHJONG_SHAPES,mahjongLayout}=await import('../src/games/mahjong.js');
+ for(const shape of MAHJONG_SHAPES)for(const level of ['easy','medium','hard'])for(let seed=1;seed<=30;seed++){
+  const layout=mahjongLayout(level,shape);assert.equal(layout.tiles.length%2,0);
+  let game=newMahjong(level,seeded(seed),shape);assert(validMahjong(game),`${shape}/${level}`);
+  const rng=seeded(seed),plan=game.tiles.map(t=>({...t}));
+  while(plan.some(t=>!t.removed)){const free=dealCandidates(plan),a=free.splice(Math.floor(rng()*free.length),1)[0],b=free[Math.floor(rng()*free.length)];assert(a&&b);assert.equal(a.face,b.face);game=removeMahjong(game,a.id,b.id);a.removed=b.removed=true;}
+  assert.equal(game.status,'won');assert(validMahjong(game));
+ }
+ // A version-1 rectangular save remains readable.
+ const legacy=newMahjong('medium',seeded(5));legacy.version=1;delete legacy.shape;assert(validMahjong(legacy));
+});

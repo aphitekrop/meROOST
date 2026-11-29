@@ -242,10 +242,11 @@ export default function Layout() {
   }, [me.id]);
   const reports = useModerationCount(isModerator);
   const { pathname } = useLocation();
-  // Мессенджеру и настройкам нужно больше места, чем колонке ленты
+  // Мессенджеру, настройкам и каталогу игр нужно больше места, чем колонке ленты
   const chatLayout = pathname.startsWith("/messages") || /^\/forums\/\d+$/.test(pathname);
   useLayoutMetrics(pathname);
-  const wide = chatLayout || pathname.startsWith("/settings");
+  const gamesLayout = pathname === "/games" || pathname === "/games/";
+  const wide = chatLayout || gamesLayout || pathname.startsWith("/settings");
 
   // На странице уведомлений счётчик сразу гасим
   useEffect(() => {
@@ -292,7 +293,7 @@ export default function Layout() {
         </div>
       </header>
 
-      <div className={`page ${wide ? "page-wide" : ""}`}>
+      <div className={`page ${wide ? "page-wide" : ""} ${gamesLayout ? "page-games" : ""}`}>
         <nav className="sidenav">
           <NavLink to="/" end>
             <span className="nav-icon"><HomeIcon /></span><span className="nav-label">Лента</span>

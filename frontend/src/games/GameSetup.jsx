@@ -1,0 +1,24 @@
+import { useState } from 'react';
+import { mahjongLayout } from './mahjong.js';
+export const LEVELS=[{id:'easy',name:'Лёгкая'},{id:'medium',name:'Средняя'},{id:'hard',name:'Сложная'}];
+export const SHAPES=[{id:'rectangle',name:'Классика'},{id:'turtle',name:'Черепаха'},{id:'butterfly',name:'Бабочка'},{id:'fortress',name:'Крепость'}];
+export default function GameSetup({title,game,groups,initial,onStart,onContinue}){
+ const [choice,setChoice]=useState(initial);
+ const hasProgress=game.moves>0||game.hints>0||game.cells?.some(cell=>cell.flag||cell.open)||game.notes?.some(Boolean);
+ function start(){if(hasProgress&&!['won','lost'].includes(game.status)&&!window.confirm('Начать новую партию? Сохранённая партия будет заменена.'))return;onStart(choice);}
+ return <section className="game-setup" aria-label={`Настройка игры: ${title}`}><header><span className="muted small">Перед началом</span><h2>{title}</h2><p className="muted">Выберите вариант игры по картинке</p></header>{hasProgress&&<button type="button" className="btn btn-soft game-setup-resume" onClick={onContinue}>{['won','lost'].includes(game.status)?'Посмотреть завершённую партию':'Продолжить сохранённую партию'}</button>}{groups.map(group=><fieldset key={group.key} className="game-setup-group"><legend>{group.label}</legend><div className="game-setup-options">{group.options.map(option=><button type="button" key={option.id} aria-pressed={String(choice[group.key])===String(option.id)} className={`game-setup-option ${String(choice[group.key])===String(option.id)?'is-selected':''}`} onClick={()=>setChoice(old=>({...old,[group.key]:option.id}))}><GamePreview kind={group.kind} value={option.id} config={choice}/><span><b>{option.name}</b>{option.detail&&<small>{option.detail}</small>}</span><span className="game-setup-check" aria-hidden="true">{String(choice[group.key])===String(option.id)?'✓':''}</span></button>)}</div></fieldset>)}<button type="button" className="btn btn-primary game-setup-start" onClick={start}>Начать игру</button><p className="small muted">Выбор варианта не изменяет сохранённую партию, пока вы не нажмёте «Начать игру».</p></section>;
+}
+export function GamePreview({kind,value,config={}}){
+ const level=value in {easy:1,medium:1,hard:1}?value:config.level||'medium';
+ let art=null;
+ if(kind==='mahjong-level'||kind==='mahjong-shape'){
+  const layout=mahjongLayout(level,kind==='mahjong-shape'?value:config.shape||'rectangle'),size=Math.min(140/layout.width,78/layout.height);
+  art=<g transform={`translate(${(160-layout.width*size)/2} ${(92-layout.height*size)/2})`}>{layout.tiles.map(t=><rect key={t.id} x={t.x*size+t.z*1.5} y={t.y*size-t.z*2} width={size-1} height={size-1} rx="1.5" fill={t.z?'#ffeab2':'#f3f9e8'} stroke="#527d70" strokeWidth=".8"/>)}</g>;
+ }else if(kind==='mines'){
+  const cols={easy:9,medium:16,hard:30}[level],rows=level==='easy'?9:16,size=Math.min(140/cols,78/rows);art=<g transform={`translate(${(160-cols*size)/2} ${(92-rows*size)/2})`}>{Array.from({length:cols*rows},(_,i)=><rect key={i} x={i%cols*size} y={Math.floor(i/cols)*size} width={size-1} height={size-1} fill={i%13===0?'#e26b7b':'#aac3da'} rx=".8"/>)}</g>;
+ }else if(kind==='sudoku')art=<g>{Array.from({length:81},(_,i)=><g key={i}><rect x={35+i%9*10} y={1+Math.floor(i/9)*10} width="10" height="10" fill="#f8fbff" stroke={i%3===0?'#557797':'#bccbd9'} strokeWidth=".6"/>{i%({easy:2,medium:3,hard:4}[level])===0&&<text x={40+i%9*10} y={9+Math.floor(i/9)*10} fill="#315c87" textAnchor="middle" fontSize="8">{i%9+1}</text>}</g>)}</g>;
+ else if(kind==='solitaire')art=<g>{Array.from({length:Number(value)},(_,i)=><g key={i} transform={`translate(${Number(value)===1?58:36+i*23} 12)`}><rect width="43" height="65" rx="4" fill="#fff8e8" stroke="#7ca68c"/><text x="8" y="17" fill="#c44561" fontSize="14">{['A','2','3'][i]}</text><text x="22" y="43" textAnchor="middle" fill="#c44561" fontSize="25">♥</text></g>)}</g>;
+ else if(kind==='snake')art=<g><rect x="16" y="6" width="128" height="80" rx="6" fill="#1e4231"/><path d="M35 64h42V42H55V25h48" fill="none" stroke="#a4df6c" strokeWidth="11" strokeLinejoin="round"/><circle cx="108" cy="25" r="7" fill="#b9f082"/>{Array.from({length:Number(value)===230?1:Number(value)===170?2:3},(_,i)=><path key={i} d={`M${104+i*10} 57l6 5-6 5`} stroke="#f7c263" strokeWidth="3" fill="none"/>)}</g>;
+ else if(kind==='water')art=<g>{Array.from({length:{easy:4,medium:6,hard:8}[level]},(_,i)=><g key={i} transform={`translate(${15+i*(130/({easy:4,medium:6,hard:8}[level]))} 10)`}>{['#ec7caf','#71c5ea','#b0db68','#b797ec'].map((c,j)=><rect key={c} x="2" y={19+j*12} width="10" height="12" fill={['#ec7caf','#71c5ea','#b0db68','#b797ec'][(i+j)%4]}/>)}<path d="M0 6v63q0 7 7 7t7-7V6" fill="none" stroke="#a9bed6" strokeWidth="2"/></g>)}</g>;
+ return <svg className="game-setup-preview" viewBox="0 0 160 92" aria-hidden="true"><rect width="160" height="92" rx="8" fill={kind.startsWith('mahjong')?'#245b4c':'#23364c'}/>{art}</svg>;
+}
