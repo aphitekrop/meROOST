@@ -1,9 +1,10 @@
 from datetime import datetime, timezone
 from fastapi import APIRouter, HTTPException
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+from typing import Annotated
 from sqlalchemy import update, delete
 from app.deps import DB, CurrentUser, OptionalUser
-from app.models import PostPoll, PollVote
+from app.models import PostPoll, PollVote, PollChoice
 from app.schemas import PollOut
 from app.services.posts import get_post
 from app.services.privacy import ensure_post_visible
@@ -15,7 +16,20 @@ router = APIRouter(prefix="/posts", tags=["Опросы"])
 
 class VoteIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    option_index: int = Field(ge=0, le=9, strict=True)
+    option_index: int | None = Field(default=None, ge=0, le=9, strict=True)
+    option_indices: list[Annotated[int, Field(ge=0, le=9, strict=True)]] | None = Field(
+        default=None, min_length=1, max_length=10
+    )
+
+    @model_validator(mode="after")
+    def one_format(self):
+        if (self.option_index is None) == (self.option_indices is None):
+            raise ValueError("Передайте один вариант или список вариантов")
+        if self.option_indices is not None and len(set(self.option_indices)) != len(
+            self.option_indices
+        ):
+            raise ValueError("Варианты не должны повторяться")
+        return self
 
 
 async def visible(db, viewer, post_id):
@@ -49,23 +63,36 @@ async def vote(post_id: int, data: VoteIn, db: DB, me: CurrentUser):
     await lock_poll(db, post)
     if post.poll.closed:
         raise HTTPException(409, "Опрос уже завершён")
-    if data.option_index >= len(post.poll.options):
+    indices = sorted(
+        data.option_indices if data.option_indices is not None else [data.option_index]
+    )
+    if len(indices) > 1 and not post.poll.multiple:
+        raise HTTPException(422, "В этом опросе можно выбрать только один ответ")
+    if max(indices) >= len(post.poll.options):
         raise HTTPException(422, "Такого варианта нет в опросе")
     await db.execute(
         insert_for(db, PollVote)
         .values(
             post_id=post.id,
             user_id=me.id,
-            option_index=data.option_index,
+            option_index=indices[0],
             voted_at=datetime.now(timezone.utc),
         )
         .on_conflict_do_update(
             index_elements=["post_id", "user_id"],
             set_={
-                "option_index": data.option_index,
+                "option_index": indices[0],
                 "voted_at": datetime.now(timezone.utc),
             },
         )
+    )
+    await db.execute(
+        delete(PollChoice).where(
+            PollChoice.post_id == post.id, PollChoice.user_id == me.id
+        )
+    )
+    db.add_all(
+        [PollChoice(post_id=post.id, user_id=me.id, option_index=i) for i in indices]
     )
     await db.commit()
     return (await summaries(db, [post], me))[post.id]

@@ -167,7 +167,7 @@ async def create_post(data: PostCreate, me: CurrentUser, db: DB):
     await db.flush()  # получаем post.id, не завершая транзакцию
     if data.poll is not None:
         from app.models import PostPoll
-        db.add(PostPoll(post_id=post.id,question=data.poll.question,options=data.poll.options))
+        db.add(PostPoll(post_id=post.id,question=data.poll.question,options=data.poll.options,multiple=data.poll.multiple))
     db.add_all(PostTag(post_id=post.id, tag=tag) for tag in extract_hashtags(f"{post.title}\n{post.text}"))
     if media_ids:
         await db.execute(

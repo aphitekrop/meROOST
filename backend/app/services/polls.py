@@ -1,5 +1,5 @@
 from sqlalchemy import select, func
-from app.models import PollVote
+from app.models import PollVote, PollChoice
 from app.schemas import PollOut, PollOptionOut
 
 
@@ -9,23 +9,31 @@ async def summaries(db, posts, viewer):
         return {}
     rows = (
         await db.execute(
-            select(PollVote.post_id, PollVote.option_index, func.count())
-            .where(PollVote.post_id.in_(polls))
-            .group_by(PollVote.post_id, PollVote.option_index)
+            select(PollChoice.post_id, PollChoice.option_index, func.count())
+            .where(PollChoice.post_id.in_(polls))
+            .group_by(PollChoice.post_id, PollChoice.option_index)
         )
     ).all()
     counts = {(pid, option): n for pid, option, n in rows}
+    totals = dict(
+        (
+            await db.execute(
+                select(PollVote.post_id, func.count())
+                .where(PollVote.post_id.in_(polls))
+                .group_by(PollVote.post_id)
+            )
+        ).all()
+    )
     own = {}
     if viewer:
-        own = dict(
-            (
-                await db.execute(
-                    select(PollVote.post_id, PollVote.option_index).where(
-                        PollVote.post_id.in_(polls), PollVote.user_id == viewer.id
-                    )
+        for pid, option in (
+            await db.execute(
+                select(PollChoice.post_id, PollChoice.option_index).where(
+                    PollChoice.post_id.in_(polls), PollChoice.user_id == viewer.id
                 )
-            ).all()
-        )
+            )
+        ).all():
+            own.setdefault(pid, []).append(option)
     authors = {p.id: p.author_id for p in posts}
     return {
         pid: PollOut(
@@ -35,8 +43,10 @@ async def summaries(db, posts, viewer):
                 PollOptionOut(index=i, text=text, votes=counts.get((pid, i), 0))
                 for i, text in enumerate(poll.options)
             ],
-            total_votes=sum(counts.get((pid, i), 0) for i in range(len(poll.options))),
-            my_vote=own.get(pid),
+            total_votes=totals.get(pid, 0),
+            multiple=poll.multiple,
+            my_votes=sorted(own.get(pid, [])),
+            my_vote=min(own[pid]) if pid in own else None,
             closed=poll.closed,
             can_close=bool(viewer and viewer.id == authors[pid]),
         )

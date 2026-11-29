@@ -19,6 +19,8 @@ from app.models import (
     ActivityDay,
     PostPoll,
     PollVote,
+    PollChoice,
+    GameVisibility,
     Notification,
     AchievementGrant,
     GameResult,
@@ -65,8 +67,8 @@ async def _poll_export(db,ids):
     if not ids:
         return []
     polls=(await db.scalars(select(PostPoll).where(PostPoll.post_id.in_(ids)))).all()
-    counts={(pid,option):n for pid,option,n in (await db.execute(select(PollVote.post_id,PollVote.option_index,func.count()).where(PollVote.post_id.in_(ids)).group_by(PollVote.post_id,PollVote.option_index))).all()}
-    return [dict(post_id=p.post_id,question=p.question,closed=p.closed,options=[dict(text=text,votes=counts.get((p.post_id,i),0)) for i,text in enumerate(p.options)]) for p in polls]
+    counts={(pid,option):n for pid,option,n in (await db.execute(select(PollChoice.post_id,PollChoice.option_index,func.count()).where(PollChoice.post_id.in_(ids)).group_by(PollChoice.post_id,PollChoice.option_index))).all()}
+    return [dict(post_id=p.post_id,question=p.question,closed=p.closed,multiple=p.multiple,options=[dict(text=text,votes=counts.get((p.post_id,i),0)) for i,text in enumerate(p.options)]) for p in polls]
 
 
 async def build_export(db: AsyncSession, user: User, scope: str) -> dict:
@@ -135,6 +137,8 @@ async def build_export(db: AsyncSession, user: User, scope: str) -> dict:
 
     return {
         "post_polls": await _poll_export(db,[p.id for p in posts]),
+        "game_visibility": {k: getattr(await db.get(GameVisibility,user.id),k,None) for k in ("global_visible","friends_visible")},
+        "poll_choices": [dict(post_id=c.post_id,option_index=c.option_index) for c in (await db.scalars(select(PollChoice).where(PollChoice.user_id==user.id))).all()],
         "poll_votes": [dict(post_id=v.post_id,option_index=v.option_index,voted_at=_iso(v.voted_at)) for v in (await db.scalars(select(PollVote).where(PollVote.user_id==user.id))).all()],
         "scope": "all",
         "note": "Самостоятельная копия основных данных аккаунта. Файлы перечислены отдельно; для дополнительных данных и копий файлов обратитесь к оператору. Это не исчерпывающий ответ на запрос по статье 15 GDPR.",

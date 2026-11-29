@@ -7,7 +7,7 @@ export function useGameView(owner) {
   function read() {
     try {
       const raw = JSON.parse(localStorage.getItem(key) || '{}');
-      return { theme: raw.theme === 'classic' ? 'classic' : 'roost', scales: Object.fromEntries(['mines', 'sudoku', 'solitaire', 'snake', '2048', 'water'].map(id => [id, typeof raw.scales?.[id] === 'number' && Number.isFinite(raw.scales[id]) ? clampZoom(raw.scales[id]) : 1])) };
+      return { theme: raw.theme === 'classic' ? 'classic' : 'roost', scales: Object.fromEntries(['mines', 'sudoku', 'solitaire', 'snake', '2048', 'water', 'mahjong', 'hexa'].map(id => [id, typeof raw.scales?.[id] === 'number' && Number.isFinite(raw.scales[id]) ? clampZoom(raw.scales[id]) : 1])) };
     } catch { return { theme: 'roost', scales: { mines: 1, sudoku: 1, solitaire: 1 } }; }
   }
   const [state, setState] = useState(() => ({ owner, ...read() }));

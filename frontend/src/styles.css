@@ -4630,3 +4630,4 @@ html.scroll-locked body { overflow: hidden !important; overscroll-behavior: none
 
 .profile-identity-row .profile-name h1,.profile-identity-row>.profile-friends-invite { min-height:max(32px,calc(clamp(1rem,4.2vw,1.375rem)*1.4)); }
 .profile-identity-row .profile-name h1 { margin-bottom:2px; }
+.poll-editor label.poll-multiple-toggle{display:flex;align-items:center;gap:10px;font-size:.9rem}.poll-multiple-toggle input{width:18px;height:18px;flex:none}.poll-submit{margin-top:10px}

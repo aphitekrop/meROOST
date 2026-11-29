@@ -32,6 +32,7 @@ export default function Composer({ onCreated, communityId = null, placeholder, a
   const [text, setText] = useState("");
   const [title, setTitle] = useState("");
   const [pollEnabled,setPollEnabled]=useState(false),[pollQuestion,setPollQuestion]=useState(""),[pollOptions,setPollOptions]=useState(["",""]);
+  const [pollMultiple,setPollMultiple]=useState(false);
   const cleanOptions=pollOptions.map(v=>v.trim());
   const pollValid=Boolean(pollQuestion.trim()&&cleanOptions.every(Boolean)&&new Set(cleanOptions.map(v=>v.replace(/\s+/g," ").toLocaleLowerCase())).size===cleanOptions.length);
   const [sending, setSending] = useState(false);
@@ -63,7 +64,7 @@ export default function Composer({ onCreated, communityId = null, placeholder, a
       const post = forum
         ? await api.createForum({ title: title.trim(), description: value, media_ids: mediaIds, anonymous })
         : await api.createPost(value, repostOfId, mediaIds, targetCommunity, hasVideo && !targetCommunity ? audience : null, title.trim(), {
-          poll: pollEnabled?{question:pollQuestion.trim(),options:cleanOptions}:null,
+          poll: pollEnabled?{multiple:pollMultiple,question:pollQuestion.trim(),options:cleanOptions}:null,
           as_community: Boolean(selectedGroup),
           comments_members_only: Boolean(targetCommunity && commentsMembers),
           reposts_members_only: Boolean(targetCommunity && repostsMembers),
@@ -72,7 +73,7 @@ export default function Composer({ onCreated, communityId = null, placeholder, a
       clip.clear();
       setText("");
       setTitle("");
-      setPollEnabled(false);setPollQuestion("");setPollOptions(["",""]);
+      setPollMultiple(false);setPollEnabled(false);setPollQuestion("");setPollOptions(["",""]);
       onCreated(post);
     } catch (err) {
       setSendError(err.message);
@@ -155,7 +156,7 @@ export default function Composer({ onCreated, communityId = null, placeholder, a
         />
 
         <p className="field-hint">{"Форматирование: *курсив*, **жирный**, __подчёркнутый__, ~~зачёркнутый~~."}</p>
-        {!forum&&pollEnabled&&<PollEditor question={pollQuestion} options={pollOptions} onQuestion={setPollQuestion} onOptions={setPollOptions} onRemove={()=>setPollEnabled(false)}/>}
+        {!forum&&pollEnabled&&<PollEditor multiple={pollMultiple} onMultiple={setPollMultiple} question={pollQuestion} options={pollOptions} onQuestion={setPollQuestion} onOptions={setPollOptions} onRemove={()=>setPollEnabled(false)}/>}
         <AttachList photos={uploads.photos} onRemove={uploads.remove} />
         {clip.video && (
           <div className="attach-video">

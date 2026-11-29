@@ -206,6 +206,7 @@ class PostPermissions(BaseModel):
 
 
 class PollCreate(BaseModel):
+    multiple: bool = False
     question: str = Field(min_length=1,max_length=240)
     options: list[Annotated[str,StringConstraints(min_length=1,max_length=120)]] = Field(min_length=2,max_length=10)
 
@@ -232,6 +233,8 @@ class PollOptionOut(BaseModel):
 
 
 class PollOut(BaseModel):
+    multiple: bool = False
+    my_votes: list[int] = Field(default_factory=list)
     post_id: int
     question: str
     options: list[PollOptionOut]

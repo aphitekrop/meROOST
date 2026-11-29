@@ -8,7 +8,7 @@
 """
 from datetime import date, datetime, timezone
 
-from sqlalchemy import Index, Column, Date, DateTime, ForeignKey, Float, Integer, JSON, LargeBinary, String, Table, Text, UniqueConstraint, false
+from sqlalchemy import Index, Column, Date, DateTime, ForeignKey, ForeignKeyConstraint, Float, Integer, JSON, LargeBinary, String, Table, Text, UniqueConstraint, false
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db import Base
@@ -1065,6 +1065,7 @@ class ContestResult(Base):
 
 
 class PostPoll(Base):
+    multiple: Mapped[bool] = mapped_column(default=False)
     __tablename__ = "post_polls"
     post_id: Mapped[int] = mapped_column(ForeignKey("posts.id", ondelete="CASCADE"), primary_key=True)
     question: Mapped[str] = mapped_column(String(240))
@@ -1078,3 +1079,18 @@ class PollVote(Base):
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True, index=True)
     option_index: Mapped[int] = mapped_column(Integer)
     voted_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class PollChoice(Base):
+    __tablename__ = "poll_choices"
+    __table_args__ = (ForeignKeyConstraint(["post_id", "user_id"], ["poll_votes.post_id", "poll_votes.user_id"], ondelete="CASCADE"),)
+    post_id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    option_index: Mapped[int] = mapped_column(Integer, primary_key=True)
+
+
+class GameVisibility(Base):
+    __tablename__ = "game_visibility"
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    global_visible: Mapped[bool | None] = mapped_column(default=None)
+    friends_visible: Mapped[bool | None] = mapped_column(default=None)

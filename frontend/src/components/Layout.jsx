@@ -258,7 +258,7 @@ export default function Layout() {
     document.title = total > 0 ? `(${total}) ${APP_NAME}` : APP_NAME;
   }, [unread, notifications]);
 
-  if (GAMES_ENABLED && /^\/games\/(mines|sudoku|solitaire|snake|2048|water)\/?$/.test(pathname)) return <Outlet />;
+  if (GAMES_ENABLED && /^\/games\/(mines|sudoku|solitaire|snake|2048|water|mahjong|hexa)\/?$/.test(pathname)) return <Outlet />;
 
   return (
     <div className={chatLayout ? "chat-layout" : "standard-layout"}>

@@ -1,4 +1,5 @@
-"""Personal casual game score; client-reported results, not a competitive leaderboard."""
+"""Casual game results and opt-in social leaderboards. Client-reported scores."""
+
 from typing import Literal
 from uuid import UUID
 from fastapi import APIRouter, HTTPException
@@ -8,29 +9,176 @@ from app.deps import DB, CurrentUser
 from app.models import GameResult
 from app.services.achievements import insert_for
 
-router=APIRouter(prefix="/games",tags=["Игры"])
+router = APIRouter(prefix="/games", tags=["Игры"])
+
 
 class ResultIn(BaseModel):
     run_id: UUID
-    game: Literal["mines","sudoku","solitaire","snake","2048","water"]
-    outcome: Literal["won","lost"]
-    moves: int=Field(ge=1,le=1000000)
+    game: Literal[
+        "mines", "sudoku", "solitaire", "snake", "2048", "water", "mahjong", "hexa"
+    ]
+    outcome: Literal["won", "lost"]
+    moves: int = Field(ge=1, le=1000000)
 
-async def summary(db,user_id):
-    row=(await db.execute(select(func.coalesce(func.sum(GameResult.points),0),func.count(),func.count().filter(GameResult.outcome=="won")).where(GameResult.user_id==user_id))).one()
-    return dict(score=row[0],played=row[1],wins=row[2],points_per_win=100)
 
-@router.get('/rating')
+async def summary(db, user_id):
+    row = (
+        await db.execute(
+            select(
+                func.coalesce(func.sum(GameResult.points), 0),
+                func.count(),
+                func.count().filter(GameResult.outcome == "won"),
+            ).where(GameResult.user_id == user_id)
+        )
+    ).one()
+    return dict(score=row[0], played=row[1], wins=row[2], points_per_win=100)
+
+
+@router.get("/rating")
 async def rating(db: DB, me: CurrentUser):
-    return await summary(db,me.id)
+    return await summary(db, me.id)
 
-@router.post('/results')
+
+@router.post("/results")
 async def result(data: ResultIn, db: DB, me: CurrentUser):
-    run_id=str(data.run_id)
-    existing=await db.get(GameResult,(me.id,run_id))
-    if existing and (existing.game!=data.game or existing.outcome!=data.outcome):
-        raise HTTPException(409,"Результат этой партии уже записан")
-    await db.execute(insert_for(db,GameResult).values(user_id=me.id,run_id=run_id,game=data.game,
-        outcome=data.outcome,points=100 if data.outcome=='won' else 0).on_conflict_do_nothing(index_elements=['user_id','run_id']))
+    run_id = str(data.run_id)
+    existing = await db.get(GameResult, (me.id, run_id))
+    if existing and (existing.game != data.game or existing.outcome != data.outcome):
+        raise HTTPException(409, "Результат этой партии уже записан")
+    await db.execute(
+        insert_for(db, GameResult)
+        .values(
+            user_id=me.id,
+            run_id=run_id,
+            game=data.game,
+            outcome=data.outcome,
+            points=100 if data.outcome == "won" else 0,
+        )
+        .on_conflict_do_nothing(index_elements=["user_id", "run_id"])
+    )
     await db.commit()
-    return await summary(db,me.id)
+    return await summary(db, me.id)
+
+
+# Visibility is independent for the two audiences; absence means no decision yet.
+from datetime import datetime, timezone
+from typing import Annotated
+from fastapi import Query
+from sqlalchemy import or_
+from app.models import GameVisibility, User, Follow
+from app.services.privacy import not_blocked_with
+from app.services.contest import contestant
+
+
+class VisibilityIn(BaseModel):
+    audience: Literal["global", "friends"]
+    visible: bool
+
+
+@router.get("/visibility")
+async def visibility(db: DB, me: CurrentUser):
+    row = await db.get(GameVisibility, me.id)
+    return {k: getattr(row, k, None) for k in ("global_visible", "friends_visible")}
+
+
+@router.put("/visibility")
+async def change_visibility(data: VisibilityIn, db: DB, me: CurrentUser):
+    key = f"{data.audience}_visible"
+    await db.execute(
+        insert_for(db, GameVisibility)
+        .values(user_id=me.id, **{key: data.visible})
+        .on_conflict_do_update(index_elements=["user_id"], set_={key: data.visible})
+    )
+    await db.commit()
+    return await visibility(db, me)
+
+
+@router.get("/leaderboard")
+async def leaderboard(
+    db: DB,
+    me: CurrentUser,
+    audience: Literal["global", "friends"] = "global",
+    offset: Annotated[int, Query(ge=0)] = 0,
+    limit: Annotated[int, Query(ge=1, le=50)] = 20,
+):
+    totals = (
+        select(
+            GameResult.user_id.label("uid"),
+            func.sum(GameResult.points).label("score"),
+            func.count().label("played"),
+            func.count().filter(GameResult.outcome == "won").label("wins"),
+        )
+        .group_by(GameResult.user_id)
+        .subquery()
+    )
+    score = func.coalesce(totals.c.score, 0)
+    wins = func.coalesce(totals.c.wins, 0)
+    stmt = (
+        select(
+            User.id.label("uid"),
+            score.label("score"),
+            wins.label("wins"),
+            func.coalesce(totals.c.played, 0).label("played"),
+        )
+        .join(GameVisibility, GameVisibility.user_id == User.id)
+        .outerjoin(totals, totals.c.uid == User.id)
+        .where(
+            getattr(GameVisibility, f"{audience}_visible").is_(True),
+            or_(
+                User.banned_until.is_(None),
+                User.banned_until <= datetime.now(timezone.utc),
+            ),
+            not_blocked_with(me.id, User.id),
+        )
+    )
+    if audience == "friends":
+        follows = select(Follow.followee_id).where(Follow.follower_id == me.id)
+        followers = select(Follow.follower_id).where(Follow.followee_id == me.id)
+        stmt = stmt.where(
+            or_(User.id == me.id, User.id.in_(follows) & User.id.in_(followers))
+        )
+    eligible = stmt.subquery()
+    ranked = select(
+        eligible,
+        func.row_number()
+        .over(
+            order_by=(
+                eligible.c.score.desc(),
+                eligible.c.wins.desc(),
+                eligible.c.uid.asc(),
+            )
+        )
+        .label("place"),
+    ).subquery()
+    total = await db.scalar(select(func.count()).select_from(ranked))
+    rows = (
+        await db.execute(
+            select(User, ranked.c.place, ranked.c.score, ranked.c.wins, ranked.c.played)
+            .join(ranked, ranked.c.uid == User.id)
+            .order_by(ranked.c.place)
+            .offset(offset)
+            .limit(limit)
+        )
+    ).all()
+    own = (
+        (await db.execute(select(ranked).where(ranked.c.uid == me.id)))
+        .mappings()
+        .first()
+    )
+    return dict(
+        items=[
+            dict(
+                user=contestant(u),
+                place=p,
+                score=s,
+                wins=w,
+                played=n,
+                is_me=u.id == me.id,
+            )
+            for u, p, s, w, n in rows
+        ],
+        total=total,
+        next_offset=offset + len(rows) if offset + len(rows) < total else None,
+        me=dict(own) if own else None,
+        other_count=total - (1 if own else 0),
+    )

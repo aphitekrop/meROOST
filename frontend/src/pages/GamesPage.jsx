@@ -1,3 +1,5 @@
+import MahjongGame from "../games/MahjongGame.jsx";
+import HexaGame from "../games/HexaGame.jsx";
 import SnakeGame from "../games/SnakeGame.jsx";
 import Game2048 from "../games/Game2048.jsx";
 import WaterGame from "../games/WaterGame.jsx";
@@ -15,6 +17,8 @@ import SolitaireGame from '../games/SolitaireGame.jsx';
 import '../games/games.css';
 
 const GAMES = {
+  mahjong: { title:"Маджонг", description:"Соберите свободные пары плиток", component:MahjongGame },
+  hexa: { title:"Плитка Hexa", description:"Цветные стопки и цепочки соединений", component:HexaGame },
   snake: { title:"Змейка", description:"Десять яблок — и победа", component:SnakeGame },
   "2048": { title:"2048", description:"Складывайте одинаковые числа", component:Game2048 },
   water: { title:"Колбы", description:"Перелейте и соберите цвета", component:WaterGame },
@@ -44,7 +48,7 @@ export default function GamesPage() {
   if (!chosen) return <section className="games-page" data-game-theme={view.theme}>
     <header className="games-heading"><div className="games-heading-copy"><span className="games-heading-icon"><GameIcon size={26} /></span><div><h1>Игры</h1><p className="muted">Небольшой перерыв в ленте</p></div></div><GameThemeSwitch theme={view.theme} onChange={setTheme} /></header>
     <GameRating me={me} />
-    <div className="games-catalog">{['mines','sudoku','solitaire','snake','2048','water'].map(key => { const game=GAMES[key]; return <Link to={`/games/${key}`} key={key} aria-label={game.title} className={`card game-tile game-tile-${key}`}>
+    <div className="games-catalog">{['mines','sudoku','solitaire','snake','2048','water','mahjong','hexa'].map(key => { const game=GAMES[key]; return <Link to={`/games/${key}`} key={key} aria-label={game.title} className={`card game-tile game-tile-${key}`}>
       <GameArtwork game={key} /><div className="game-tile-copy"><h2>{game.title}</h2><p>{game.description}</p></div>
     </Link>; })}</div>
     <p className="muted small games-save-note">Партии сохраняются на этом устройстве. Можно вернуться к ним позже.</p>

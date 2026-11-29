@@ -47,6 +47,8 @@ def test_poll_with_photo_text_title_and_anonymous_changes(client, make_user):
         "options",
         "total_votes",
         "my_vote",
+        "my_votes",
+        "multiple",
         "closed",
         "can_close",
     }
@@ -159,3 +161,57 @@ def test_votes_export_and_cascade_on_user_and_post_deletion(client, make_user):
             )
 
     assert client.portal.call(counts) == (0, 0)
+
+
+def test_multiple_poll_counts_people_and_changes_choices(client, make_user):
+    owner = make_user("multi_owner")
+    a = make_user("multi_first")
+    b = make_user("multi_second")
+    post = create(
+        client, owner, poll={**POLL, "multiple": True, "options": ["А", "Б", "В"]}
+    )
+    pid = post["id"]
+    url = f"/posts/{pid}/poll/vote"
+    assert post["poll"]["multiple"] is True
+    for _ in range(2):
+        r = client.put(url, headers=a, json={"option_indices": [0, 2]})
+        assert r.status_code == 200, r.text
+        assert r.json()["total_votes"] == 1 and r.json()["my_votes"] == [0, 2]
+    assert (
+        client.put(url, headers=b, json={"option_indices": [1, 2]}).json()[
+            "total_votes"
+        ]
+        == 2
+    )
+    public = client.get(f"/posts/{pid}/poll", headers=owner).json()
+    assert [o["votes"] for o in public["options"]] == [1, 1, 2]
+    assert public["my_votes"] == []
+    r = client.put(url, headers=a, json={"option_indices": [1]}).json()
+    assert [o["votes"] for o in r["options"]] == [0, 2, 1] and r["total_votes"] == 2
+    for indices in ([], [1, 1], [3], [True]):
+        assert (
+            client.put(url, headers=a, json={"option_indices": indices}).status_code
+            == 422
+        )
+    assert (
+        client.put(
+            url, headers=a, json={"option_index": 0, "option_indices": [1]}
+        ).status_code
+        == 422
+    )
+    exported = client.get("/settings/export?scope=all", headers=a).json()
+    assert exported["poll_choices"] == [{"post_id": pid, "option_index": 1}]
+    assert client.delete(url, headers=a).json()["total_votes"] == 1
+    public = client.get(f"/posts/{pid}/poll", headers=owner).json()
+    assert [o["votes"] for o in public["options"]] == [0, 1, 1]
+    single = create(client, owner)["id"]
+    assert (
+        client.put(
+            f"/posts/{single}/poll/vote", headers=a, json={"option_indices": [0, 1]}
+        ).status_code
+        == 422
+    )
+    assert client.post(f"/posts/{pid}/poll/close", headers=owner).status_code == 200
+    assert (
+        client.put(url, headers=a, json={"option_indices": [0, 2]}).status_code == 409
+    )
