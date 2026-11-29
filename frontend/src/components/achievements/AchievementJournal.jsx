@@ -2,7 +2,7 @@ import { useSearchParams } from "react-router-dom";
 import { useEffect, useMemo, useRef, useState } from "react";
 import AchievementMedal from "./AchievementMedal.jsx";
 
-export default function AchievementJournal({ journal, rewards, busy, onPin, onWardrobe }) {
+export default function AchievementJournal({ journal, rewards, busy, onPin, onWardrobe, kind="activity", showcaseItems=[] }) {
   const [params,setParams]=useSearchParams();
   const requested=params.get("achievement");
   useEffect(()=>{if(requested){const item=journal.items.find(i=>i.code===requested&&i.unlocked);if(item){setDetail(item);setCategory("all");setStatus("all");setQuery("");setPage(Math.floor(journal.items.indexOf(item)/12));const next=new URLSearchParams(params);next.delete("achievement");setParams(next,{replace:true});}}},[requested,journal.items,params,setParams]);
@@ -35,30 +35,30 @@ export default function AchievementJournal({ journal, rewards, busy, onPin, onWa
   };
   const pin = item => onPin(journal.showcase.includes(item.code) ? journal.showcase.filter(c=>c!==item.code) : [...journal.showcase,item.code]);
   return <div className="achievement-journal">
-    <p className="card card-pad small">Дни активности для достижений отсчитываются с 22.11.2026 — с момента введения достижений. Ранее зафиксированные дни не засчитываются.</p>
+    {kind==="activity"&&<p className="card card-pad small">Дни активности для достижений отсчитываются с 22.11.2026 — с момента введения достижений. Ранее зафиксированные дни не засчитываются.</p>}
     <section className={`achievement-summary card profile-card cosmetic-profile-${rewards.equipped.profile||"none"} profile-base-${rewards.equipped.profile_base||"none"}`}>
-      <div><span className="muted small">Основные достижения</span><strong>{journal.main_earned}<small> / {journal.main_total}</small></strong><progress value={journal.main_earned} max={journal.main_total} aria-label="Полученные основные достижения" /></div>
-      <div><span className="muted small">Секретные открытия</span><strong>{journal.secret_earned}<small> / {journal.secret_total}</small></strong><span className="muted small">Условия откроются вместе с наградой</span></div>
+      <div><span className="muted small">{kind==="games"?"Игровые достижения":"Основные достижения"}</span><strong>{journal.main_earned}<small> / {journal.main_total}</small></strong><progress value={journal.main_earned} max={journal.main_total} aria-label="Полученные основные достижения" /></div>
+      {journal.secret_total>0&&<div><span className="muted small">Секретные открытия</span><strong>{journal.secret_earned}<small> / {journal.secret_total}</small></strong><span className="muted small">Условия откроются вместе с наградой</span></div>}
     </section>
     <section className="achievement-showcase-editor card">
       <div className="achievement-section-title"><h3>Витрина профиля</h3><span className="muted small">{journal.showcase.length} / 3</span></div>
       <div className="achievement-slots">{Array.from({length:3},(_,n)=>{
-        const item=owned.find(i=>i.code===journal.showcase[n]);
+        const item=[...owned,...showcaseItems.filter(i=>i.unlocked)].find(i=>i.code===journal.showcase[n]);
         return item ? <button className="achievement-slot filled" key={n} disabled={busy} title="Убрать из витрины" onClick={()=>pin(item)}><AchievementMedal item={item}/><span>{item.name}</span><span aria-hidden="true">×</span></button> : <button className="achievement-slot" key={n} onClick={()=>{setStatus("earned");setCategory("all");setQuery("");}}><span aria-hidden="true">＋</span><span>Выбрать</span></button>;
       })}</div>
-      <p className="muted small">В профиле видны только выбранные вами достижения. Полный журнал и прогресс доступны только вам.</p>
+      <p className="muted small">В профиле видны только выбранные вами достижения. Полный журнал и прогресс доступны только вам. Три места общие для активностей и игр.</p>
     </section>
     <div className="achievement-filters">
       <input className="input" type="search" aria-label="Найти достижение" placeholder="Найти достижение" value={query} onChange={e=>setQuery(e.target.value)}/>
       <select className="input" aria-label="Категория достижений" value={category} onChange={e=>setCategory(e.target.value)}><option value="all">Все категории</option>{Object.entries(journal.categories).map(([id,label])=><option value={id} key={id}>{label}</option>)}</select>
     </div>
-    <div className="achievement-filter-pills" role="group" aria-label="Статус достижений">{[["all","Все"],["progress","В процессе"],["earned","Получены"],["secret","Секретные"]].map(([id,label])=><button className={`btn btn-sm ${status===id?"btn-primary":"btn-soft"}`} key={id} aria-pressed={status===id} onClick={()=>setStatus(id)}>{label}</button>)}</div>
+    <div className="achievement-filter-pills" role="group" aria-label="Статус достижений">{[["all","Все"],["progress","В процессе"],["earned","Получены"],["secret","Секретные"]].filter(([id])=>id!=="secret"||journal.secret_total>0).map(([id,label])=><button className={`btn btn-sm ${status===id?"btn-primary":"btn-soft"}`} key={id} aria-pressed={status===id} onClick={()=>setStatus(id)}>{label}</button>)}</div>
     <div className="achievement-list" ref={listRef}>{visible.map(item=><article className={`card achievement-card ${item.unlocked?"unlocked":""}`} key={item.code}>
       <AchievementMedal item={item}/>
       <div className="achievement-card-body"><div className="achievement-card-title"><h4>{item.name}</h4><span className={`achievement-rarity rarity-${item.rarity||"unknown"}`}>{item.rarity?journal.rarities[item.rarity]:"Секретное"}</span></div>
         {item.admin_visible&&<span className="achievement-admin-note">Видно администратору до получения</span>}<p className="muted small">{item.description}</p>
         {item.target!=null && <div className="achievement-progress"><progress value={item.current} max={item.target} aria-label={`Прогресс: ${item.name}`}/><span>{item.unlocked&&!item.reward_pending?"Получено":`${item.current} / ${item.target}`}</span></div>}
-        {!!item.rewards.length && <span className="achievement-reward-caption">{item.unlocked&&!item.reward_pending?"Получено: ":"Получите: "}{item.rewards.map(rewardName).join(", ")}</span>}
+        {item.reward_text&&<span className="achievement-reward-caption">{item.unlocked?"Получено: ":"Получите: "}{item.reward_text}</span>}{!!item.rewards.length && <span className="achievement-reward-caption">{item.unlocked&&!item.reward_pending?"Получено: ":"Получите: "}{item.rewards.map(rewardName).join(", ")}</span>}
         {item.reward_pending&&<p className="muted small">Ранее открытое достижение сохранено. Дополнительные награды требуют выполнения текущего условия.</p>}
         <div className="achievement-actions"><button className="link-btn" onClick={e=>{trigger.current=e.currentTarget;setDetail(item);}}>Подробнее</button>{item.unlocked && <button className="link-btn" disabled={busy||(!journal.showcase.includes(item.code)&&journal.showcase.length>=3)} onClick={()=>pin(item)}>{journal.showcase.includes(item.code)?"Убрать из витрины":"В витрину"}</button>}</div>
       </div>

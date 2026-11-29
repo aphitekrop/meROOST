@@ -1031,6 +1031,7 @@ class AchievementState(Base):
 
 
 class GameResult(Base):
+    details: Mapped[dict | None] = mapped_column(JSON, default=None)
     __tablename__ = "game_results"
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
     run_id: Mapped[str] = mapped_column(String(36), primary_key=True)
@@ -1094,3 +1095,10 @@ class GameVisibility(Base):
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
     global_visible: Mapped[bool | None] = mapped_column(default=None)
     friends_visible: Mapped[bool | None] = mapped_column(default=None)
+
+
+class GameAchievementGrant(Base):
+    __tablename__ = "game_achievement_grants"
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    code: Mapped[str] = mapped_column(String(48), primary_key=True)
+    earned_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)

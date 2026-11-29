@@ -16,7 +16,7 @@ export default function AchievementWatcher({ userId }) {
         if(alive&&result.items?.length){
           const fresh=result.items.filter(i=>!shown.has(i.code));
           await api.achievementsSeen(result.items.map(i=>i.code));
-          if(alive&&fresh.length){fresh.forEach(i=>shown.add(i.code));toast(fresh.length===1?`Достижение открыто: ${fresh[0].name}`:`Открыто достижений: ${fresh.length}. Посмотрите коллекцию в «Кастомизации».`);}
+          if(alive&&fresh.length){fresh.forEach(i=>shown.add(i.code));toast(fresh.length===1?`Достижение открыто: ${fresh[0].name}`:`Открыто достижений: ${fresh.length}. Посмотрите раздел «Достижения» в профиле.`);}
         }
       } catch { /* Недоступность сервера не мешает пользоваться лентой. */ }
       finally {checking=false;}

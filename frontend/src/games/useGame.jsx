@@ -1,3 +1,4 @@
+import {trackAssists,roundDetails} from './gameDetails.js';
 import { api } from "../api.js";
 import { useCallback, useEffect, useState } from 'react';
 import { useAuth } from '../auth.jsx';
@@ -26,11 +27,11 @@ export function useGame(name, create, validate) {
   });
   const setGame=useCallback(value=>updateGame(old=>{
     const next=typeof value==='function'?value(old):value;
-    return next.rating_run_id?next:{...next,rating_run_id:newRunId()};
+    return trackAssists(old,next.rating_run_id?next:{...next,rating_run_id:newRunId()});
   }),[]);
   useEffect(()=>{
     if(!game.rating_run_id||game.rating_recorded||!['won','lost'].includes(game.status)||!game.moves)return;
-    api.gameResult({run_id:game.rating_run_id,game:name,outcome:game.status,moves:game.moves}).then(()=>{
+    api.gameResult({run_id:game.rating_run_id,game:name,outcome:game.status,moves:game.moves,details:roundDetails(game)}).then(()=>{
       updateGame(old=>old.rating_run_id===game.rating_run_id?{...old,rating_recorded:true}:old);
     }).catch(()=>{});
   },[game,name]);

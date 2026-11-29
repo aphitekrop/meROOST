@@ -1,9 +1,10 @@
+import AchievementHub from "../components/achievements/AchievementHub.jsx";
 import InviteCopyButton from "../components/InviteCopyButton.jsx";
 import ProfileAchievementShowcase from "../components/achievements/ProfileAchievementShowcase.jsx";
 import ProfileInviteScore from "../components/ProfileInviteScore.jsx";
 import Wall from "../components/Wall.jsx";
 import { useEffect, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams,useSearchParams } from "react-router-dom";
 import { api } from "../api.js";
 import { useAuth } from "../auth.jsx";
 import Avatar from "../components/Avatar.jsx";
@@ -129,7 +130,10 @@ export default function ProfilePage() {
   const { username } = useParams();
   const { me, setMe } = useAuth();
   const toast = useToast();
-  const [tab, setTab] = useState("posts");
+  const [params,setParams]=useSearchParams();
+  const [tab, setTab] = useState(params.get("tab")==="achievements"?"achievements":"posts");
+  function changeTab(value){setTab(value);const next=new URLSearchParams(params);if(value==="achievements")next.set("tab",value);else{next.delete("tab");next.delete("category");next.delete("achievement");}setParams(next,{replace:true});}
+  useEffect(()=>{if(params.get("tab")==="achievements")setTab("achievements");},[params]);
   const [profile, setProfile] = useState(null);
   const [notFound, setNotFound] = useState(false);
   const [editing, setEditing] = useState(false);
@@ -163,7 +167,7 @@ export default function ProfilePage() {
   useEffect(() => {
     let alive = true;
     setProfile(null);
-    setTab("posts");
+    setTab(params.get("tab")==="achievements"?"achievements":"posts");
     setNotFound(false);
     setEditing(false);
     api
@@ -399,16 +403,18 @@ export default function ProfilePage() {
       )}
       <div className="tabs card profile-tabs" aria-label="Разделы профиля">
         <button className={`tab ${tab === "posts" ? "active" : ""}`} aria-pressed={tab === "posts"}
-          onClick={() => setTab("posts")}>Посты</button>
+          onClick={() => changeTab("posts")}>Посты</button>
         <button className={`tab ${isReposts ? "active" : ""}`} aria-pressed={isReposts}
-          onClick={() => setTab("reposts")}>Репосты</button>
+          onClick={() => changeTab("reposts")}>Репосты</button>
         <button className={`tab ${tab === "wall" ? "active" : ""}`} aria-pressed={tab === "wall"}
-          onClick={() => setTab("wall")}>Стена</button>
+          onClick={() => changeTab("wall")}>Стена</button>
+        <button className={`tab ${tab==="achievements"?"active":""}`} aria-pressed={tab==="achievements"} onClick={()=>changeTab("achievements")}>Достижения</button>
       </div>
+      {tab==="achievements"&&<AchievementHub key={username} username={username} own={isMe}/>}
       {tab === "wall" && <Wall key={username} username={username} own={isMe} />}
       {tab === "posts" && isMe && <Composer onCreated={onPostCreated} />}
 
-      {tab !== "wall" && (!profile.posts_visible ? (
+      {["posts","reposts"].includes(tab) && (!profile.posts_visible ? (
         <div className="card empty">
           <LockIcon size={28} className="muted" />
           <h3>{profile.blocked_me ? "Пользователь ограничил вам доступ" : "Записи скрыты"}</h3>

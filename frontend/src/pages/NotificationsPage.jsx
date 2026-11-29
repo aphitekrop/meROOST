@@ -32,7 +32,7 @@ function NotificationItem({ n }) {
   }
   if(n.type==="achievement"&&n.achievement){
     const a=n.achievement;
-    const target=`/settings/appearance/customization?achievement=${encodeURIComponent(a.code)}`;
+    const target=`/achievements?achievement=${encodeURIComponent(a.code)}`;
     return <li className={`notif ${n.is_read?"":"unread"}`}><Link to={target} className="notif-achievement-art"><AchievementMedal item={a} size={48}/></Link><Link to={target} className="notif-body"><b>Получено достижение «{a.name}»</b><div className="notif-snippet">{a.description}</div><div className="notif-time">{timeAgo(n.created_at)}</div></Link></li>;
   }
   const kind = KINDS[n.type] || { Icon: HeartIcon, text: n.type, cls: "" };

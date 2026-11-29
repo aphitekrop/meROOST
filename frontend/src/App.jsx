@@ -1,3 +1,4 @@
+import AchievementsPage from "./pages/AchievementsPage.jsx";
 import ContestPage from "./pages/ContestPage.jsx";
 import { GAMES_ENABLED } from "./features.js";
 import HttpErrorsPage from "./pages/HttpErrorsPage.jsx";
@@ -98,6 +99,7 @@ export default function App() {
           <Route path="forums/:id" element={<ForumPage />} />
           <Route path="communities" element={<CommunitiesPage />} />
           <Route path="c/:slug" element={<CommunityPage />} />
+          <Route path="achievements" element={<AchievementsPage />} />
           <Route path="settings/:section?/:appearanceTab?" element={<SettingsPage />} />
           <Route path="stickers/new" element={<CreateStickerPack />} />
           <Route path="stickers/:id" element={<StickerPackPage />} />

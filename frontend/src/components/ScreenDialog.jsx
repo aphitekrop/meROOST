@@ -1,0 +1,7 @@
+import {useEffect,useRef} from 'react';
+import {createPortal} from 'react-dom';
+export default function ScreenDialog({title,onClose,children}){
+ const panel=useRef(null),close=useRef(onClose);close.current=onClose;
+ useEffect(()=>{const previous=document.activeElement,overflow=document.body.style.overflow;document.body.style.overflow='hidden';panel.current?.querySelector('button')?.focus();function key(e){if(e.key==='Escape'){e.preventDefault();close.current();}if(e.key==='Tab'){const nodes=panel.current?.querySelectorAll('button:not(:disabled),a[href],input:not(:disabled),select:not(:disabled),[tabindex="0"]');if(!nodes?.length)return;if(e.shiftKey&&document.activeElement===nodes[0]){e.preventDefault();nodes[nodes.length-1].focus();}else if(!e.shiftKey&&document.activeElement===nodes[nodes.length-1]){e.preventDefault();nodes[0].focus();}}}document.addEventListener('keydown',key);return()=>{document.body.style.overflow=overflow;document.removeEventListener('keydown',key);previous?.focus?.();};},[]);
+ return createPortal(<div className="screen-dialog-backdrop" onClick={e=>{if(e.target===e.currentTarget)onClose();}}><section ref={panel} className="screen-dialog-panel" role="dialog" aria-modal="true" aria-label={title}><div className="screen-dialog-title"><h2>{title}</h2><button type="button" className="btn btn-ghost icon-btn" aria-label="Закрыть окно" onClick={onClose}>×</button></div>{children}</section></div>,document.body);
+}

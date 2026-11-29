@@ -128,10 +128,12 @@ def serialize(n: Notification) -> NotificationOut:
     achievement = None
     if n.type == "achievement":
         from app.services.achievement_catalog import BY_CODE
-        item = BY_CODE.get(n.achievement_code)
+        from app.services.game_achievements import BY_CODE as GAME_CODES
+        item = BY_CODE.get(n.achievement_code) or GAME_CODES.get(n.achievement_code)
         if item:
             achievement = {k:item[k] for k in ("code","name","category","description","rarity","rewards","secret")}
             achievement["unlocked"] = True
+            achievement["kind"] = "game" if n.achievement_code in GAME_CODES else "activity"
     return NotificationOut(
         achievement=achievement,
         gift=n.gift_payload if n.type=="gift" else None,

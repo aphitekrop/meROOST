@@ -1,6 +1,6 @@
 import { useId } from "react";
 import { EXTRA_PALETTES } from "../../cosmeticCatalog.js";
-const marks={start:"✧",rhythm:"◷",create:"✎",social:"♡",audience:"✦",invite:"↗",groups:"⌂",stickers:"☺",special:"✶"};
+const marks={general:"✦",mines:"⚑",sudoku:"▦",solitaire:"♠",snake:"〰",2048:"▣",water:"♧",mahjong:"▥",hexa:"⬡",start:"✧",rhythm:"◷",create:"✎",social:"♡",audience:"✦",invite:"↗",groups:"⌂",stickers:"☺",special:"✶"};
 const personalMarks={secret_night:"☽",secret_dawn:"☀",secret_tea:"♨",secret_weekend:"♧",secret_hundred:"⌘",secret_circle:"∞",secret_dialogue:"❞",secret_focus:"◎",secret_gallery:"▧",secret_return:"↻",welcome:"✧",avatar:"◉",bio:"✎",cover:"▧",day_1:"☀",day_3:"✿",day_7:"☾",day_14:"❀",day_30:"♡",day_90:"✶",post_first:"❀",post_days:"✎",post_image:"≈",repost:"↗",comment_first:"☾",comment_threads:"ϟ",follow_first:"❧",friend_first:"∞",friend_5:"♨",followers_1:"⌘",followers_10:"ϟ",followers_50:"◈",invite_3:"✦",invite_10:"◇",invite_30:"♛",invite_50:"⟡",group_join:"⌂",group_owner:"♨",sticker_create:"ϟ",sticker_collect:"ϟ",secret_bridge:"☄",secret_creator:"◈",secret_collection:"♛"};
 export default function AchievementMedal({item,size=48}){
   const hidden=item.secret&&!item.unlocked&&!item.admin_visible;

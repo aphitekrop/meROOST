@@ -3,7 +3,7 @@
 from typing import Literal
 from uuid import UUID
 from fastapi import APIRouter, HTTPException
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ConfigDict
 from sqlalchemy import select, func
 from app.deps import DB, CurrentUser
 from app.models import GameResult
@@ -12,7 +12,19 @@ from app.services.achievements import insert_for
 router = APIRouter(prefix="/games", tags=["Игры"])
 
 
+class RoundDetails(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    level: Literal["easy", "medium", "hard"] | None = None
+    draw: Literal[1, 3] | None = None
+    speed: Literal[115, 170, 230] | None = None
+    hints: int | None = Field(default=None, ge=0, le=1000000)
+    shuffles: int | None = Field(default=None, ge=0, le=1000000)
+    hammers: int | None = Field(default=None, ge=0, le=3)
+    rerolls: int | None = Field(default=None, ge=0, le=3)
+
+
 class ResultIn(BaseModel):
+    details: RoundDetails | None = None
     run_id: UUID
     game: Literal[
         "mines", "sudoku", "solitaire", "snake", "2048", "water", "mahjong", "hexa"
@@ -53,10 +65,16 @@ async def result(data: ResultIn, db: DB, me: CurrentUser):
             game=data.game,
             outcome=data.outcome,
             points=100 if data.outcome == "won" else 0,
+            details=data.details.model_dump(exclude_none=True)
+            if data.details
+            else None,
         )
         .on_conflict_do_nothing(index_elements=["user_id", "run_id"])
     )
     await db.commit()
+    from app.services.game_achievements import evaluate
+
+    await evaluate(db, me)
     return await summary(db, me.id)
 
 
@@ -182,3 +200,10 @@ async def leaderboard(
         me=dict(own) if own else None,
         other_count=total - (1 if own else 0),
     )
+
+
+@router.get("/achievements")
+async def game_journal(db: DB, me: CurrentUser):
+    from app.services.game_achievements import journal
+
+    return await journal(db, me)

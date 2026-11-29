@@ -1,77 +1,39 @@
-import MahjongGame from "../games/MahjongGame.jsx";
-import HexaGame from "../games/HexaGame.jsx";
-import SnakeGame from "../games/SnakeGame.jsx";
-import Game2048 from "../games/Game2048.jsx";
-import WaterGame from "../games/WaterGame.jsx";
-import GameRating from "../games/GameRating.jsx";
-import { useLayoutEffect, useRef } from 'react';
+import SnakeGame from '../games/SnakeGame.jsx';
+import Game2048 from '../games/Game2048.jsx';
+import WaterGame from '../games/WaterGame.jsx';
+import MahjongGame from '../games/MahjongGame.jsx';
+import HexaGame from '../games/HexaGame.jsx';
+import GameRating from '../games/GameRating.jsx';
+import {useState} from 'react';
 import GameArtwork from '../games/GameArtwork.jsx';
 import GameThemeSwitch from '../games/GameThemeSwitch.jsx';
-import { GameView, clampZoom, useGameView } from '../games/GameView.jsx';
-import { Link, useParams } from 'react-router-dom';
-import { useAuth } from '../auth.jsx';
-import { ChevronLeftIcon, GameIcon } from '../components/Icons.jsx';
+import {GameView,clampZoom,useGameView} from '../games/GameView.jsx';
+import {Link,useParams,useSearchParams} from 'react-router-dom';
+import {useAuth} from '../auth.jsx';
+import {ChevronLeftIcon,SettingsIcon} from '../components/Icons.jsx';
+import ScreenDialog from '../components/ScreenDialog.jsx';
+import AchievementHub from '../components/achievements/AchievementHub.jsx';
 import MinesGame from '../games/MinesGame.jsx';
 import SudokuGame from '../games/SudokuGame.jsx';
 import SolitaireGame from '../games/SolitaireGame.jsx';
 import '../games/games.css';
-
-const GAMES = {
-  mahjong: { title:"Маджонг", description:"Соберите свободные пары плиток", component:MahjongGame },
-  hexa: { title:"Плитка Hexa", description:"Цветные стопки и цепочки соединений", component:HexaGame },
-  snake: { title:"Змейка", description:"Десять яблок — и победа", component:SnakeGame },
-  "2048": { title:"2048", description:"Складывайте одинаковые числа", component:Game2048 },
-  water: { title:"Колбы", description:"Перелейте и соберите цвета", component:WaterGame },
-  mines: { title: 'Сапёр', description: 'Мины, числа и немного осторожности', component: MinesGame },
-  sudoku: { title: 'Судоку', description: 'Девять цифр — одно решение', component: SudokuGame },
-  solitaire: { title: 'Косынка', description: 'Классика по одной или три карты', component: SolitaireGame },
-};
-export default function GamesPage() {
-  const { game: id } = useParams();
-  const { me } = useAuth();
-  const chosen = Object.prototype.hasOwnProperty.call(GAMES, id) ? GAMES[id] : null;
-  const header = useRef(null), screen = useRef(null);
-  const [view, setView] = useGameView(me.id);
-  const zoom = view.scales[id] || 1;
-  const setZoom = value => setView(old => ({ ...old, scales: { ...old.scales, [id]: clampZoom(value) } }));
-  const setTheme = theme => setView(old => ({ ...old, theme }));
-  useLayoutEffect(() => {
-    if (!chosen) return;
-    const update = () => {
-      if (screen.current && header.current) screen.current.style.setProperty('--game-header-height', `${header.current.offsetHeight}px`);
-    };
-    const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(update) : null;
-    if (header.current) observer?.observe(header.current);
-    update(); window.addEventListener('resize', update);
-    return () => { observer?.disconnect(); window.removeEventListener('resize', update); };
-  }, [id, chosen]);
-  if (!chosen) return <section className="games-page" data-game-theme={view.theme}>
-    <header className="games-heading"><div className="games-heading-copy"><span className="games-heading-icon"><GameIcon size={26} /></span><div><h1>Игры</h1><p className="muted">Небольшой перерыв в ленте</p></div></div><GameThemeSwitch theme={view.theme} onChange={setTheme} /></header>
-    <GameRating me={me} />
-    <div className="games-catalog">{['mines','sudoku','solitaire','snake','2048','water','mahjong','hexa'].map(key => { const game=GAMES[key]; return <Link to={`/games/${key}`} key={key} aria-label={game.title} className={`card game-tile game-tile-${key}`}>
-      <GameArtwork game={key} /><div className="game-tile-copy"><h2>{game.title}</h2><p>{game.description}</p></div>
-    </Link>; })}</div>
-    <p className="muted small games-save-note">Партии сохраняются на этом устройстве. Можно вернуться к ним позже.</p>
-    <p className="muted small games-expansion-note">Игры будут пополнятся по требованиям пользователей и возможностям разработчика</p>
-  </section>;
-  const Game = chosen.component;
-  return <GameView.Provider value={{ zoom, setZoom }}>
-    <section ref={screen} className={`game-screen game-${id}`} data-game-theme={view.theme}>
-      <header ref={header} className="game-screen-header">
-        <div className="game-header-top"><Link className="btn btn-ghost game-exit" to="/games" aria-label="Выйти из игры"><ChevronLeftIcon /><span>Игры</span></Link>
-          <GameThemeSwitch theme={view.theme} onChange={setTheme} />
-        </div>
-        <div className="game-header-bottom"><h1><GameArtwork game={id} /><span>{chosen.title}</span></h1>
-          <div className="game-zoom-buttons" role="group" aria-label="Масштаб игрового поля">
-            <button className="btn btn-ghost" aria-label="Уменьшить поле" disabled={zoom <= .6} onClick={() => setZoom(zoom - .1)}>−</button>
-            <button className="btn btn-ghost game-zoom-reset" aria-label="Сбросить масштаб" onClick={() => setZoom(1)}>{Math.round(zoom * 100)}%</button>
-            <button className="btn btn-ghost" aria-label="Увеличить поле" disabled={zoom >= 2.5} onClick={() => setZoom(zoom + .1)}>+</button>
-          </div>
-        </div>
-      </header>
-      <main className="game-screen-main"><div className="game-panel">
-        <Game key={`${me.id}-${id}`} />
-      </div></main>
-    </section>
-  </GameView.Provider>;
+const GAMES={mines:{title:'Сапёр',component:MinesGame},sudoku:{title:'Судоку',component:SudokuGame},solitaire:{title:'Косынка',component:SolitaireGame},snake:{title:'Змейка',component:SnakeGame},'2048':{title:'2048',component:Game2048},water:{title:'Колбы',component:WaterGame},mahjong:{title:'Маджонг',component:MahjongGame},hexa:{title:'Плитка Hexa',component:HexaGame}};
+export default function GamesPage(){
+ const {game:id}=useParams(),{me}=useAuth(),[params,setParams]=useSearchParams();
+ const chosen=Object.prototype.hasOwnProperty.call(GAMES,id)?GAMES[id]:null;
+ const [view,setView]=useGameView(me.id),[tools,setTools]=useState(false);
+ const zoom=view.scales[id]||1,setZoom=value=>setView(old=>({...old,scales:{...old.scales,[id]:clampZoom(value)}})),setTheme=theme=>setView(old=>({...old,theme}));
+ const achievements=params.get('section')==='achievements';
+ function section(value){const next=new URLSearchParams();if(value==='achievements')next.set('section',value);setParams(next);}
+ if(!chosen)return <section className="games-page" data-game-theme={view.theme}>
+  <nav className="games-section-tabs" aria-label="Разделы игр"><button type="button" aria-pressed={!achievements} className={!achievements?'active':''} onClick={()=>section('games')}>Игры</button><button type="button" aria-pressed={achievements} className={achievements?'active':''} onClick={()=>section('achievements')}>Достижения</button></nav>
+  {achievements?<div className="games-achievement-content"><AchievementHub username={me.username} gamesOnly/></div>:<>
+   <GameRating me={me}/>
+   <div className="games-catalog-heading"><h1>Мини-игры</h1><GameThemeSwitch theme={view.theme} onChange={setTheme}/></div>
+   <div className="games-catalog">{['mines','sudoku','solitaire','snake','2048','water','mahjong','hexa'].map(key=>{const game=GAMES[key];return <Link to={`/games/${key}`} key={key} aria-label={game.title} className={`card game-tile game-tile-${key}`}><GameArtwork game={key}/><div className="game-tile-copy"><h2>{game.title}</h2></div></Link>;})}</div>
+   <p className="muted small games-expansion-note">Игры будут пополнятся по требованиям пользователей и возможностям разработчика</p>
+  </>}
+ </section>;
+ const Game=chosen.component;
+ return <GameView.Provider value={{zoom,setZoom}}><section className={`game-screen game-${id}`} data-game-theme={view.theme} style={{'--game-header-height':'0px'}}><h1 className="sr-only">{chosen.title}</h1><main className="game-screen-main"><div className="game-panel"><Game key={`${me.id}-${id}`}/></div></main><nav className="game-floating-tools" aria-label="Управление игрой"><Link className="btn btn-soft icon-btn" to="/games" aria-label="Выйти из игры"><ChevronLeftIcon/></Link><button type="button" className="btn btn-soft icon-btn" aria-label="Настройки игры" onClick={()=>setTools(true)}><SettingsIcon size={22}/></button></nav>{tools&&<ScreenDialog title={chosen.title} onClose={()=>setTools(false)}><p className="small">Оформление</p><GameThemeSwitch theme={view.theme} onChange={setTheme}/><p className="small">Масштаб игрового поля</p><div className="game-zoom-buttons"><button className="btn btn-soft" aria-label="Уменьшить поле" disabled={zoom<=.6} onClick={()=>setZoom(zoom-.1)}>−</button><button className="btn btn-soft" aria-label="Сбросить масштаб" onClick={()=>setZoom(1)}>{Math.round(zoom*100)}%</button><button className="btn btn-soft" aria-label="Увеличить поле" disabled={zoom>=2.5} onClick={()=>setZoom(zoom+.1)}>+</button></div></ScreenDialog>}</section></GameView.Provider>;
 }
