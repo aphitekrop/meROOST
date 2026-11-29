@@ -77,7 +77,8 @@ export default function AchievementJournal({ journal, rewards, busy, onPin, onWa
       <button className="link-btn achievement-dialog-close" autoFocus onClick={()=>setDetail(null)} aria-label="Закрыть">×</button><AchievementMedal item={detail} size={84}/><h3>{detail.name}</h3><p>{detail.description}</p>
       {detail.earned_at && <p className="muted small">Получено {new Date(detail.earned_at).toLocaleDateString("ru-RU")}</p>}
       {detail.rewards.map(code=><button className="btn btn-soft" key={code} onClick={()=>{setDetail(null);onWardrobe(code);}}>Посмотреть: {rewardName(code)}</button>)}
-      {!detail.rewards.length && detail.unlocked && <p className="muted small">Коллекционный знак можно закрепить в витрине профиля.</p>}
+      {detail.reward&&<div className="achievement-detail-reward"><h4>{detail.unlocked?'Ваша награда':'Награда за достижение'}: {detail.reward.name}</h4><p>{detail.reward.description}</p>{detail.unlocked&&<button className="btn btn-soft" onClick={()=>{const code=detail.reward.code;setDetail(null);setTimeout(()=>window.dispatchEvent(new CustomEvent('roost:open-game-rewards',{detail:{code}})),0);}}>Открыть награду</button>}</div>}
+      {!detail.reward&&!detail.rewards.length && detail.unlocked && <p className="muted small">Коллекционный знак можно закрепить в витрине профиля.</p>}
     </section></div>}
   </div>;
 }

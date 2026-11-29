@@ -14,6 +14,10 @@ router = APIRouter(prefix="/games", tags=["Игры"])
 
 class RoundDetails(BaseModel):
     model_config = ConfigDict(extra="forbid")
+    mode: (
+        Literal["classic", "snake_wrap", "2048_4096", "mahjong_dragon", "hexa_sprint"]
+        | None
+    ) = None
     level: Literal["easy", "medium", "hard"] | None = None
     draw: Literal[1, 3] | None = None
     speed: Literal[115, 170, 230] | None = None
@@ -53,6 +57,9 @@ async def rating(db: DB, me: CurrentUser):
 
 @router.post("/results")
 async def result(data: ResultIn, db: DB, me: CurrentUser):
+    from app.services.game_rewards import check_mode
+
+    await check_mode(db, me, data.game, data.details.mode if data.details else None)
     run_id = str(data.run_id)
     existing = await db.get(GameResult, (me.id, run_id))
     if existing and (existing.game != data.game or existing.outcome != data.outcome):
@@ -183,10 +190,43 @@ async def leaderboard(
         .mappings()
         .first()
     )
+    from app.models import GameLoadout, GameAchievementGrant
+    from app.services.game_achievements import CATALOG
+
+    reward_titles = {
+        i["reward"]["code"]: (i["code"], i["reward"]["name"])
+        for i in CATALOG
+        if i["reward"]["kind"] == "title"
+    }
+    ids = [u.id for u, *_ in rows]
+    loadouts = {
+        r.user_id: r.choices
+        for r in (
+            await db.scalars(select(GameLoadout).where(GameLoadout.user_id.in_(ids)))
+        ).all()
+    }
+    grants = set(
+        (
+            await db.execute(
+                select(GameAchievementGrant.user_id, GameAchievementGrant.code).where(
+                    GameAchievementGrant.user_id.in_(ids)
+                )
+            )
+        ).all()
+    )
+
+    def player(u):
+        choice = loadouts.get(u.id, {}).get("title")
+        title = reward_titles.get(choice)
+        return {
+            **contestant(u),
+            "game_title": title[1] if title and (u.id, title[0]) in grants else None,
+        }
+
     return dict(
         items=[
             dict(
-                user=contestant(u),
+                user=player(u),
                 place=p,
                 score=s,
                 wins=w,
@@ -207,3 +247,24 @@ async def game_journal(db: DB, me: CurrentUser):
     from app.services.game_achievements import journal
 
     return await journal(db, me)
+
+
+class GameRewardChoice(BaseModel):
+    slot: str = Field(min_length=1, max_length=64)
+    code: str | None = Field(default=None, max_length=64)
+
+
+@router.get("/rewards")
+async def game_rewards(db: DB, me: CurrentUser):
+    from app.services.game_achievements import evaluate
+    from app.services.game_rewards import collection
+
+    await evaluate(db, me)
+    return await collection(db, me)
+
+
+@router.put("/rewards")
+async def select_game_reward(data: GameRewardChoice, db: DB, me: CurrentUser):
+    from app.services.game_rewards import choose
+
+    return await choose(db, me, data.slot, data.code)

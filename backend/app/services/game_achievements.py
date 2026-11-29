@@ -14,7 +14,7 @@ GAMES = {
     "mahjong": "Маджонг",
     "hexa": "Hexa",
 }
-CATEGORIES = {"general": "Общие", **GAMES}
+CATEGORIES = {"general": "Общие", **GAMES, "special": "Секретные"}
 RARITIES = {"common": "Обычное", "rare": "Редкое", "epic": "Эпическое"}
 
 
@@ -132,15 +132,69 @@ for game, names in NAMES.items():
             ),
         ]
     )
+# Four achievements per game allow exactly two secrets in each game.
+for game in GAMES:
+    CATALOG.append(
+        definition(
+            game + "_veteran",
+            {
+                "mines": "Картограф мин",
+                "sudoku": "Дзен цифр",
+                "solitaire": "Королевский расклад",
+                "snake": "Длиннее космоса",
+                "2048": "Числовой горизонт",
+                "water": "Хранитель спектра",
+                "mahjong": "Нефритовый путь",
+                "hexa": "Мастер сот",
+            }[game],
+            game,
+            f"Одержите {50 if game == '2048' else 25} побед: {GAMES[game]}.",
+            game + "_wins",
+            50 if game == "2048" else 25,
+            "epic",
+        )
+    )
+# Keep original achievement codes/grants while grouping each game's four tiers.
+CATALOG[:] = [i for i in CATALOG if i["category"] == "general"] + [
+    i for game in GAMES for i in CATALOG if i["category"] == game
+]
+for item in CATALOG:
+    item["secret"] = item["code"] in (
+        "game_try8",
+        "game_wins50",
+        "game_wins100",
+    ) or item["code"].endswith(("_expert", "_veteran"))
+from app.services.game_rewards import attach
+
+attach(CATALOG)
 BY_CODE = {i["code"]: i for i in CATALOG}
 
 
-def item_out(item, grant=None, values=None):
-    return {
+def item_out(item, grant=None, values=None, reveal=False):
+    if item["secret"] and grant is None and not reveal:
+        return dict(
+            code="unknown_game_" + str(CATALOG.index(item)),
+            name="???",
+            description="Условие неизвестно",
+            category="special",
+            secret=True,
+            unlocked=False,
+            rarity=None,
+            rewards=[],
+            current=None,
+            target=None,
+            earned_at=None,
+            kind="game",
+        )
+    result = {
         **serialize(item, grant, values),
         "kind": "game",
-        "reward_text": "Коллекционный игровой знак — можно закрепить в профиле.",
+        "reward": item["reward"],
+        "reward_text": item["reward"]["name"] + " — " + item["reward"]["description"],
     }
+    if item["secret"] and grant is None and reveal:
+        result["admin_visible"] = True
+    return result
 
 
 async def evaluate(db, user):
@@ -248,12 +302,15 @@ async def evaluate(db, user):
 async def journal(db, user):
     values, grants = await evaluate(db, user)
     return dict(
-        items=[item_out(i, grants.get(i["code"]), values) for i in CATALOG],
+        items=[
+            item_out(i, grants.get(i["code"]), values, reveal=user.role == "admin")
+            for i in CATALOG
+        ],
         categories=CATEGORIES,
         rarities=RARITIES,
         showcase=user.achievement_showcase or [],
-        main_total=len(CATALOG),
-        main_earned=len(grants),
-        secret_total=0,
-        secret_earned=0,
+        main_total=sum(not i["secret"] for i in CATALOG),
+        main_earned=sum(not BY_CODE[c]["secret"] for c in grants if c in BY_CODE),
+        secret_total=sum(i["secret"] for i in CATALOG),
+        secret_earned=sum(BY_CODE[c]["secret"] for c in grants if c in BY_CODE),
     )

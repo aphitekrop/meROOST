@@ -225,6 +225,7 @@ def presence_of(user: User) -> tuple[bool, object]:
 PRIVATE_PRESET = {
     "profile_visibility": "nobody",
     "posts_visibility": "nobody",
+    "achievements_visibility": "nobody",
     "messages_from": "following",
     "comments_from": "nobody",
     "show_online": False,
@@ -235,6 +236,7 @@ PRIVATE_PRESET = {
 PUBLIC_PRESET = {
     "profile_visibility": "everyone",
     "posts_visibility": "everyone",
+    "achievements_visibility": "everyone",
     "messages_from": "everyone",
     "comments_from": "everyone",
     "show_online": True,

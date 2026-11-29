@@ -1,6 +1,7 @@
+import {useGameRewards,playRewardSound} from './GameRewards.jsx';
 import {trackAssists,roundDetails} from './gameDetails.js';
 import { api } from "../api.js";
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, useRef } from 'react';
 import { useAuth } from '../auth.jsx';
 
 function newRunId() {
@@ -32,9 +33,11 @@ export function useGame(name, create, validate) {
   useEffect(()=>{
     if(!game.rating_run_id||game.rating_recorded||!['won','lost'].includes(game.status)||!game.moves)return;
     api.gameResult({run_id:game.rating_run_id,game:name,outcome:game.status,moves:game.moves,details:roundDetails(game)}).then(()=>{
-      updateGame(old=>old.rating_run_id===game.rating_run_id?{...old,rating_recorded:true}:old);
+      updateGame(old=>old.rating_run_id===game.rating_run_id?{...old,rating_recorded:true}:old);window.dispatchEvent(new Event("roost:game-rewards-updated"));
     }).catch(()=>{});
   },[game,name]);
+  const rewards=useGameRewards(),previousStatus=useRef(game.status);
+  useEffect(()=>{rewards?.setResult(['won','lost'].includes(game.status)?{game:name,status:game.status,moves:game.moves,score:game.score}:null);if(game.status==='won'&&previousStatus.current!=='won'){const sound=rewards?.active('sound');if(sound)playRewardSound(sound.value);}previousStatus.current=game.status;},[game.status,game.rating_run_id]);
   const [saved, setSaved] = useState(true);
   useEffect(() => {
     try { localStorage.setItem(key, JSON.stringify(game)); setSaved(true); }

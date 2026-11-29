@@ -1,3 +1,4 @@
+import {useGameRewards} from './GameRewards.jsx';
 import {useEffect,useRef,useState} from 'react';
 import {Link} from 'react-router-dom';
 import {api} from '../api.js';
@@ -5,8 +6,9 @@ import Avatar from '../components/Avatar.jsx';
 import UserName from '../components/UserName.jsx';
 import ScreenDialog from '../components/ScreenDialog.jsx';
 const tabs=[['personal','Личный'],['friends','Друзья'],['global','Общий']];
-function Row({row}){return <li className={`game-ranking-row ${row.is_me?'is-me':''} ${row.place>0&&row.place<=3?'is-top':''}`}><span className="game-ranking-place">{row.place===0?'•':row.place<=3?['🥇','🥈','🥉'][row.place-1]:`#${row.place}`} </span><Link to={`/u/${row.user.username}`} className="game-ranking-user"><Avatar user={row.user} size={40}/><span><b><UserName user={row.user}/>{row.is_me&&<small>Вы</small>}</b><span className="small">{row.wins} побед · {row.played} партий</span></span></Link><strong className="game-ranking-score">{row.score.toLocaleString('ru-RU')}<small>очков</small></strong></li>;}
+function Row({row}){return <li className={`game-ranking-row ${row.is_me?'is-me':''} ${row.place>0&&row.place<=3?'is-top':''}`}><span className="game-ranking-place">{row.place===0?'•':row.place<=3?['🥇','🥈','🥉'][row.place-1]:`#${row.place}`} </span><Link to={`/u/${row.user.username}`} className="game-ranking-user"><Avatar user={row.user} size={40}/><span><b><UserName user={row.user}/>{row.is_me&&<small>Вы</small>}</b>{row.user.game_title&&<span className="game-earned-title">{row.user.game_title}</span>}<span className="small">{row.wins} побед · {row.played} партий</span></span></Link><strong className="game-ranking-score">{row.score.toLocaleString('ru-RU')}<small>очков</small></strong></li>;}
 export default function GameRating({me}){
+ const rewards=useGameRewards();
  const [tab,setTab]=useState('personal'),[data,setData]=useState(null),[visibility,setVisibility]=useState(null),[board,setBoard]=useState(null),[error,setError]=useState(''),[busy,setBusy]=useState(false),[prompt,setPrompt]=useState(null);
  const request=useRef(0);
  useEffect(()=>{let live=true;Promise.all([api.gameRating(),api.gameVisibility()]).then(([a,b])=>{if(live){setData(a);setVisibility(b);}}).catch(e=>{if(live)setError(e.message);});return()=>{live=false;};},[me.id]);
@@ -17,7 +19,7 @@ export default function GameRating({me}){
  async function refresh(){if(busy)return;setBusy(true);const id=request.current;try{const [a,b]=await Promise.all([api.gameRating(),api.gameVisibility()]);setData(a);setVisibility(b);if(tab!=='personal'){const r=await api.gameLeaderboard(tab);if(id===request.current)setBoard(r);}}catch(e){setError(e.message);}finally{setBusy(false);}}
  const consent=visibility?.[`${tab}_visible`],style=`cosmetic-profile-${me.cosmetics?.profile||'none'} profile-base-${me.cosmetics?.profile_base||'none'}`;
  return <section className={`profile-card game-personal-rating game-rankings ${style}`}><div className="game-ranking-heading"><h2>Рейтинг</h2><button type="button" className="btn btn-ghost btn-sm" aria-label="Обновить рейтинг" disabled={busy} onClick={refresh}>↻</button></div><div className="game-ranking-tabs" role="group" aria-label="Вид игрового рейтинга">{tabs.map(([id,label])=><button type="button" key={id} aria-pressed={tab===id} className={tab===id?'active':''} onClick={()=>setTab(id)}>{label}</button>)}</div>{error&&<p role="alert" className="error">{error}</p>}
- {tab==='personal'?(data?<ol className="game-ranking-list"><Row row={{user:me,is_me:true,place:0,...data}}/></ol>:<p>Загружаем…</p>):<>
+ {tab==='personal'?(data?<ol className="game-ranking-list"><Row row={{user:{...me,game_title:rewards?.active('title')?.name},is_me:true,place:0,...data}}/></ol>:<p>Загружаем…</p>):<>
  <div className="game-ranking-controls"><button type="button" className="btn btn-soft btn-sm" disabled={busy||!visibility} onClick={()=>consent?participate(false):setPrompt(tab)}>{consent?'Скрыть мой рейтинг':tab==='global'?'Вступить в общий рейтинг':'Показать рейтинг друзьям'}</button>{board?.me&&<span className="small">Вы: №{board.me.place}</span>}</div>
  {!board?<p>Загружаем…</p>:<>{board.items.some(r=>r.place<=3)&&<><h3 className="game-ranking-label">Топ-3</h3><ol className="game-ranking-list game-ranking-top">{board.items.filter(r=>r.place<=3).map(r=><Row key={r.user.id} row={r}/>)}</ol></>}{board.items.some(r=>r.place>3)&&<ol className="game-ranking-list">{board.items.filter(r=>r.place>3).map(r=><Row key={r.user.id} row={r}/>)}</ol>}{tab==='friends'&&board.other_count===0&&<p className="small">Никто из ваших доступных друзей не захотел показывать свой рейтинг публично. Станьте первым!</p>}{tab==='global'&&!board.total&&<p className="small">В рейтинге пока нет участников. Станьте первым!</p>}{board.next_offset!=null&&<button className="btn btn-soft btn-sm" disabled={busy} onClick={more}>Показать ещё</button>}</>}
  </>}

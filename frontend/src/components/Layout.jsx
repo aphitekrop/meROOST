@@ -1,3 +1,4 @@
+import {SparkIcon} from "./Icons.jsx";
 import InviteCopyButton from "./InviteCopyButton.jsx";
 import AchievementWatcher from "./achievements/AchievementWatcher.jsx";
 import { GAMES_ENABLED } from "../features.js";
@@ -194,6 +195,7 @@ function AccountMenu({ me, isModerator, reports, onLogout }) {
           <Link to="/stories/archive" role="menuitem">
             <ArchiveIcon size={19} /> Архив историй
           </Link>
+          <Link to="/achievements" role="menuitem"><SparkIcon size={19}/> Достижения</Link>
           <Link to="/settings" role="menuitem">
             <SettingsIcon size={19} /> Настройки
           </Link>

@@ -76,7 +76,7 @@ def test_legacy_database_keeps_data():
         return version, tuple(row), diff
 
     version, row, diff = run(scenario())
-    assert version == "0051"  # привязана к 0001 и обновлена до последней
+    assert version == "0052"  # привязана к 0001 и обновлена до последней
     assert row[0] == "old"  # данные на месте
     assert (
         bool(row[1]) is True and row[2] == "user" and row[3] == "nobody"
@@ -95,14 +95,34 @@ def test_multiple_choices_migration_preserves_old_single_votes():
             from sqlalchemy.ext.asyncio import AsyncSession
 
             async with AsyncSession(bind=conn) as db:
-                user = User(
-                    username="migration_player",
-                    display_name="Player",
-                    password_hash="test",
+                from sqlalchemy import Table, MetaData
+
+                # Reflect the old table: current User already contains future columns.
+                old_users = await conn.run_sync(
+                    lambda sync: Table("users", MetaData(), autoload_with=sync)
                 )
-                db.add(user)
-                await db.flush()
-                post = Post(author_id=user.id, text="Old poll")
+                record = {
+                    "username": "migration_player",
+                    "display_name": "Player",
+                    "password_hash": "test",
+                }
+                for column in User.__table__.columns:
+                    if (
+                        column.name in old_users.c
+                        and column.default is not None
+                        and column.name not in record
+                    ):
+                        record[column.name] = (
+                            column.default.arg(None)
+                            if column.default.is_callable
+                            else column.default.arg
+                        )
+                uid = (
+                    await db.execute(
+                        old_users.insert().values(**record).returning(old_users.c.id)
+                    )
+                ).scalar_one()
+                post = Post(author_id=uid, text="Old poll")
                 db.add(post)
                 await db.flush()
                 # Use SQL because the ORM already knows about the future column.
@@ -112,7 +132,7 @@ def test_multiple_choices_migration_preserves_old_single_votes():
                     ),
                     {"id": post.id},
                 )
-                db.add(PollVote(post_id=post.id, user_id=user.id, option_index=1))
+                db.add(PollVote(post_id=post.id, user_id=uid, option_index=1))
                 await db.flush()
         await upgrade_database(engine)
         async with engine.connect() as conn:

@@ -20,6 +20,7 @@ def utcnow() -> datetime:
 
 
 class User(Base):
+    achievements_visibility: Mapped[str] = mapped_column(String(16), default="everyone")
     profile_timezone: Mapped[str | None] = mapped_column(String(64), default=None)
     __tablename__ = "users"
 
@@ -1102,3 +1103,9 @@ class GameAchievementGrant(Base):
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
     code: Mapped[str] = mapped_column(String(48), primary_key=True)
     earned_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class GameLoadout(Base):
+    __tablename__ = "game_loadouts"
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    choices: Mapped[dict] = mapped_column(JSON, default=dict)

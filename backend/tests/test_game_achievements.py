@@ -22,7 +22,11 @@ def test_game_awards_separate_mixed_showcase_notifications_privacy_and_delete(
     b = make_user("awards_observer")
     social = client.get("/achievements", headers=a).json()
     first = client.get("/games/achievements", headers=a).json()
-    assert first["main_total"] == 30 and first["main_earned"] == 0
+    assert (
+        first["main_total"] == 19
+        and first["secret_total"] == 19
+        and first["main_earned"] == 0
+    )
     run = submit(client, a)
     game = client.get("/games/achievements", headers=a).json()
     assert game["main_earned"] == 2
@@ -115,11 +119,10 @@ def test_variant_awards_require_metadata_and_cannot_upgrade_replayed_round(
     old = submit(client, user, "sudoku")
     for _ in range(4):
         submit(client, user, "sudoku")
-    assert not next(
-        i
+    assert all(
+        i["code"] != "game_sudoku_expert"
         for i in client.get("/games/achievements", headers=user).json()["items"]
-        if i["code"] == "game_sudoku_expert"
-    )["unlocked"]
+    )
     assert (
         client.post(
             "/games/results",
@@ -130,11 +133,10 @@ def test_variant_awards_require_metadata_and_cannot_upgrade_replayed_round(
     )
     for _ in range(5):
         submit(client, user, "sudoku", {"level": "hard", "hints": 2})
-    assert not next(
-        i
+    assert all(
+        i["code"] != "game_sudoku_expert"
         for i in client.get("/games/achievements", headers=user).json()["items"]
-        if i["code"] == "game_sudoku_expert"
-    )["unlocked"]
+    )
     for _ in range(5):
         submit(client, user, "sudoku", {"level": "hard", "hints": 0})
     item = next(

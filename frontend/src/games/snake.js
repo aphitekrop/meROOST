@@ -5,7 +5,7 @@ export function newSnake(random=Math.random){const body=[136,135,134];return {bo
 export function turnSnake(g,direction){if(!Object.hasOwn(vectors,direction)||!['ready','playing'].includes(g.status)||g.nextDirection!==g.direction)return g;const [x,y]=vectors[direction],[a,b]=vectors[g.direction];return x+a===0&&y+b===0?g:{...g,nextDirection:direction};}
 export function stepSnake(g,random=Math.random){
  if(!['ready','playing'].includes(g.status))return g;
- const [dx,dy]=vectors[g.nextDirection],x=g.body[0]%16+dx,y=Math.floor(g.body[0]/16)+dy;
+ const [dx,dy]=vectors[g.nextDirection];let x=g.body[0]%16+dx,y=Math.floor(g.body[0]/16)+dy;if(g.mode==='snake_wrap'){x=(x+16)%16;y=(y+16)%16;}
  const head=y*16+x,eating=head===g.food,tail=eating?g.body:g.body.slice(0,-1);
  const base={...g,direction:g.nextDirection,moves:g.moves+1,startedAt:g.startedAt||Date.now()};
  if(x<0||x>=16||y<0||y>=16||tail.includes(head))return {...base,status:'lost',finishedAt:Date.now()};

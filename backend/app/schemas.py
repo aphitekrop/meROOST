@@ -633,6 +633,7 @@ class SettingsOut(BaseModel):
     # Приватность
     profile_visibility: str
     posts_visibility: str
+    achievements_visibility: str
     messages_from: str
     mentions_from: str
     comments_from: str
@@ -672,6 +673,7 @@ class SettingsUpdate(BaseModel):
 
     profile_visibility: Audience | None = None
     posts_visibility: Audience | None = None
+    achievements_visibility: Audience | None = None
     messages_from: Literal["everyone", "following", "nobody"] | None = None
     mentions_from: Literal["everyone", "friends", "nobody"] | None = None
     comments_from: Literal["everyone", "followers", "nobody"] | None = None

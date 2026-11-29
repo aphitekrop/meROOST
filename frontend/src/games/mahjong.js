@@ -5,12 +5,13 @@ export function freeTile(tile,tiles){return !tile.removed&&!tiles.some(t=>!t.rem
 export function mahjongPairs(tiles){const free=tiles.filter(t=>freeTile(t,tiles)),pairs=[];for(let i=0;i<free.length;i++)for(let j=i+1;j<free.length;j++)if(free[i].face===free[j].face)pairs.push([free[i].id,free[j].id]);return pairs;}
 export function dealCandidates(tiles){const free=tiles.filter(t=>freeTile(t,tiles)),top=Math.max(...free.map(t=>t.z)),upper=free.filter(t=>t.z===top);return upper.length>=2?upper:free;}
 export function assignFaces(tiles,rng=Math.random){const result=tiles.map(t=>({...t})),left=result.filter(t=>!t.removed).map(t=>({...t}));let pair=0;while(left.some(t=>!t.removed)){const free=dealCandidates(left);if(free.length<2)throw Error('Invalid solitaire layout');const a=free.splice(Math.floor(rng()*free.length),1)[0],b=free[Math.floor(rng()*free.length)],face=pair++%18;result.find(t=>t.id===a.id).face=face;result.find(t=>t.id===b.id).face=face;a.removed=b.removed=true;}return result;}
-export const MAHJONG_SHAPES=['rectangle','turtle','butterfly','fortress'];
+export const MAHJONG_SHAPES=['rectangle','turtle','butterfly','fortress','dragon'];
 export function mahjongLayout(level='medium',shape='rectangle'){
  const key=level in MAHJONG_LEVELS?level:'medium',form=MAHJONG_SHAPES.includes(shape)?shape:'rectangle';
  let [width,height,uw,uh]=MAHJONG_LEVELS[key],tiles=[];
  const add=(x,y,z=0)=>tiles.push({id:tiles.length,x,y,z,face:0,removed:false});
- if(form==='rectangle'){
+ if(form==='dragon'){width=12;height=8;for(let y=0;y<8;y++)for(let x=0;x<12;x++){if(y<2&&(x<4||x>=8)||y>=2&&y<4&&(x===2||x===3||x===8||x===9)||y>=4&&y<6&&x>=2&&x<10||y>=6&&(x===8||x===9))add(x,y);}if(key!=='easy')for(let y=4;y<6;y++)for(let x=4;x<(key==='hard'?8:6);x++)add(x,y,1);}
+ else if(form==='rectangle'){
   for(let y=0;y<height;y++)for(let x=0;x<width;x++)add(x,y);
   for(let y=0;y<uh;y++)for(let x=0;x<uw;x++)add(x+(width-uw)/2,y+(height-uh)/2,1);
  }else{

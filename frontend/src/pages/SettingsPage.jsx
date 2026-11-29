@@ -474,7 +474,7 @@ function PrivacyOverview() {
   const toast = useToast();
   const [summary, setSummary] = useState(null);
   const [busy, setBusy] = useState(false);
-  const stamp = JSON.stringify([settings.profile_visibility, settings.posts_visibility, settings.searchable, settings.show_online, settings.email]);
+  const stamp = JSON.stringify([settings.profile_visibility, settings.posts_visibility, settings.achievements_visibility, settings.searchable, settings.show_online, settings.email]);
 
   useEffect(() => {
     api.privacySummary().then(setSummary).catch(() => {});
@@ -544,6 +544,7 @@ function PrivacySection() {
           options={AUDIENCE}
           onChange={(v) => save({ posts_visibility: v })}
         />
+        <Choice label="Достижения в профиле" hint="Кому видны закреплённые достижения активностей и игр. Полный журнал всегда личный." value={settings.achievements_visibility} options={AUDIENCE} onChange={v=>save({achievements_visibility:v})}/>
         <Switch
           label="Показывать «в сети»"
           hint="Если выключить, никто не увидит, что вы в сети и когда заходили."

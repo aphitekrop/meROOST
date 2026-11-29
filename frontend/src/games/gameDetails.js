@@ -9,7 +9,7 @@ export function trackAssists(previous,next){
  return {...next,rating_assists:assists};
 }
 export function roundDetails(game){
- const details=Object.fromEntries(['level','draw','speed'].filter(k=>game[k]!==undefined).map(k=>[k,game[k]]));
+ const details=Object.fromEntries(['level','draw','speed','mode'].filter(k=>game[k]!==undefined).map(k=>[k,game[k]]));
  for(const key of ['hints','shuffles','hammers','rerolls'])if(game.rating_assists?.[key]!==undefined||game[key]!==undefined)details[key]=game.rating_assists?.[key]??game[key];
  return details;
 }

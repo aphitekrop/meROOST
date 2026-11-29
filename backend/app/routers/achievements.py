@@ -8,7 +8,7 @@ from app.deps import DB, CurrentUser, OptionalUser
 from app.models import AchievementGrant, GameAchievementGrant, RewardGrant, User
 from app.services.achievement_catalog import BY_CODE, CATEGORIES, RARITIES
 from app.services.achievements import evaluate, personal_catalog, serialize
-from app.services.privacy import can_view_profile, is_blocked
+from app.services.privacy import can_view_profile, is_blocked, relation
 
 router = APIRouter(prefix="/achievements", tags=["Достижения"])
 
@@ -110,6 +110,8 @@ async def public_showcase(username: str, db: DB, viewer: OptionalUser):
         viewer and viewer.id != user.id and await is_blocked(db, viewer.id, user.id)
     ):
         return {"items": []}
+    if not (await relation(db, viewer, user)).allows(user.achievements_visibility):
+        return {"items": [], "hidden": True}
     codes = user.achievement_showcase or []
     grants = {
         g.code: g

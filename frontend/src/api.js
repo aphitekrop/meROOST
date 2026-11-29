@@ -167,6 +167,8 @@ function stickerForm(files, name) {
 }
 
 export const api = {
+  gameRewards: () => request("/games/rewards"),
+  selectGameReward: (slot,code) => request("/games/rewards",{method:"PUT",body:{slot,code}}),
   gameAchievements: () => request("/games/achievements"),
   achievements: () => request("/achievements"),
   achievementUpdates: () => request("/achievements/updates"),
