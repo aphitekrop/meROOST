@@ -13,6 +13,8 @@ import SupportSection from "../components/SupportSection.jsx";
 import { AiAdminPanel } from "../components/messenger/AiAdminPanel.jsx";
 import UserCase, { EventRow } from "../components/UserCase.jsx";
 
+import {AdminTestModeControl} from "../components/AdminTestMode.jsx";
+
 const REASON_TEXT = { ...Object.fromEntries(REASONS), review: "Проверка нового пака" };
 const ROLE_TEXT = { user: "Пользователь", moderator: "Модератор", admin: "Администратор" };
 const BAN_OPTIONS = [
@@ -400,6 +402,7 @@ const TABS = [
   ["users", "Пользователи", UsersIcon],
   ["support", "Поддержка", SupportIcon],
   ["ai", "ИИ", AiIcon],
+  ["test", "Тестовый режим", ShieldIcon],
 ];
 
 export default function ModerationPage() {
@@ -409,7 +412,7 @@ export default function ModerationPage() {
     document.querySelector(".mod-tabs .tab.active")?.scrollIntoView({ inline: "center", block: "nearest" });
   }, [tab]);
   if (me.role !== "moderator" && me.role !== "admin") return <Navigate to="/" replace />;
-  const tabs = TABS.filter(([key]) => key !== "ai" || me.role === "admin"); // «ИИ» только для администратора
+  const tabs = TABS.filter(([key]) => !["ai", "test"].includes(key) || me.role === "admin"); // Административные инструменты недоступны модераторам
   if (!tabs.some(([key]) => key === tab)) return <Navigate to="/moderation" replace />;
 
   return (
@@ -426,6 +429,7 @@ export default function ModerationPage() {
           ))}
         </div>
       </div>
+      {tab === "test" && <AdminTestModeControl/>}
       {tab === "reports" && <ReportsTab status="open" />}
       {tab === "done" && <ReportsTab status="done" />}
       {tab === "events" && <EventsTab />}

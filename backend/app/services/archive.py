@@ -17,7 +17,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db import SessionLocal
-from app.models import Media
+from app.models import Media, scheduled_media
 from app.services import images, storage
 
 log = logging.getLogger("uvicorn.error")
@@ -73,6 +73,7 @@ async def archive_due(db: AsyncSession) -> int:
                 Media.available_until <= now(),
                 Media.archived.is_(False),
                 Media.status == "ready",
+                ~Media.id.in_(select(scheduled_media.c.media_id)),
             ).limit(500)
         )
     ).all()

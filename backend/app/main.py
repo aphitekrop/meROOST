@@ -21,6 +21,7 @@ from app.routers import (
     moderation,
     notifications,
     posts,
+    scheduled_posts,
     push,
     roost,
     settings as settings_router,
@@ -41,6 +42,7 @@ log = logging.getLogger("uvicorn.error")
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
+    from app.services.scheduled_posts import publication_loop
     # На хостинге (DEV_MODE=false) не запускаемся с настройками «для разработки»
     if not settings.dev_mode:
         problems = settings.production_problems()
@@ -59,17 +61,19 @@ async def lifespan(_: FastAPI):
     erasures = asyncio.create_task(erasure.cleanup_loop())
     reminders = asyncio.create_task(roost_assistant.reminders_loop())
     contest_task=asyncio.create_task(contest_service.freeze_loop())
+    publications = asyncio.create_task(publication_loop())
     yield
+    publications.cancel()
     contest_task.cancel()
     cleanup.cancel()
     reminders.cancel()
     erasures.cancel()
-    await asyncio.gather(cleanup, reminders, erasures, contest_task, return_exceptions=True)
+    await asyncio.gather(cleanup, reminders, erasures, contest_task, publications, return_exceptions=True)
     await engine.dispose()
 
 
 VERSION = "0.5"
-BUILD_ID = "roost-0.5-privacy"
+BUILD_ID = "roost-0.5-spaces"
 
 app = FastAPI(title="Roost API", version=VERSION, lifespan=lifespan)
 
@@ -113,6 +117,7 @@ app.include_router(rewards.router)
 app.include_router(achievements.router)
 app.include_router(users.router)
 app.include_router(posts.router)
+app.include_router(scheduled_posts.router)
 app.include_router(feed.router)
 app.include_router(media.router)
 app.include_router(messenger.router)

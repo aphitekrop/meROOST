@@ -1,3 +1,5 @@
+import { Link } from "react-router-dom";
+import { useToast } from "./Toast.jsx";
 import PollEditor from "./PollEditor.jsx";
 import { PollIcon } from "./Icons.jsx";
 import { useManagedGroups } from "../hooks/useManagedGroups.js";
@@ -19,8 +21,10 @@ const MAX_LENGTH = 4000;
 
 // Поле «Что у вас нового?» над лентой, на своей стене и на стене сообщества
 // (communityId). avatarUser — чей аватар показать слева (по умолчанию свой).
-export default function Composer({ onCreated, communityId = null, placeholder, avatarUser, forum = false, choosePublisher = false, repostOfId = null }) {
+export default function Composer({ onCreated, communityId = null, placeholder, avatarUser, forum = false, choosePublisher = false, repostOfId = null, communityAdmin = false }) {
   const { me } = useAuth();
+  const toast = useToast();
+  const [schedule,setSchedule]=useState(false),[publishAt,setPublishAt]=useState(""),[asGroup,setAsGroup]=useState(false);
   const groups = useManagedGroups(choosePublisher);
   const [publisher, setPublisher] = useState("");
   const selectedGroup = choosePublisher ? groups.find(c => String(c.id) === publisher) : null;
@@ -58,23 +62,25 @@ export default function Composer({ onCreated, communityId = null, placeholder, a
   async function submit(e) {
     e?.preventDefault();
     if (!canSend) return;
+    if(schedule && (!publishAt || !Number.isFinite(new Date(publishAt).getTime()))){setSendError("Выберите дату и время публикации");return;}
     setSending(true);
     setSendError(null);
     try {
-      const post = forum
+      const publishOptions = {
+        poll: pollEnabled?{multiple:pollMultiple,question:pollQuestion.trim(),options:cleanOptions}:null,
+        as_community:Boolean(selectedGroup || (communityAdmin && asGroup)),
+        comments_members_only:Boolean(targetCommunity && commentsMembers),
+        reposts_members_only:Boolean(targetCommunity && repostsMembers),
+      };
+      const post = schedule && !forum ? await api.schedulePost({publish_at:new Date(publishAt).toISOString(),post:{text:value,title:title.trim(),media_ids:mediaIds,community_id:targetCommunity,audience:hasVideo&&!targetCommunity?audience:null,...publishOptions}}) : forum
         ? await api.createForum({ title: title.trim(), description: value, media_ids: mediaIds, anonymous })
-        : await api.createPost(value, repostOfId, mediaIds, targetCommunity, hasVideo && !targetCommunity ? audience : null, title.trim(), {
-          poll: pollEnabled?{multiple:pollMultiple,question:pollQuestion.trim(),options:cleanOptions}:null,
-          as_community: Boolean(selectedGroup),
-          comments_members_only: Boolean(targetCommunity && commentsMembers),
-          reposts_members_only: Boolean(targetCommunity && repostsMembers),
-        });
+        : await api.createPost(value, repostOfId, mediaIds, targetCommunity, hasVideo && !targetCommunity ? audience : null, title.trim(), publishOptions);
       uploads.clear();
       clip.clear();
       setText("");
       setTitle("");
       setPollMultiple(false);setPollEnabled(false);setPollQuestion("");setPollOptions(["",""]);
-      onCreated(post);
+      if(schedule){toast("Запись запланирована");setSchedule(false);setPublishAt("");}else onCreated(post);
     } catch (err) {
       setSendError(err.message);
     } finally {
@@ -189,6 +195,8 @@ export default function Composer({ onCreated, communityId = null, placeholder, a
           <label><input type="checkbox" checked={commentsMembers} onChange={(e) => setCommentsMembers(e.target.checked)} /> Комментарии только для участников</label>
           <label><input type="checkbox" checked={repostsMembers} onChange={(e) => setRepostsMembers(e.target.checked)} /> Репосты только для участников</label>
         </div>}
+        {communityAdmin && <label className="row-gap"><input type="checkbox" checked={asGroup} onChange={e=>setAsGroup(e.target.checked)}/> От имени сообщества</label>}
+        {!forum && !repostOfId && (!communityId || communityAdmin) && <div className="composer-schedule"><label className="row-gap"><input type="checkbox" checked={schedule} onChange={e=>setSchedule(e.target.checked)}/> Отложить публикацию</label>{schedule&&<label className="field">Дата и время на этом устройстве<input className="input" type="datetime-local" required value={publishAt} onChange={e=>setPublishAt(e.target.value)}/></label>}{!targetCommunity&&<Link to="/scheduled-posts">Мои отложенные записи</Link>}</div>}
         {error && <div className="alert alert-error">{error}</div>}
 
         <div className="composer-foot">
@@ -240,7 +248,7 @@ export default function Composer({ onCreated, communityId = null, placeholder, a
             </span>
           </div>
           <button className="btn btn-primary" disabled={!canSend}>
-            {sending ? "Публикуем…" : uploads.uploading ? "Загружаем фото…" : clip.busy ? "Готовим видео…" : "Опубликовать"}
+            {sending ? "Публикуем…" : uploads.uploading ? "Загружаем фото…" : clip.busy ? "Готовим видео…" : schedule ? "Запланировать" : "Опубликовать"}
           </button>
         </div>
       </div>

@@ -195,6 +195,7 @@ function AccountMenu({ me, isModerator, reports, onLogout }) {
           <Link to="/stories/archive" role="menuitem">
             <ArchiveIcon size={19} /> Архив историй
           </Link>
+          <Link to="/scheduled-posts" role="menuitem"><ArchiveIcon size={19}/> Отложенные записи</Link>
           <Link to="/achievements" role="menuitem"><SparkIcon size={19}/> Достижения</Link>
           <Link to="/settings" role="menuitem">
             <SettingsIcon size={19} /> Настройки

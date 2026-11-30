@@ -4637,3 +4637,21 @@ html.scroll-locked body { overflow: hidden !important; overscroll-behavior: none
 .sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
 .achievement-privacy{display:grid;gap:8px;margin:12px 0 18px;font-size:.85rem;max-width:440px}.game-reward-collection{margin:12px 0;padding:12px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text)}.game-reward-collection>summary{cursor:pointer;font-weight:700;font-size:.9rem}.game-reward-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px;margin-top:12px}.game-reward-item{border:1px solid var(--border);border-radius:10px;padding:12px;min-width:0}.game-reward-item.equipped{border-color:var(--primary);background:var(--primary-softer)}.game-reward-item h4{margin:6px 0;font-size:1rem;overflow-wrap:anywhere}.game-reward-item p{line-height:1.5}.game-reward-item>.btn{margin:3px 5px 3px 0;white-space:normal}.game-earned-title{font-size:.7rem;font-weight:600;color:var(--text-muted)}
 .admin-test-control h3{margin:6px 0 10px}.admin-test-control p{line-height:1.55}.admin-test-banner{position:relative;z-index:45;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px max(12px,env(safe-area-inset-right)) 10px max(12px,env(safe-area-inset-left));background:light-dark(#fff0c7,#473114);color:light-dark(#583b07,#ffedbb);border-bottom:2px solid #d6a346}.admin-test-banner>div{display:grid;gap:3px;min-width:0}.admin-test-banner b{font-size:.9rem}.admin-test-banner span{font-size:.75rem;line-height:1.4}.admin-test-banner .btn{flex:none;max-width:140px;white-space:normal;background:light-dark(#ffe1a1,#6b4919);color:inherit}.admin-test-control .btn{white-space:normal}@media(max-width:380px){.admin-test-banner{align-items:flex-start}.admin-test-banner .btn{max-width:100px;padding:8px;font-size:.75rem}}
+/* Community identity remains independent of each visitor's palette. */
+.community-space {overflow:hidden;background-size:cover;background-position:center;}
+.community-space.space-ocean {background:radial-gradient(ellipse at top right,#12658a,transparent 75%),#09283c;color:#e4f9ff;}
+.community-space.space-garden {background:radial-gradient(ellipse at top right,#397d45,transparent 75%),#102f28;color:#eeffe9;}
+.community-space.space-sunset {background:radial-gradient(ellipse at top right,#bd5b3f,transparent 75%),#47243f;color:#fff3e5;}
+.community-space.space-night {background:radial-gradient(ellipse at top right,#4b4292,transparent 75%),#12172e;color:#f0eaff;}
+.community-space.space-rose {background:radial-gradient(ellipse at top right,#9a3b71,transparent 75%),#3a1835;color:#fff0f7;}
+.community-space:not(.space-default) .muted {color:inherit;opacity:.8;}
+.community-tabs {display:flex;overflow-x:auto;gap:4px;}
+.community-tabs .tab {white-space:nowrap;flex:1 0 auto;font-size:.9rem;}
+.composer-schedule {display:grid;gap:10px;margin-block:12px;}
+.composer-schedule input[type=datetime-local],.scheduled-posts input {max-width:100%;min-width:0;}
+.scheduled-item {border-top:1px solid var(--border);padding-block:18px;overflow-wrap:anywhere;}
+.pre-wrap {white-space:pre-wrap;overflow-wrap:anywhere;}
+.space-metrics {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
+.space-metrics>div {display:grid;gap:4px;padding:14px;background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow-wrap:anywhere;}
+.space-metrics b {font-size:1.8rem;}
+@media(min-width:700px){.space-metrics{grid-template-columns:repeat(4,minmax(0,1fr));}}

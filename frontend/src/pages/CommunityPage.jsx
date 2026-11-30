@@ -15,13 +15,15 @@ import PostList from "../components/PostList.jsx";
 import { useReport } from "../components/Report.jsx";
 import { useToast } from "../components/Toast.jsx";
 import { usePostList } from "../hooks/usePostList.js";
+import CommunityDevelopment from "../components/CommunityDevelopment.jsx";
+import ScheduledPosts from "../components/ScheduledPosts.jsx";
 import { KindBadge, membersText } from "./CommunitiesPage.jsx";
 import UserName from "../components/UserName.jsx";
 
 const ROLE_LABELS = { owner: "владелец", admin: "администратор" };
 
 function EditCommunityForm({ community, onSaved, onCancel }) {
-  const [form, setForm] = useState({ name: community.name, description: community.description });
+  const [form, setForm] = useState({ name: community.name, description: community.description, theme:community.theme||"default", rules:community.rules||"" });
   const [error, setError] = useState(null);
   const [saving, setSaving] = useState(false);
   const set = (field) => (e) => setForm({ ...form, [field]: e.target.value });
@@ -34,6 +36,7 @@ function EditCommunityForm({ community, onSaved, onCancel }) {
         await api.updateCommunity(community.slug, {
           name: form.name.trim(),
           description: form.description.trim(),
+          theme:form.theme, rules:form.rules.trim(),
         })
       );
     } catch (err) {
@@ -52,6 +55,8 @@ function EditCommunityForm({ community, onSaved, onCancel }) {
         <span className="field-label">Описание</span>
         <textarea className="textarea" rows={3} maxLength={1000} value={form.description} onChange={set("description")} />
       </label>
+      <label className="field"><span className="field-label">Оформление пространства</span><select className="input" value={form.theme} onChange={set("theme")}>{[["default","Как в соцсети"],["ocean","Океан"],["garden","Сад"],["sunset","Закат"],["night","Ночное небо"],["rose","Розовый сад"]].map(([id,name])=><option key={id} value={id}>{name}</option>)}</select></label>
+      <label className="field"><span className="field-label">Правила сообщества</span><textarea className="textarea" maxLength={4000} rows={5} value={form.rules} onChange={set("rules")}/></label>
       {error && <div className="alert alert-error">{error}</div>}
       <div className="row-gap">
         <button className="btn btn-primary" disabled={saving}>
@@ -112,7 +117,7 @@ function MembersTab({ community, onChanged }) {
     : <div className="spinner" />;
 
   return (
-    <section className="card">
+    <section className={`card community-space space-${community.theme||"default"}`}>
       <ul className="member-list">
         {members.map(({ user, role }) => {
           const isMe = user.id === me.id;
@@ -303,7 +308,7 @@ export default function CommunityPage() {
 
   return (
     <>
-      <section className="card">
+      <section className={`card community-space space-${community.theme||"default"}`}>
         <div className={`profile-cover ${community.cover_url ? "has-img" : ""}`}>
           {community.cover_url && <CoverImage src={community.cover_url} debug={isAdmin} />}
           {isAdmin && editing && <CoverEditor hasCover={!!community.cover_url} onChanged={setCommunity}
@@ -383,13 +388,13 @@ export default function CommunityPage() {
         </div>
       </section>
 
-      <div className="tabs card" role="tablist">
-        <button className={`tab ${tab === "posts" ? "active" : ""}`} onClick={() => setTab("posts")}>
-          {community.kind === "forum" ? "Темы" : "Записи"}
-        </button>
-        <button className={`tab ${tab === "members" ? "active" : ""}`} onClick={() => setTab("members")}>
-          {isChannel ? "Подписчики" : "Участники"}
-        </button>
+      <div className="tabs card community-tabs" role="tablist" aria-label="Разделы сообщества">
+        {[
+          ["posts", community.kind === "forum" ? "Темы" : "Записи"],
+          ["about", "О пространстве"],
+          ["members", isChannel ? "Подписчики" : "Участники"],
+          ...(isAdmin ? [["scheduled", "Отложенные"], ["development", "Развитие"]] : []),
+        ].map(([key,label]) => <button key={key} role="tab" aria-selected={tab===key} className={`tab ${tab===key?"active":""}`} onClick={()=>setTab(key)}>{label}</button>)}
       </div>
 
       {showSettings && (
@@ -400,12 +405,13 @@ export default function CommunityPage() {
         />
       )}
 
-      {tab === "members" ? (
+      {tab === "development"&&isAdmin ? <CommunityDevelopment slug={community.slug}/> : tab === "about" ? <section className={`card card-pad community-space space-${community.theme||"default"}`}><h2>О пространстве</h2><p className="pre-wrap">{community.description||"Описание пока не добавлено."}</p><h3>Правила</h3><p className="pre-wrap">{community.rules||"Правила пока не добавлены."}</p><p className="muted">{community.members_count} участников · @{community.slug}</p>{isAdmin&&<button className="btn btn-soft" onClick={()=>{setTab("posts");setEditing(true);}}>Изменить оформление и правила</button>}</section> : tab==="scheduled"&&isAdmin ? <ScheduledPosts communityId={community.id}/> : tab === "members" ? (
         <MembersTab key={community.id} community={community} onChanged={setCommunity} />
       ) : (
         <>
           {community.can_post && (
             <Composer
+              communityAdmin={isAdmin}
               communityId={community.id}
               avatarUser={isChannel ? asUser : undefined}
               placeholder={community.kind === "forum" ? "Начать обсуждение…" : isChannel ? "Новая публикация в канале" : "Написать в группу…"}

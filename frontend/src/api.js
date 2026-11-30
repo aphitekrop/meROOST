@@ -277,6 +277,11 @@ export const api = {
   follow: (username) => request(`/users/${u(username)}/follow`, { method: "POST" }),
   unfollow: (username) => request(`/users/${u(username)}/follow`, { method: "DELETE" }),
 
+  communityDevelopment: slug => request(`/communities/${slug}/development`),
+  scheduledPosts: community_id => request("/scheduled-posts", {params:{community_id}}),
+  schedulePost: body => request("/scheduled-posts",{method:"POST",body}),
+  updateScheduledPost: (id,body) => request(`/scheduled-posts/${id}`,{method:"PATCH",body}),
+  cancelScheduledPost: id => request(`/scheduled-posts/${id}`,{method:"DELETE"}),
   // Лента и посты
   feed: (startFrom, count = 20) => request("/feed", { params: { start_from: startFrom, count } }),
   createPost: (text, repostOfId = null, mediaIds = [], communityId = null, audience = null, title = "", options = {}) =>

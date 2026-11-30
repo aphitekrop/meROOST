@@ -1,5 +1,5 @@
 // Only these markers are interpreted. HTML stays ordinary React text.
-export const LINK_PATTERN = /\[(@[a-zA-Z0-9_]{3,32})\]\([^)\n]*\)|\[([^\]\n]{1,200})\]\((https?:\/\/[^)\s]+)\)|https?:\/\/\S+|\/stickers\/\d+|(?<![\p{L}\p{N}_@./])@[a-zA-Z0-9_]{3,32}(?![\p{L}\p{N}_@])|(?<![\p{L}\p{N}_/#@])#[\p{L}\p{N}_]{1,64}(?![\p{L}\p{N}_])/gu;
+export const LINK_PATTERN = /\[(@(?:c\/)?[a-zA-Z0-9_]{3,32})\]\([^)\n]*\)|\[([^\]\n]{1,200})\]\((https?:\/\/[^)\s]+)\)|https?:\/\/\S+|\/stickers\/\d+|(?<![\p{L}\p{N}_@./])@(?:c\/)?[a-zA-Z0-9_]{3,32}(?![\p{L}\p{N}_@])|(?<![\p{L}\p{N}_/#@])#[\p{L}\p{N}_]{1,64}(?![\p{L}\p{N}_])/gu;
 
 const tags = { "*": "em", "**": "strong", "__": "u", "~~": "del" };
 

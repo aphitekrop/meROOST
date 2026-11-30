@@ -476,7 +476,26 @@ class Forum(Base):
     media: Mapped[list[Media]] = relationship(secondary=forum_media, order_by=forum_media.c.position, viewonly=True)
 
 
+class ScheduledPost(Base):
+    __tablename__ = "scheduled_posts"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    author_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    community_id: Mapped[int | None] = mapped_column(ForeignKey("communities.id", ondelete="CASCADE"), nullable=True)
+    publish_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+    payload: Mapped[dict] = mapped_column(JSON)
+    error: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+scheduled_media = Table(
+    "scheduled_media", Base.metadata,
+    Column("schedule_id", ForeignKey("scheduled_posts.id", ondelete="CASCADE"), primary_key=True),
+    Column("media_id", ForeignKey("media.id", ondelete="CASCADE"), primary_key=True, unique=True),
+)
+
+
 class Community(Base):
+    theme: Mapped[str] = mapped_column(String(16), default="default", server_default="default")
+    rules: Mapped[str] = mapped_column(String(4000), default="", server_default="")
     """Сообщество. kind="group" — писать на стене могут все участники,
     kind="channel" — только администраторы (как канал в Telegram)."""
 

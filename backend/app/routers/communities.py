@@ -332,3 +332,20 @@ async def delete_community(slug: str, me: CurrentUser, db: DB):
     await db.commit()
     await run_in_threadpool(storage.delete_by_url, old_avatar)
     await run_in_threadpool(storage.delete_by_url, old_cover)
+
+
+@router.get("/{slug}/development")
+async def development(slug: str, me: CurrentUser, db: DB):
+    """Community overview for its management team."""
+    from datetime import datetime, timedelta, timezone
+    community = await get_community_or_404(db, slug)
+    await require_admin(db, community, me.id)
+    since = datetime.now(timezone.utc) - timedelta(days=7)
+    totals = (await db.execute(select(func.count(Post.id), func.coalesce(func.sum(Post.likes_count), 0),
+        func.coalesce(func.sum(Post.comments_count), 0)).where(Post.community_id == community.id))).one()
+    new_members = await db.scalar(select(func.count()).select_from(CommunityMember).where(
+        CommunityMember.community_id == community.id, CommunityMember.joined_at >= since))
+    weekly_posts = await db.scalar(select(func.count()).select_from(Post).where(
+        Post.community_id == community.id, Post.created_at >= since))
+    return dict(members=community.members_count, posts=totals[0], likes=totals[1], comments=totals[2],
+                joined_last_7_days=new_members, posts_last_7_days=weekly_posts)

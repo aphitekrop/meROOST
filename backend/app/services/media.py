@@ -3,7 +3,7 @@ from fastapi import HTTPException, status
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models import Media, Story, forum_media, message_media, post_media
+from app.models import scheduled_media, Media, Story, forum_media, message_media, post_media
 
 
 KIND_NAMES = {"video": "Видео", "voice": "Голосовое", "circle": "Видеосообщение"}
@@ -44,7 +44,7 @@ async def claim_media(
 
     if await db.scalar(select(func.count()).select_from(Story).where(Story.media_id.in_(media_ids))):
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "Фото уже где-то прикреплено")
-    for link_table in (post_media, message_media, forum_media):
+    for link_table in (post_media, message_media, forum_media, scheduled_media):
         used = await db.scalar(
             select(func.count())
             .select_from(link_table)

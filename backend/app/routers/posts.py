@@ -94,9 +94,17 @@ async def search_posts(
     dependencies=[per_user("post")],
 )
 async def create_post(data: PostCreate, me: CurrentUser, db: DB):
+    return await publish_post(data, me, db)
+
+
+async def publish_post(data, me, db, *, scheduled_id=None):
     """Новая запись. Фото сначала загружают через POST /media, затем передают их id в media_ids.
     community_id — опубликовать на стене сообщества (в канале — только администраторам)."""
     await spam.check_content(db, me, "post", data.text)
+    if scheduled_id is not None:
+        from app.models import ScheduledPost, scheduled_media
+        await db.execute(delete(scheduled_media).where(scheduled_media.c.schedule_id == scheduled_id))
+        await db.execute(delete(ScheduledPost).where(ScheduledPost.id == scheduled_id))
     community = None
     if data.community_id is not None:
         community = await db.get(Community, data.community_id)

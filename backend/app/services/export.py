@@ -27,6 +27,7 @@ from app.models import (
     GameResult,
     GameLoadout,
     AdminTestSession,
+    ScheduledPost,
     GameAchievementGrant,
     ContestEntry,
     ContestResult,
@@ -331,6 +332,8 @@ async def build_export(db: AsyncSession, user: User, scope: str) -> dict:
             if (result := await db.get(ContestResult, user.id))
             else None,
         },
+        "scheduled_posts": [dict(id=s.id, community_id=s.community_id, publish_at=_iso(s.publish_at),
+            post=s.payload, error=s.error) for s in await db.scalars(select(ScheduledPost).where(ScheduledPost.author_id == user.id))],
         "admin_test_sessions": [
             dict(
                 created_at=_iso(s.created_at),

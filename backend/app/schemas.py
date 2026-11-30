@@ -542,12 +542,16 @@ class CommunityCreate(BaseModel):
 
 
 class CommunityUpdate(BaseModel):
+    theme: Literal["default", "ocean", "garden", "sunset", "night", "rose"] | None = None
+    rules: str | None = Field(default=None, max_length=4000)
     name: CommunityName | None = None
     description: str | None = Field(default=None, max_length=1000)
     comments_policy: Literal["everyone", "members", "nobody"] | None = None
 
 
 class CommunityOut(CommunityBrief):
+    theme: str = "default"
+    rules: str = ""
     cover_url: str | None = None
     description: str
     members_count: int

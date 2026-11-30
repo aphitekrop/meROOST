@@ -12,6 +12,7 @@ import { ToastProvider } from "./components/Toast.jsx";
 import CommunitiesPage from "./pages/CommunitiesPage.jsx";
 import CommunityPage from "./pages/CommunityPage.jsx";
 import { lazy, Suspense } from "react";
+import ScheduledPosts from "./components/ScheduledPosts.jsx";
 const GamesPage = lazy(() => import("./pages/GamesPage.jsx"));
 import FeedPage from "./pages/FeedPage.jsx";
 import FriendsPage from "./pages/FriendsPage.jsx";
@@ -102,6 +103,7 @@ export default function App() {
           <Route path="communities" element={<CommunitiesPage />} />
           <Route path="c/:slug" element={<CommunityPage />} />
           <Route path="achievements" element={<AchievementsPage />} />
+          <Route path="scheduled-posts" element={<ScheduledPosts />} />
           <Route path="settings/:section?/:appearanceTab?" element={<SettingsPage />} />
           <Route path="stickers/new" element={<CreateStickerPack />} />
           <Route path="stickers/:id" element={<StickerPackPage />} />

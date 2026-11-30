@@ -26,7 +26,7 @@ export function MentionText({ text, stickerLinks = false, allowed }) {
         const label = match[1] || token;
         const username = label.slice(1).toLowerCase();
         parts.push(allowed && !allowed.includes(username) ? label :
-          <Link key={`${key}-${match.index}`} to={`/u/${username}`}>{label}</Link>);
+          <Link key={`${key}-${match.index}`} to={username.startsWith("c/") ? `/${username}` : `/u/${username}`}>{label}</Link>);
         continue;
       }
       if (token.startsWith("/stickers/") && !stickerLinks) {
@@ -78,7 +78,7 @@ export default function MentionField({
   function scan(el) {
     const cursor = el.selectionStart;
     if (cursor !== el.selectionEnd) return setTrigger(null);
-    const match = el.value.slice(0, cursor).match(/(?<![\p{L}\p{N}_@./])@([a-zA-Z0-9_]{0,32})$/u);
+    const match = el.value.slice(0, cursor).match(/(?<![\p{L}\p{N}_@./])@((?:c\/)?[a-zA-Z0-9_]{0,32})$/u);
     setTrigger(match ? { query: match[1].toLowerCase(), start: match.index, end: cursor } : null);
   }
 
@@ -86,7 +86,8 @@ export default function MentionField({
     if (query === undefined) return undefined;
     let active = true;
     const timer = setTimeout(() => {
-      api.mentionFriends(query).then((users) => {
+      Promise.all([query.startsWith("c/") ? Promise.resolve([]) : api.mentionFriends(query), api.communities(query.replace(/^c\//,""))]).then(([users, groups]) => {
+        users = [...users, ...groups.slice(0, 6).map(c => ({...c,id:`community-${c.id}`,username:`c/${c.slug}`,display_name:c.name}))];
         if (active) { setResult({ query, items: users }); setIndex(0); }
       }).catch(() => { if (active) setResult({ query, items: [] }); });
     }, query ? 150 : 0);

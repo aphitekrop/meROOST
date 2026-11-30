@@ -3,11 +3,11 @@ import re
 from fastapi import HTTPException
 from sqlalchemy import select
 
-from app.models import User
+from app.models import Community, User
 from app.services import notifications
 from app.services.privacy import ensure_post_visible, relations
 
-MENTION = re.compile(r"https?://\S+|(?<![\w@./])@([a-zA-Z0-9_]{3,32})(?![\w@])")
+MENTION = re.compile(r"https?://\S+|(?<![\w@./])@((?:c/)?[a-zA-Z0-9_]{3,32})(?![\w@])")
 MAX_MENTIONS = 15
 
 
@@ -29,6 +29,7 @@ async def allowed_mentions(db, entries):
     if not names:
         return {}
     users = {user.username: user for user in await db.scalars(select(User).where(User.username.in_(names)))}
+    community_names = {"c/" + c.slug for c in await db.scalars(select(Community).where(Community.slug.in_([n[2:] for n in names if n.startswith("c/")])))}
     by_author = {}
     for _, author, handles in requests:
         if handles:
@@ -36,8 +37,8 @@ async def allowed_mentions(db, entries):
             entry[1].update(users[handle].id for handle in handles if handle in users)
     rules = {author_id: await relations(db, author, targets) for author_id, (author, targets) in by_author.items()}
     return {
-        item_id: sorted(handle for handle in handles if handle in users
-                        and allows_mention(users[handle], rules[author.id][users[handle].id]))
+        item_id: sorted(handle for handle in handles if handle in community_names or (handle in users
+                        and allows_mention(users[handle], rules[author.id][users[handle].id])))
         for item_id, author, handles in requests
     }
 

@@ -1,4 +1,4 @@
-import {AdminTestModeControl} from "../components/AdminTestMode.jsx";
+
 import ProfileTimezonePicker from "../components/ProfileTimezonePicker.jsx";
 import InviteCopyButton from "../components/InviteCopyButton.jsx";
 import { isAndroidApp } from "../native.js";
@@ -159,7 +159,7 @@ function AccountSection() {
   const toast = useToast();
   return (
     <>
-      <AdminTestModeControl/>
+
       <ProfileTimezonePicker />
       <Section title="Язык интерфейса">
         <div className="language-demo" aria-label="Выбор языка (в разработке)">
