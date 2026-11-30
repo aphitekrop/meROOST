@@ -161,7 +161,8 @@ async def upload_voice(file: UploadFile, me: CurrentUser, db: DB):
 async def get_media(media_id: int, me: MessengerUser, db: DB):
     """Своё фото или видео — например, проверить, обработалось ли видео."""
     media = await db.get(Media, media_id)
-    if media is None or (media.owner_id != me.id and not await _can_restore(db, media, me)):
+    community_story = await db.scalar(select(Story).where(Story.media_id == media_id, Story.community_id.is_not(None)))
+    if media is None or (community_story is not None and not await _can_restore(db,media,me)) or (media.owner_id != me.id and not await _can_restore(db, media, me)):
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Не найдено")
     return media
 
@@ -171,7 +172,8 @@ async def _can_restore(db, media: Media, me) -> bool:
     история — только её автор; видео из чата — участники этого чата."""
     story = await db.scalar(select(Story).where(Story.media_id == media.id))
     if story is not None:
-        return story.author_id == me.id
+        from app.services.stories import can_manage
+        return await can_manage(db, story, me)
     conversation_id = await db.scalar(
         select(Message.conversation_id)
         .join(message_media, message_media.c.message_id == Message.id)

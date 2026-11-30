@@ -916,12 +916,19 @@ class PushUnsubscribeIn(BaseModel):
 # ---------- Истории ----------
 
 class StoryCreate(BaseModel):
+    community_id: int | None = Field(default=None, gt=0)
     media_id: int
     caption: str = Field(default="", max_length=300)
     audience: Literal["followers", "friends", "close"] = "followers"
 
 
 class StoryOut(BaseModel):
+    community_id: int | None = None
+    can_manage: bool = False
+    can_interact: bool = True
+    likes_count: int = 0
+    liked_by_me: bool = False
+    comments_count: int = 0
     id: int
     media: MediaOut
     caption: str
@@ -933,6 +940,7 @@ class StoryOut(BaseModel):
 
 
 class StoryArchivePage(BaseModel):
+    community: CommunityBrief | None = None
     items: list[StoryOut]
     next_from: int | None = None
 
@@ -940,12 +948,32 @@ class StoryArchivePage(BaseModel):
 class StoryGroup(BaseModel):
     """Истории одного человека — один кружок в ленте историй."""
 
-    author: UserPublic
+    author: UserPublic | None = None
+    community: CommunityBrief | None = None
+    can_manage: bool = False
     stories: list[StoryOut]
     all_seen: bool
 
 
+class StoryCommentCreate(BaseModel):
+    text: str = Field(min_length=1, max_length=1000)
+
+
+class StoryCommentOut(BaseModel):
+    id: int
+    author: UserPublic
+    text: str
+    created_at: datetime
+    can_delete: bool = False
+
+
+class StoryCommentPage(BaseModel):
+    items: list[StoryCommentOut]
+    next_before: int | None = None
+
+
 class StoryViewer(BaseModel):
+    liked: bool = False
     user: UserPublic
     viewed_at: datetime
 

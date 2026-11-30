@@ -16,6 +16,7 @@ import { useReport } from "../components/Report.jsx";
 import { useToast } from "../components/Toast.jsx";
 import { usePostList } from "../hooks/usePostList.js";
 import CommunityDevelopment from "../components/CommunityDevelopment.jsx";
+import StoriesBar from "../components/stories/StoriesBar.jsx";
 import ScheduledPosts from "../components/ScheduledPosts.jsx";
 import { KindBadge, membersText } from "./CommunitiesPage.jsx";
 import UserName from "../components/UserName.jsx";
@@ -388,6 +389,7 @@ export default function CommunityPage() {
         </div>
       </section>
 
+      {community.my_role&&<StoriesBar key={community.id} community={community}/>}
       <div className="tabs card community-tabs" role="tablist" aria-label="Разделы сообщества">
         {[
           ["posts", community.kind === "forum" ? "Темы" : "Записи"],

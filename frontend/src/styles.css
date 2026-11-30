@@ -4670,3 +4670,27 @@ html.scroll-locked body { overflow: hidden !important; overscroll-behavior: none
 .btn{max-width:100%;word-break:normal;hyphens:none}
 .page-head h2,.profile-name h1,.game-tile h2{overflow-wrap:anywhere}
 .collection-tabs[data-tools]{grid-template-columns:repeat(auto-fit,minmax(min(100%,max(140px,7.5rem)),1fr))}
+.story-community-controls{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;min-width:0}
+.story-overlay{inset:auto 0 auto;top:var(--vvt,0px);height:var(--vvh,100dvh);box-sizing:border-box}
+.story-overlay .story-stage{max-height:100%;min-height:0}
+.story-stage>.story-caption{bottom:calc(var(--story-foot-height,60px) + 12px);max-height:30%;overflow:auto}
+.story-social-foot{flex-wrap:wrap;gap:5px;padding:20px 10px max(10px,env(safe-area-inset-bottom));z-index:3}
+.story-social-foot .story-social-action{display:inline-flex;align-items:center;gap:6px;width:auto;min-width:34px;min-height:36px;padding:6px 9px;border-radius:20px;font-size:.8rem}
+.story-social-action.is-liked{color:#ff709f;background:#ee3b7438}
+.story-social-action.is-liked svg{fill:currentColor}
+.story-social-foot .story-foot-tools{margin-left:auto;display:flex;gap:4px}
+.story-social-foot .story-foot-tools a,.story-social-foot .story-foot-tools button{width:30px;height:34px;display:grid;place-items:center}
+.story-social-foot .story-views{padding:4px 7px;gap:4px;font-size:.8rem;min-width:0}
+.story-archived-label{font-size:.65rem;opacity:.85}
+.story-social-error{flex:1 1 100%;font-size:.7rem;color:#ffd5d5}
+.story-comments-sheet{position:absolute;inset:auto 0 0;max-height:80%;width:100%;display:flex;flex-direction:column;border-radius:18px 18px 0 0;background:var(--surface);color:var(--text);z-index:8;box-shadow:0 -12px 35px #0005;overflow:hidden;min-height:0;box-sizing:border-box;touch-action:pan-y;user-select:text;-webkit-user-select:text}
+.story-comments-sheet>header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 14px 6px;flex:none;overflow-wrap:anywhere}
+.story-comments-sheet>header button,.story-comment>button{background:none;border:0;color:var(--text);cursor:pointer;padding:6px;flex:none}
+.story-comments-hint{font-size:.7rem;line-height:1.35;padding:0 14px 8px;margin:0;flex:none;color:var(--text-muted)}
+.story-comments-sheet>.error{font-size:.75rem;padding:0 14px}
+.story-comments-list{overflow:auto;min-height:0;padding:4px 14px 12px;overscroll-behavior:contain;touch-action:pan-y}
+.story-comment{display:flex;gap:8px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--border);min-width:0}
+.story-comment>a{flex:none}.story-comment>div{min-width:0;flex:1}.story-comment b{font-size:.8rem;overflow-wrap:anywhere}.story-comment p{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.8rem;line-height:1.4;margin:5px 0}.story-comment small{font-size:.65rem}
+.story-comment-form{display:flex;gap:8px;align-items:end;padding:10px 12px max(10px,env(safe-area-inset-bottom));border-top:1px solid var(--border);flex:none;min-width:0}.story-comment-form textarea{min-width:0;flex:1;font-size:16px;max-height:100px;resize:none;min-height:44px}.story-comment-form .btn{flex:none;font-size:.75rem;padding-inline:10px;white-space:normal}
+.story-tile-meta{flex-wrap:wrap;gap:5px;max-width:100%;font-size:.7rem}
+.story-viewer-liked{display:inline-flex;align-items:center;margin-left:6px;color:#ef5a91;vertical-align:middle}.story-viewer-liked svg{fill:currentColor}

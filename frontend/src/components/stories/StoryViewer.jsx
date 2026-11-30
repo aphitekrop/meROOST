@@ -7,8 +7,10 @@ import { useAuth } from "../../auth.jsx";
 import { mediaUrl } from "../../config.js";
 import { timeAgo } from "../../utils.js";
 import Avatar from "../Avatar.jsx";
-import { CloseIcon, DownloadIcon, EyeIcon, LockIcon, MuteIcon, PauseIcon, PlayIcon, TrashIcon, VolumeIcon } from "../Icons.jsx";
+import { CloseIcon, DownloadIcon, EyeIcon, HeartIcon, LockIcon, MuteIcon, PauseIcon, PlayIcon, TrashIcon, VolumeIcon } from "../Icons.jsx";
 import { useToast } from "../Toast.jsx";
+import StorySocial from "./StorySocial.jsx";
+import {storyIdentity,storyHref} from "./storyIdentity.js";
 import UserName from "../UserName.jsx";
 
 const PHOTO_MS = 5000;
@@ -36,10 +38,12 @@ export default function StoryViewer({ groups, startGroup, onClose, onSeen, onDel
 
   const group = groups[gi];
   const story = group?.stories[si];
-  const own = group?.author.id === me.id;
+  const identity=group?storyIdentity(group):null;
+  const own = story?.can_manage ?? (!group?.community && group?.author?.id === me.id);
+  const [commentsOpen,setCommentsOpen]=useState(false);
   const [failedStory, setFailedStory] = useState(null);
   const isVideo = story?.media.kind === "video";
-  const holding = paused || viewers !== null;
+  const holding = paused || viewers !== null || commentsOpen;
 
   const next = useCallback(() => {
     setProgress(0);
@@ -81,7 +85,7 @@ export default function StoryViewer({ groups, startGroup, onClose, onSeen, onDel
 
   // Таймер для фото
   useEffect(() => {
-    if (!story || isVideo || holding || !loaded) return;
+    if (!story || story.can_interact===false || isVideo || holding || !loaded) return;
     let start = performance.now() - progress * PHOTO_MS;
     let frame;
     const tick = (t) => {
@@ -117,6 +121,8 @@ export default function StoryViewer({ groups, startGroup, onClose, onSeen, onDel
   // Клавиатура
   useEffect(() => {
     const onKey = (e) => {
+      if(commentsOpen){if(e.key==="Escape")setCommentsOpen(false);return;}
+      if(e.target.closest?.("textarea,input"))return;
       if (e.key === "Escape") return viewers !== null ? setViewers(null) : onClose();
       if (viewers !== null) return;
       if (e.key === "ArrowRight") next();
@@ -133,12 +139,12 @@ export default function StoryViewer({ groups, startGroup, onClose, onSeen, onDel
       document.removeEventListener("keydown", onKey);
       document.body.style.overflow = overflow;
     };
-  }, [next, prev, onClose, viewers]);
+  }, [next, prev, onClose, viewers, commentsOpen]);
 
   if (!story) return null;
 
   function onPointerDown(e) {
-    if (e.target.closest("button, a")) return;
+    if (e.target.closest("button, a, input, textarea, form, [data-story-interactions]")) return;
     startY.current = e.clientY;
     press.current = { at: Date.now(), x: e.clientX, timer: setTimeout(() => setPaused(true), HOLD_MS) };
   }
@@ -157,6 +163,7 @@ export default function StoryViewer({ groups, startGroup, onClose, onSeen, onDel
   }
 
   async function showViewers() {
+    setCommentsOpen(false);
     setViewers([]);
     try {
       setViewers(await api.storyViewers(story.id));
@@ -186,7 +193,7 @@ export default function StoryViewer({ groups, startGroup, onClose, onSeen, onDel
   const failed = failedStory === story.id;
 
   return createPortal(
-    <div className="story-overlay" role="dialog" aria-modal="true" aria-label={`История: ${group.author.display_name}`}>
+    <div className="story-overlay" role="dialog" aria-modal="true" aria-label={`История: ${identity.display_name}`}>
       <div
         className="story-stage"
         onPointerDown={onPointerDown}
@@ -229,16 +236,16 @@ export default function StoryViewer({ groups, startGroup, onClose, onSeen, onDel
             ))}
           </div>
           <div className="story-head">
-            <Link to={`/u/${group.author.username}`} className="story-author" onClick={onClose}>
-              <Avatar user={group.author} size={34} />
+            <Link to={storyHref(group)} className="story-author" onClick={onClose}>
+              <Avatar user={identity} size={34} />
               <span>
-                <strong><UserName user={group.author} /></strong>
+                <strong><UserName user={identity} /></strong>
                 <span className="story-time">
                   {timeAgo(story.created_at)}
                   {own && (
                     <>
                       {" · "}
-                      <LockIcon size={10} /> {audienceLabel(story.audience)}
+                      <LockIcon size={10} /> {group.community?"Участники сообщества":audienceLabel(story.audience)}
                     </>
                   )}
                 </span>
@@ -262,8 +269,9 @@ export default function StoryViewer({ groups, startGroup, onClose, onSeen, onDel
 
         {story.caption && <div className="story-caption">{story.caption}</div>}
 
+        <StorySocial key={story.id} story={story} open={commentsOpen} onOpenChange={value=>{if(value)setViewers(null);setCommentsOpen(value);}} onLeave={onClose}>
         {own && (
-          <div className="story-foot">
+          <>
             <button type="button" className="story-views" onClick={showViewers}>
               <EyeIcon size={16} /> {story.views_count ?? 0}
             </button>
@@ -275,8 +283,9 @@ export default function StoryViewer({ groups, startGroup, onClose, onSeen, onDel
                 <TrashIcon size={18} />
               </button>
             </span>
-          </div>
+          </>
         )}
+        </StorySocial>
 
         {viewers !== null && (
           <div className="story-viewers" onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}>
@@ -294,7 +303,7 @@ export default function StoryViewer({ groups, startGroup, onClose, onSeen, onDel
                   <li key={v.user.id}>
                     <Link to={`/u/${v.user.username}`} onClick={onClose}>
                       <Avatar user={v.user} size={32} />
-                      <span>{v.user.display_name}</span>
+                      <span>{v.user.display_name}{v.liked&&<span className="story-viewer-liked" aria-label="Поставил лайк"><HeartIcon size={14}/></span>}</span>
                     </Link>
                     <span className="muted small">{timeAgo(v.viewed_at)}</span>
                   </li>

@@ -748,6 +748,8 @@ class PushSubscription(Base):
 
 
 class Story(Base):
+    community_id: Mapped[int | None] = mapped_column(ForeignKey("communities.id", ondelete="CASCADE"), index=True, default=None)
+    community: Mapped["Community | None"] = relationship()
     """История: фото или видео на 24 часа, только для своих."""
 
     __tablename__ = "stories"
@@ -764,6 +766,23 @@ class Story(Base):
 
     author: Mapped[User] = relationship()
     media: Mapped[Media] = relationship()
+
+
+class StoryLike(Base):
+    __tablename__ = "story_likes"
+    story_id: Mapped[int] = mapped_column(ForeignKey("stories.id", ondelete="CASCADE"), primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class StoryComment(Base):
+    __tablename__ = "story_comments"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    story_id: Mapped[int] = mapped_column(ForeignKey("stories.id", ondelete="CASCADE"), index=True)
+    author_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    text: Mapped[str] = mapped_column(String(1000))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    author: Mapped[User] = relationship()
 
 
 class StoryView(Base):

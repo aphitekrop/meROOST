@@ -327,11 +327,16 @@ export const api = {
   },
 
   // Истории
-  storiesFeed: () => request("/stories/feed"),
-  storiesArchive: (startFrom) => request("/stories/archive", { params: { start_from: startFrom } }),
-  createStory: (mediaId, caption, audience) =>
-    request("/stories", { method: "POST", body: { media_id: mediaId, caption, audience } }),
+  storiesFeed: (community_id) => request("/stories/feed",{params:{community_id}}),
+  storiesArchive: (startFrom, community_id) => request("/stories/archive", { params: { start_from: startFrom, community_id } }),
+  createStory: (mediaId, caption, audience, community_id = null) =>
+    request("/stories", { method: "POST", body: { media_id: mediaId, caption, audience, community_id } }),
   viewStory: (id) => request(`/stories/${id}/view`, { method: "POST" }),
+  story: id => request(`/stories/${id}`),
+  storyLike: (id,on) => request(`/stories/${id}/like`,{method:on?"PUT":"DELETE"}),
+  storyComments:(id,before_id)=>request(`/stories/${id}/comments`,{params:{before_id}}),
+  storyComment:(id,text)=>request(`/stories/${id}/comments`,{method:"POST",body:{text}}),
+  deleteStoryComment:(id,comment)=>request(`/stories/${id}/comments/${comment}`,{method:"DELETE"}),
   storyViewers: (id) => request(`/stories/${id}/viewers`),
   deleteStory: (id) => request(`/stories/${id}`, { method: "DELETE" }),
   uploadAvatar: (file) =>

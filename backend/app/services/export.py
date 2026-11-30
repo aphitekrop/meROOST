@@ -49,6 +49,8 @@ from app.models import (
     Report,
     RoostReminder,
     Story,
+    StoryLike,
+    StoryComment,
     User,
     UserNote,
 )
@@ -485,10 +487,13 @@ async def build_export(db: AsyncSession, user: User, scope: str) -> dict:
             for c in comments
         ],
         "liked_post_ids": list(likes),
+        "story_likes": [dict(story_id=i.story_id,created_at=_iso(i.created_at)) for i in await db.scalars(select(StoryLike).where(StoryLike.user_id==user.id))],
+        "story_comments": [dict(id=i.id,story_id=i.story_id,text=i.text,created_at=_iso(i.created_at)) for i in await db.scalars(select(StoryComment).where(StoryComment.author_id==user.id))],
         "stories": [
             {
                 "id": s.id,
                 "caption": s.caption,
+                "community_id": s.community_id,
                 "audience": s.audience,
                 "created_at": _iso(s.created_at),
             }

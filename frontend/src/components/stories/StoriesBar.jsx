@@ -1,3 +1,5 @@
+import {Link} from "react-router-dom";
+import {storyIdentity,storyKey} from "./storyIdentity.js";
 import { useCallback, useEffect, useState } from "react";
 import { api } from "../../api.js";
 import { useAuth } from "../../auth.jsx";
@@ -12,15 +14,17 @@ const REFRESH_MS = 60_000;
 
 // Кружки историй над лентой: «Ваша история» и истории тех, на кого вы подписаны.
 // Цветное кольцо — есть непросмотренное, серое — всё просмотрено.
-export default function StoriesBar() {
+export default function StoriesBar({community=null}) {
   const { me } = useAuth();
+  const canCreate=!community||["owner","admin"].includes(community.my_role);
+  const creatorIdentity=community?{...community,display_name:community.name}:me;
   const [groups, setGroups] = useState(null);
   const [open, setOpen] = useState(null); // индекс группы в просмотре
   const [creating, setCreating] = useState(false);
 
   const load = useCallback(() => {
-    api.storiesFeed().then(setGroups).catch(() => setGroups((g) => g || []));
-  }, []);
+    api.storiesFeed(community?.id).then(setGroups).catch(() => setGroups((g) => g || []));
+  }, [community?.id]);
 
   useEffect(() => {
     load();
@@ -61,21 +65,21 @@ export default function StoriesBar() {
     );
   }
 
-  const mine = groups[0]?.author.id === me.id ? groups[0] : null;
-  const others = mine ? groups.slice(1) : groups;
-  const offset = mine ? 1 : 0;
+  const mine = canCreate ? groups.find(g=>community?g.community?.id===community.id:!g.community&&g.author?.id===me.id) : null;
+  const others = groups.filter(g=>g!==mine);
 
   return (
     <>
+      {community&&canCreate&&<div className="story-community-controls"><span>Истории сообщества</span><Link className="btn btn-soft btn-sm" to={`/stories/archive?community=${community.id}`}>Архив историй</Link></div>}
       <div className="card stories-bar" role="list" aria-label="Истории">
-        <div className="story-chip" role="listitem">
+        {canCreate&&<div className="story-chip" role="listitem">
           <button
             type="button"
             className={`story-ring ${mine ? "own" : "add"}`}
-            onClick={() => (mine ? setOpen(0) : setCreating(true))}
+            onClick={() => (mine ? setOpen(groups.indexOf(mine)) : setCreating(true))}
             aria-label={mine ? "Смотреть свою историю" : "Добавить историю"}
           >
-            <Avatar user={me} size={56} />
+            <Avatar user={creatorIdentity} size={56} />
           </button>
           <button
             type="button"
@@ -86,26 +90,26 @@ export default function StoriesBar() {
           >
             <PlusIcon size={14} />
           </button>
-          <span className="story-name">Ваша история</span>
-        </div>
+          <span className="story-name">{community?"Истории сообщества":"Ваша история"}</span>
+        </div>}
 
-        {others.map((g, i) => (
-          <div className="story-chip" role="listitem" key={g.author.id}>
+        {others.map((g) => (
+          <div className="story-chip" role="listitem" key={storyKey(g)}>
             <button
               type="button"
               className={`story-ring ${g.all_seen ? "seen" : ""}`}
-              onClick={() => setOpen(i + offset)}
-              aria-label={`История: ${g.author.display_name}${g.all_seen ? "" : " (новое)"}`}
+              onClick={() => setOpen(groups.indexOf(g))}
+              aria-label={`История: ${storyIdentity(g).display_name}${g.all_seen ? "" : " (новое)"}`}
             >
-              <Avatar user={g.author} size={56} />
+              <Avatar user={storyIdentity(g)} size={56} />
             </button>
-            <span className="story-name"><UserName user={g.author} /></span>
+            <span className="story-name"><UserName user={storyIdentity(g)} /></span>
           </div>
         ))}
 
-        {!others.length && (
+        {!others.length && !mine && (
           <div className="stories-empty muted small">
-            Здесь появятся истории тех, на кого вы подписаны. Они исчезают через 24 часа.
+            {community?"Здесь появятся истории сообщества.":"Здесь появятся истории ваших подписок и сообществ. Через 24 часа они перейдут в архив."}
           </div>
         )}
       </div>
@@ -123,7 +127,7 @@ export default function StoriesBar() {
         />
       )}
       {creating && (
-        <StoryCreator
+        <StoryCreator community={community}
           onClose={() => setCreating(false)}
           onCreated={() => {
             setCreating(false);

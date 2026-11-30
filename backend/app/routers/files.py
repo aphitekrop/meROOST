@@ -9,9 +9,9 @@ from starlette.responses import FileResponse
 
 from app.deps import DB, user_from_token
 from app.models import (Community, Conversation, ConversationMember, Media, Message,
-                        Post, Story, User, WallPin, message_media, post_media, utcnow)
+                        Post, Story, User, WallPin, message_media, post_media)
 from app.services import storage
-from app.services.privacy import can_view_profile, ensure_post_visible, relation
+from app.services.privacy import can_view_profile, ensure_post_visible
 
 router = APIRouter()
 
@@ -21,6 +21,10 @@ def missing():
 
 
 async def may_read(db, media, viewer):
+    community_story = await db.scalar(select(Story).where(Story.media_id == media.id, Story.community_id.is_not(None)))
+    if community_story is not None:
+        from app.services.stories import may_view
+        return await may_view(db, community_story, viewer, archived_ok=True)
     if viewer and media.owner_id == viewer.id:
         return True
     if viewer:
@@ -39,12 +43,10 @@ async def may_read(db, media, viewer):
             return True
         except HTTPException:
             pass
-    stories = (await db.scalars(select(Story).where(Story.media_id == media.id,
-        Story.expires_at > utcnow()))).all()
+    stories = (await db.scalars(select(Story).where(Story.media_id == media.id))).all()
     for story in stories:
-        author = await db.get(User, story.author_id)
-        rel = await relation(db, viewer, author)
-        if rel.allows(story.audience):
+        from app.services.stories import may_view
+        if await may_view(db, story, viewer, archived_ok=True):
             return True
     owner = await db.scalar(select(User).join(WallPin, WallPin.user_id == User.id).where(
         WallPin.media_id == media.id))

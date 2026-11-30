@@ -1,3 +1,5 @@
+import {useManagedGroups} from "../../hooks/useManagedGroups.js";
+import {useAuth} from "../../auth.jsx";
 import { useEffect, useRef, useState } from "react";
 import { api } from "../../api.js";
 import { AudienceSelect } from "../../audience.jsx";
@@ -10,8 +12,11 @@ import { useToast } from "../Toast.jsx";
 const MAX_PHOTO_MB = 10;
 
 // Новая история: фото или видео до минуты, подпись и кто увидит.
-export default function StoryCreator({ onClose, onCreated }) {
+export default function StoryCreator({ onClose, onCreated, community = null }) {
   const toast = useToast();
+  const {me}=useAuth(),groups=useManagedGroups();
+  const [publisher,setPublisher]=useState(community?String(community.id):"");
+  const selectedGroup=publisher?groups.find(c=>String(c.id)===publisher)||(community&&String(community.id)===publisher?community:null):null;
   const input = useRef(null);
   const clip = useVideoUpload();
   const [photo, setPhoto] = useState(null); // {preview, status, media}
@@ -59,8 +64,9 @@ export default function StoryCreator({ onClose, onCreated }) {
     setSending(true);
     setError(null);
     try {
-      await api.createStory(mediaId, caption.trim(), audience);
-      toast("История опубликована — она исчезнет через 24 часа");
+      if(publisher&&!selectedGroup)throw new Error("Сообщество больше недоступно. Выберите автора заново.");
+      await api.createStory(mediaId, caption.trim(), audience, selectedGroup?.id||null);
+      toast("История опубликована — через 24 часа перейдёт в архив");
       onCreated();
     } catch (e) {
       setError(e.message);
@@ -73,6 +79,7 @@ export default function StoryCreator({ onClose, onCreated }) {
   return (
     <Modal title="Новая история" onClose={onClose}>
       <div className="story-create">
+        <label className="field"><span className="field-label">От чьего имени</span><select className="input" value={publisher} disabled={sending} onChange={e=>setPublisher(e.target.value)}><option value="">Мой профиль · @{me.username}</option>{[...groups,...(community&&!groups.some(c=>c.id===community.id)?[community]:[])].map(c=><option key={c.id} value={String(c.id)}>{c.kind==="channel"?"Канал":"Группа"} · {c.name}</option>)}</select></label>
         <div
           className={`story-create-preview ${empty ? "is-empty" : ""}`}
           onClick={() => empty && input.current.click()}
@@ -127,10 +134,9 @@ export default function StoryCreator({ onClose, onCreated }) {
           value={caption}
           onChange={(e) => setCaption(e.target.value)}
         />
-        <AudienceSelect value={audience} onChange={setAudience} />
+        {selectedGroup?<p className="muted small">Историю увидят участники и подписчики «{selectedGroup.name}». Архив доступен её администрации.</p>:<AudienceSelect value={audience} onChange={setAudience} />}
         <p className="muted small">
-          История исчезнет через 24 часа. Её видят только выбранные люди, в рекомендации она не попадает. Кто
-          посмотрел — увидите только вы.
+          История показывается 24 часа, затем сохраняется в архиве вместе с лайками и комментариями. Комментарии видны её зрителям; список просмотров — владельцу или администрации сообщества.
         </p>
         {shownError && <div className="alert alert-error">{shownError}</div>}
 

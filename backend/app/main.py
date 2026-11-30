@@ -74,7 +74,7 @@ async def lifespan(_: FastAPI):
 
 
 VERSION = "0.6"
-BUILD_ID = "roost-0.6-hexa3d"
+BUILD_ID = "roost-0.6-social-stories"
 
 app = FastAPI(title="Roost API", version=VERSION, lifespan=lifespan)
 
