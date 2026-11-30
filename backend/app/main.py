@@ -22,6 +22,7 @@ from app.routers import (
     notifications,
     posts,
     scheduled_posts,
+    chess_game,
     push,
     roost,
     settings as settings_router,
@@ -73,7 +74,7 @@ async def lifespan(_: FastAPI):
 
 
 VERSION = "0.6"
-BUILD_ID = "roost-0.6-support"
+BUILD_ID = "roost-0.6-chess"
 
 app = FastAPI(title="Roost API", version=VERSION, lifespan=lifespan)
 
@@ -118,6 +119,7 @@ app.include_router(achievements.router)
 app.include_router(users.router)
 app.include_router(posts.router)
 app.include_router(scheduled_posts.router)
+app.include_router(chess_game.router)
 app.include_router(feed.router)
 app.include_router(media.router)
 app.include_router(messenger.router)

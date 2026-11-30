@@ -25,6 +25,7 @@ from app.models import (
     Notification,
     AchievementGrant,
     GameResult,
+    ChessMatch,
     GameLoadout,
     AdminTestSession,
     ScheduledPost,
@@ -346,6 +347,7 @@ async def build_export(db: AsyncSession, user: User, scope: str) -> dict:
                 )
             ).all()
         ],
+        "chess_matches": [dict(id=g.id,white_id=g.white_id,black_id=g.black_id,status=g.status,moves=g.moves,result=g.result) for g in await db.scalars(select(ChessMatch).where((ChessMatch.white_id==user.id)|(ChessMatch.black_id==user.id)))],
         "game_loadout": (await db.get(GameLoadout, user.id)).choices
         if await db.get(GameLoadout, user.id)
         else {},

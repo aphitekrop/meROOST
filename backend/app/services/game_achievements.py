@@ -13,6 +13,7 @@ GAMES = {
     "water": "Колбы",
     "mahjong": "Маджонг",
     "hexa": "Hexa",
+    "chess": "Шахматы",
 }
 CATEGORIES = {"general": "Общие", **GAMES, "special": "Секретные"}
 RARITIES = {"common": "Обычное", "rare": "Редкое", "epic": "Эпическое"}
@@ -54,7 +55,7 @@ CATALOG = [
         "try8",
         "Восемь миров",
         "general",
-        "Завершите по партии во всех восьми играх.",
+        "Завершите по партии в восьми разных играх.",
         "variety",
         8,
         "rare",
@@ -82,6 +83,7 @@ CATALOG = [
     ),
 ]
 NAMES = {
+    "chess": ("Первая победа", "Шахматный стратег", "Охотник на королей"),
     "mines": ("Поле чистое", "Сапёр на службе", "Без права на взрыв"),
     "sudoku": ("Девять по девять", "Всё по местам", "Чистая логика"),
     "solitaire": ("Карты сошлись", "Счастливая колода", "Тройной расклад"),
@@ -92,6 +94,7 @@ NAMES = {
     "hexa": ("Всё соединяется", "Цветная цепочка", "Архитектор сот"),
 }
 EXPERT = {
+    "chess": "Поставьте мат в 5 партиях с друзьями.",
     "mines": "Выиграйте 5 партий сапёра на сложном уровне.",
     "sudoku": "Решите 5 сложных судоку без подсказок.",
     "solitaire": "Выиграйте 5 партий косынки с раздачей по три карты.",
@@ -146,6 +149,7 @@ for game in GAMES:
                 "water": "Хранитель спектра",
                 "mahjong": "Нефритовый путь",
                 "hexa": "Мастер сот",
+                "chess": "Гроссмейстер Roost",
             }[game],
             game,
             f"Одержите {50 if game == '2048' else 25} побед: {GAMES[game]}.",
@@ -208,6 +212,7 @@ async def evaluate(db, user):
         "solitaire": details["draw"].as_integer() == 3,
         "snake": details["speed"].as_integer() == 115,
         "2048": True,
+        "chess": details["level"].as_string() == "hard",
         "water": details["level"].as_string() == "hard",
         "mahjong": and_(
             details["level"].as_string() == "hard",

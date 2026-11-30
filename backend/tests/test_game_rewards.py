@@ -34,7 +34,7 @@ def test_half_secret_per_game_and_admin_only_unearned_visibility(client, make_us
     mod = make_user("secret_game_mod")
     edit_user("secret_game_admin", role="admin")
     edit_user("secret_game_mod", role="moderator")
-    assert len(CATALOG) == 38 and sum(i["secret"] for i in CATALOG) == 19
+    assert len(CATALOG) == 42 and sum(i["secret"] for i in CATALOG) == 21
     for game in (
         "mines",
         "sudoku",
@@ -50,7 +50,7 @@ def test_half_secret_per_game_and_admin_only_unearned_visibility(client, make_us
     for headers in (user, mod):
         data = client.get("/games/achievements", headers=headers).json()
         hidden = [i for i in data["items"] if i["name"] == "???"]
-        assert len(hidden) == 19
+        assert len(hidden) == 21
         for item in hidden:
             assert (
                 item["current"] is None
@@ -66,8 +66,8 @@ def test_half_secret_per_game_and_admin_only_unearned_visibility(client, make_us
         assert client.get("/games/rewards", headers=headers).json()["items"] == []
     visible = client.get("/games/achievements", headers=admin).json()
     assert (
-        len(visible["items"]) == 38
-        and sum(i.get("admin_visible", False) for i in visible["items"]) == 19
+        len(visible["items"]) == 42
+        and sum(i.get("admin_visible", False) for i in visible["items"]) == 21
     )
     assert all(i["name"] != "???" and i.get("reward") for i in visible["items"])
     assert all(

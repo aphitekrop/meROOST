@@ -25,6 +25,7 @@ const TABS = [
 ];
 
 function NotificationItem({ n }) {
+  if(n.type==="chess"&&n.chess) return <li className={`notif ${n.is_read?"":"unread"}`}><Link to={`/games/chess/${n.chess.id}`} className="chess-invite-card"><b>♟ Приглашаю вас сразиться со мной!</b><span>{n.actor?.display_name||"Друг"} приглашает в шахматы · Открыть приглашение</span></Link></li>;
   if(n.type==="support") return <li className={`notif ${n.is_read?"":"unread"}`}><Link to="/moderation/support" className="notif-body"><b>Поддержка Roost</b><div>Новое обращение или сообщение. Открыть очередь поддержки.</div><time className="muted small">{timeAgo(n.created_at)}</time></Link></li>;
   if(n.type==="gift"&&n.gift){
     const gift=n.gift,frame=gift.codes.find(code=>FRAME_CODES.includes(code));

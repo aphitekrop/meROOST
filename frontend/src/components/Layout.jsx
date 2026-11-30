@@ -262,7 +262,7 @@ export default function Layout() {
     document.title = total > 0 ? `(${total}) ${APP_NAME}` : APP_NAME;
   }, [unread, notifications]);
 
-  if (GAMES_ENABLED && /^\/games\/(mines|sudoku|solitaire|snake|2048|water|mahjong|hexa)\/?$/.test(pathname)) return <Outlet />;
+  if (GAMES_ENABLED && (/^\/games\/(mines|sudoku|solitaire|snake|2048|water|mahjong|hexa)\/?$/.test(pathname)||pathname.startsWith("/games/chess"))) return <Outlet />;
 
   return (
     <div className={chatLayout ? `chat-layout ${/^\/messages\/\d+\/?$/.test(pathname) ? "active-chat-layout" : ""}` : "standard-layout"}>

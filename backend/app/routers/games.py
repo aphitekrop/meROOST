@@ -63,6 +63,9 @@ async def result(data: ResultIn, db: DB, me: CurrentUser):
     from app.services.test_mode import active
     if active(me):return {**await summary(db,me.id),"test_mode":True}
     run_id = str(data.run_id)
+    from app.models import ChessMatch
+    if await db.get(ChessMatch, run_id) is not None:
+        raise HTTPException(409, "Результаты шахмат сохраняются только сервером")
     existing = await db.get(GameResult, (me.id, run_id))
     if existing and (existing.game != data.game or existing.outcome != data.outcome):
         raise HTTPException(409, "Результат этой партии уже записан")

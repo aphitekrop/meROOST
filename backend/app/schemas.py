@@ -585,6 +585,7 @@ class NotificationPost(BaseModel):
 
 
 class NotificationOut(BaseModel):
+    chess: dict | None = None
     gift: dict | None = None
     achievement: dict | None = None
     id: int

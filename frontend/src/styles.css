@@ -4662,3 +4662,11 @@ html.scroll-locked body { overflow: hidden !important; overscroll-behavior: none
 .active-chat-layout .content {display:flex;flex:1;width:100%;max-width:none;padding:0;}
 .active-chat-layout .messenger {width:100%;border:0;}
 .active-chat-layout .chat-back {display:inline-flex;}
+.achievement-medal:not(.rarity-unknown){filter:saturate(1.45) brightness(1.12) drop-shadow(0 0 8px color-mix(in srgb,currentColor 45%,transparent))}
+.achievement-medal.earned{filter:saturate(1.6) brightness(1.15) drop-shadow(0 0 12px color-mix(in srgb,currentColor 65%,transparent))}
+/* Keep labels intact under browser zoom and large device fonts. */
+.tabs .tab,.games-section-tabs button,.game-rating-tabs button{min-width:0;word-break:normal;overflow-wrap:normal;hyphens:none}
+.page,.content,.card,.profile-body,.game-tile-copy{min-width:0}
+.btn{max-width:100%;word-break:normal;hyphens:none}
+.page-head h2,.profile-name h1,.game-tile h2{overflow-wrap:anywhere}
+.collection-tabs[data-tools]{grid-template-columns:repeat(auto-fit,minmax(min(100%,max(140px,7.5rem)),1fr))}

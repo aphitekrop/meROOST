@@ -1,4 +1,5 @@
 import {GameRewardsProvider,useGameRewards,GameRewardCollection,GameVictoryEffect,saveResultCard} from '../games/GameRewards.jsx';
+import "../games/chess.css";
 import SnakeGame from '../games/SnakeGame.jsx';
 import Game2048 from '../games/Game2048.jsx';
 import WaterGame from '../games/WaterGame.jsx';
@@ -34,6 +35,7 @@ function GamesContent(){
    <GameRating me={me}/>
    <div className="games-catalog-heading"><h1>Мини-игры</h1><GameThemeSwitch theme={view.theme} onChange={setTheme}/></div>
    <div className="games-catalog">{['mines','sudoku','solitaire','snake','2048','water','mahjong','hexa'].map(key=>{const game=GAMES[key];return <Link to={`/games/${key}`} key={key} aria-label={game.title} className={`card game-tile game-tile-${key}`}><GameArtwork game={key}/><div className="game-tile-copy"><h2>{game.title}</h2></div></Link>;})}</div>
+   <h2 className="cooperative-games">Коопные игры</h2><div className="games-catalog"><Link to="/games/chess" className="card game-tile"><span className="chess-coop-icon" aria-hidden="true">♞</span><div className="game-tile-copy"><h2>Шахматы</h2><p className="muted small">Пригласите друга на партию</p></div></Link></div>
    <p className="muted small games-expansion-note">Игры будут пополнятся по требованиям пользователей и возможностям разработчика</p>
   </>}
  </section>;

@@ -13,6 +13,7 @@ import CommunitiesPage from "./pages/CommunitiesPage.jsx";
 import CommunityPage from "./pages/CommunityPage.jsx";
 import { lazy, Suspense } from "react";
 import ScheduledPosts from "./components/ScheduledPosts.jsx";
+const ChessGame = lazy(()=>import("./games/ChessGame.jsx"));
 const GamesPage = lazy(() => import("./pages/GamesPage.jsx"));
 import FeedPage from "./pages/FeedPage.jsx";
 import FriendsPage from "./pages/FriendsPage.jsx";
@@ -89,7 +90,9 @@ export default function App() {
           <Route path="welcome" element={<WelcomePage />} />
           <Route index element={<FeedPage />} />
           <Route path="u/:username" element={<ProfilePage />} />
-          {GAMES_ENABLED && <Route path="games/:game?" element={<Suspense fallback={<div className="spinner" />}><GamesPage /></Suspense>} />}
+          {GAMES_ENABLED && <Route path="games/chess/:matchId?" element={<Suspense fallback={<div className="spinner"/>}><ChessGame/></Suspense>}/>}
+          {GAMES_ENABLED &&
+          <Route path="games/:game?" element={<Suspense fallback={<div className="spinner" />}><GamesPage /></Suspense>} />}
           <Route path="search" element={<SearchPage />} />
           <Route path="friends" element={<FriendsPage />} />
           <Route path="contest" element={<ContestPage />} />

@@ -102,6 +102,10 @@ def _snippet(text: str, limit: int = 120) -> str:
 
 
 async def mention_visible(db, n, viewer) -> bool:
+    if n.type == "chess":
+        from app.models import ChessMatch
+        game = await db.get(ChessMatch, (n.gift_payload or {}).get("id", ""))
+        return game is not None and viewer is not None and viewer.id in (game.white_id, game.black_id)
     if n.type == "support":
         return viewer is not None and viewer.role in ("admin", "moderator")
     if n.type != "mention":
@@ -141,6 +145,7 @@ def serialize(n: Notification) -> NotificationOut:
             achievement["kind"] = "game" if n.achievement_code in GAME_CODES else "activity"
     return NotificationOut(
         achievement=achievement,
+        chess=n.gift_payload if n.type == "chess" else None,
         gift=n.gift_payload if n.type=="gift" else None,
         id=n.id,
         type=n.type,
@@ -211,7 +216,7 @@ async def deliver(db: AsyncSession, *notifications: Notification | None) -> None
             },
         )
         # Сайт закрыт — push на телефон
-        if loaded.type != "gift":
+        if loaded.type not in ("gift", "chess"):
             push.send([loaded.user_id], _push_payload(loaded, recipient))
 
 

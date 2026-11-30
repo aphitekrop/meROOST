@@ -282,6 +282,12 @@ export const api = {
   schedulePost: body => request("/scheduled-posts",{method:"POST",body}),
   updateScheduledPost: (id,body) => request(`/scheduled-posts/${id}`,{method:"PATCH",body}),
   cancelScheduledPost: id => request(`/scheduled-posts/${id}`,{method:"DELETE"}),
+  chessMatches:()=>request("/chess"),
+  chessMatch:id=>request(`/chess/${id}`),
+  chessInvite:body=>request("/chess",{method:"POST",body}),
+  chessMove:(id,body)=>request(`/chess/${id}/move`,{method:"POST",body}),
+  chessAction:(id,action)=>request(`/chess/${id}/action`,{method:"POST",body:{action}}),
+  chessEmoji:(id,emoji)=>request(`/chess/${id}/emoji`,{method:"POST",body:{emoji}}),
   // Лента и посты
   feed: (startFrom, count = 20) => request("/feed", { params: { start_from: startFrom, count } }),
   createPost: (text, repostOfId = null, mediaIds = [], communityId = null, audience = null, title = "", options = {}) =>

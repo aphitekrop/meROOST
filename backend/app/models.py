@@ -1138,3 +1138,18 @@ class AdminTestSession(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True),default=utcnow)
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     state: Mapped[dict] = mapped_column(JSON,default=dict)
+
+
+class ChessMatch(Base):
+    __tablename__ = "chess_matches"
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    creator_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    white_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    black_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    status: Mapped[str] = mapped_column(String(16), default="pending")
+    moves: Mapped[list] = mapped_column(JSON, default=list)
+    result: Mapped[str | None] = mapped_column(String(16), nullable=True)
+    draw_by: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    emoji: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)

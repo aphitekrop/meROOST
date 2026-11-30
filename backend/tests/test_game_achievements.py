@@ -23,8 +23,8 @@ def test_game_awards_separate_mixed_showcase_notifications_privacy_and_delete(
     social = client.get("/achievements", headers=a).json()
     first = client.get("/games/achievements", headers=a).json()
     assert (
-        first["main_total"] == 19
-        and first["secret_total"] == 19
+        first["main_total"] == 21
+        and first["secret_total"] == 21
         and first["main_earned"] == 0
     )
     run = submit(client, a)
