@@ -45,7 +45,7 @@ class ParseError(Exception):
     """Сообщение для человека: что не получилось и как написать правильно."""
 
 
-_COMMAND = re.compile(r"^\s*/?(?:напомни(?:ть)?|remind)\b[\s:,]*(.*)$", re.I | re.S)
+_COMMAND = re.compile(r"^\s*/?(?:напомни(?:ть)?|remind)\b[\s:,]*(?:мне\s+)?(.*)$", re.I | re.S)
 
 _UNIT_MINUTES = {
     "мин": 1, "минуту": 1, "минуты": 1, "минут": 1, "минутку": 1,
@@ -173,6 +173,12 @@ async def after_user_message(db: AsyncSession, conversation, me, text: str) -> N
     else:
         offset = conversation.roost_utc_offset
         now = now_utc()
+        if offset is None and me.profile_timezone:
+            from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+            try:
+                offset = int(now.astimezone(ZoneInfo(me.profile_timezone)).utcoffset().total_seconds() / 60)
+            except ZoneInfoNotFoundError:
+                pass
         try:
             when, task = parse_reminder(command.group(1), now, offset or 0)
             await check_limit(db, me.id)

@@ -213,15 +213,7 @@ async def open_ticket(db: AsyncSession, user_id: int) -> int:
     await db.commit()
     await send_roost_message(db, cid, SUPPORT_OPENED, notify_user_push=False)
     await notify_changed([user_id], cid)
-    push.send(
-        await staff_ids(db),
-        {
-            "title": "Новое обращение в поддержку",
-            "body": "Откройте «Модерация → Поддержка»",
-            "url": "/moderation/support",
-            "tag": "support", "event": "support", "preview": True,
-        },
-    )
+    await notify_support(db, user_id)
     return cid
 
 
@@ -238,6 +230,7 @@ async def close_ticket(db: AsyncSession, conversation_id: int, *, by_staff: bool
     user_id = await _chat_user_id(db, conversation_id, roost_id)
     if user_id is not None:
         await notify_changed([user_id], conversation_id)
+    await manager.send_to_users(await staff_ids(db), {"type":"moderation"})
     return True
 
 
@@ -249,3 +242,19 @@ async def broadcast(db: AsyncSession, text: str) -> int:
         cid = await ensure_roost_chat(db, uid)
         await send_roost_message(db, cid, text)
     return len(ids)
+
+
+async def notify_support(db, actor_id):
+    """Persistent staff alert plus realtime/push; no ticket text in notifications."""
+    try:
+        from app.services import notifications
+        items = []
+        for user_id in await staff_ids(db):
+            await notifications.withdraw(db, user_id=user_id, actor_id=actor_id, type="support")
+            items.append(await notifications.notify(db, user_id=user_id, actor_id=actor_id, type="support"))
+        await db.commit()
+        await notifications.deliver(db, *items)
+        await manager.send_to_users(await staff_ids(db), {"type": "moderation"})
+    except Exception:
+        await db.rollback()
+        log.exception("Не удалось доставить уведомление поддержки")

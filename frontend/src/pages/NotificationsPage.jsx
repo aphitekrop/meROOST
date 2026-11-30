@@ -25,6 +25,7 @@ const TABS = [
 ];
 
 function NotificationItem({ n }) {
+  if(n.type==="support") return <li className={`notif ${n.is_read?"":"unread"}`}><Link to="/moderation/support" className="notif-body"><b>Поддержка Roost</b><div>Новое обращение или сообщение. Открыть очередь поддержки.</div><time className="muted small">{timeAgo(n.created_at)}</time></Link></li>;
   if(n.type==="gift"&&n.gift){
     const gift=n.gift,frame=gift.codes.find(code=>FRAME_CODES.includes(code));
     const target=gift.set_id?`/settings/appearance/customization?set=${encodeURIComponent(gift.set_id)}`:`/settings/appearance/customization?reward=${encodeURIComponent(gift.codes[0])}`;

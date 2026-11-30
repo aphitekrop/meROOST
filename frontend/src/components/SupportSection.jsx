@@ -3,6 +3,8 @@ import { api } from "../api.js";
 import { useAuth } from "../auth.jsx";
 import Avatar from "./Avatar.jsx";
 import { useToast } from "./Toast.jsx";
+import {currentSubscription,enablePush,pushSupported} from "../pwa.js";
+import {useRealtimeEvent} from "../hooks/useRealtimeEvent.js";
 import { timeAgo } from "../utils.js";
 
 // Вкладка «Поддержка» в модерации: открытые обращения, ответы от имени Roost и рассылка.
@@ -137,6 +139,12 @@ function BroadcastPanel() {
   );
 }
 
+function SupportAlerts(){
+  const toast=useToast(),[enabled,setEnabled]=useState(false),[busy,setBusy]=useState(false);
+  useEffect(()=>{currentSubscription().then(s=>setEnabled(Boolean(s))).catch(()=>{});},[]);
+  return <section className="card card-pad"><h3>Уведомления поддержки</h3><p className="muted small">Новые обращения и сообщения отображаются в колокольчике и счётчике модерации. Включите push на этом устройстве, чтобы узнавать о них вне сайта.</p><button type="button" className="btn btn-soft" disabled={busy||!pushSupported()} onClick={async()=>{setBusy(true);try{await enablePush();setEnabled(true);toast("Уведомления включены на этом устройстве");}catch(e){toast(e.message);}finally{setBusy(false);}}}>{busy?"Подождите…":enabled?"Проверить подключение уведомлений":"Включить уведомления поддержки"}</button>{!pushSupported()&&<p className="muted small">Push недоступен в этом браузере. Уведомления внутри сайта работают.</p>}</section>;
+}
+
 export default function SupportSection() {
   const { me } = useAuth();
   const [queue, setQueue] = useState(null);
@@ -152,6 +160,7 @@ export default function SupportSection() {
     return () => clearInterval(t);
   }, [refresh]);
 
+  useRealtimeEvent("moderation",refresh);
   const current = queue?.find((t) => t.conversation_id === openId) ?? null;
   useEffect(() => {
     // Обращение закрыли (человек или другой модератор): убираем переписку с экрана
@@ -160,8 +169,9 @@ export default function SupportSection() {
 
   return (
     <>
+      <SupportAlerts/>
       <section className="card card-pad">
-        <h3>Открытые обращения</h3>
+        <h3>Открытые обращения{queue ? ` · ${queue.length}` : ""}</h3>
         {queue === null && <div className="spinner" />}
         {queue?.length === 0 && <p className="muted">Открытых обращений нет.</p>}
         {queue?.length > 0 && (

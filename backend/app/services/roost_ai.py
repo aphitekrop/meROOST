@@ -182,6 +182,7 @@ def status(conv, s: dict | None = None) -> dict:
     consented = conv.ai_consent_at is not None and (getattr(conv, "ai_consent_v", 0) or 0) >= CONSENT_VERSION
     return {
         "available": configured() and (s is None or s["enabled"]),
+        "unavailable_reason": "не подключён на сервере" if not configured() else "выключен администратором" if s and not s["enabled"] else None,
         "enabled": bool(conv.ai_enabled and consented),
         "consented": consented,
         "used_today": (conv.ai_used or 0) if same_day else 0,

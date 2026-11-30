@@ -237,7 +237,7 @@ function RemindersModal({ onClose }) {
 }
 
 // Над полем ввода в чате с Roost, пока обращение не открыто
-export function RoostToolbar({ onChanged }) {
+export function RoostToolbar({ onChanged, paused = false }) {
   const toast = useToast();
   const [showReminders, setShowReminders] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -259,27 +259,30 @@ export function RoostToolbar({ onChanged }) {
       <button type="button" className="btn btn-soft btn-sm" onClick={() => setShowReminders(true)}>
         ⏰ Напоминания
       </button>
-      <button type="button" className="btn btn-soft btn-sm" disabled={busy} onClick={callSupport}>
+      <button type="button" className="btn btn-soft btn-sm" disabled={busy||paused} onClick={callSupport}>
         Позвать поддержку
       </button>
-      <AiToggle />
+      <AiToggle paused={paused} />
+      {paused && <span className="small muted">Открыто обращение: помощник и напоминания приостановлены. Нажмите «Завершить», чтобы вернуться к ним.</span>}
       {showReminders && <RemindersModal onClose={() => setShowReminders(false)} />}
     </div>
   );
 }
 
-// Переключатель ИИ-ответов: показывается только если на сервере задан ключ OpenRouter
-function AiToggle() {
+// Управление ИИ остаётся видимым и объясняет недоступность сервиса.
+function AiToggle({ paused = false }) {
   const toast = useToast();
   const [st, setSt] = useState(null);
+  const [loadError,setLoadError]=useState(false);
   const [asking, setAsking] = useState(false);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    api.roostAi().then(setSt).catch(() => setSt(null));
+    api.roostAi().then(setSt).catch(() => setLoadError(true));
   }, []);
 
-  if (!st || !st.available) return null;
+  if (!st) return <span className="small muted">{loadError ? "Не удалось проверить ИИ. Обновите чат." : "Проверяем ИИ…"}</span>;
+  if (!st.available || paused) return <span className="small muted" role="status"><button type="button" className="btn btn-soft btn-sm" disabled>🤖 ИИ: недоступен</button> {paused ? "Пауза на время обращения" : st.unavailable_reason || "Не подключён на сервере"}</span>;
 
   async function apply(enabled, consent = false) {
     setBusy(true);

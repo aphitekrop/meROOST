@@ -43,7 +43,7 @@ export function Logo() {
       <img className="logo-mark" src="/icons/logo.svg" alt="" width="32" height="32" />
       <span className="logo-text">
         {APP_NAME}
-        <span className="logo-beta">0.5 · beta</span>
+        <span className="logo-beta">0.6 · beta</span>
       </span>
     </Link>
   );
@@ -265,7 +265,7 @@ export default function Layout() {
   if (GAMES_ENABLED && /^\/games\/(mines|sudoku|solitaire|snake|2048|water|mahjong|hexa)\/?$/.test(pathname)) return <Outlet />;
 
   return (
-    <div className={chatLayout ? "chat-layout" : "standard-layout"}>
+    <div className={chatLayout ? `chat-layout ${/^\/messages\/\d+\/?$/.test(pathname) ? "active-chat-layout" : ""}` : "standard-layout"}>
       <AchievementWatcher userId={me.id} />
       <PullToRefresh />
       <header className="topbar">

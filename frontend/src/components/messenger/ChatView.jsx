@@ -723,8 +723,8 @@ export default function ChatView({ conversationId, typingUserId, onBack, embedde
       {conversation.kind === "roost" && conversation.support_status === "open" && (
         <RoostOpenBar onChanged={setConversation} />
       )}
-      {conversation.kind === "roost" && conversation.support_status !== "open" && (
-        <RoostToolbar onChanged={setConversation} />
+      {conversation.kind === "roost" && (
+        <RoostToolbar onChanged={setConversation} paused={conversation.support_status === "open"} />
       )}
       {embedded && <button type="button" className="btn btn-ghost btn-sm self-start" onClick={() => setShowMedia(true)}>Фото и видео чата</button>}
       {embedded && typingUserId && <p className="forum-typing small muted" role="status">{status}</p>}

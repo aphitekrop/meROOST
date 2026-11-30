@@ -85,10 +85,13 @@ async def withdraw(
 
 
 async def unread_count(db: AsyncSession, user_id: int) -> int:
+    viewer = await db.get(User, user_id)
+    staff = viewer is not None and viewer.role in ("admin", "moderator")
     count = await db.scalar(
         select(func.count())
         .select_from(Notification)
-        .where(Notification.user_id == user_id, Notification.is_read.is_(False))
+        .where(Notification.user_id == user_id, Notification.is_read.is_(False),
+               True if staff else Notification.type != "support")
     )
     return count or 0
 
@@ -99,6 +102,8 @@ def _snippet(text: str, limit: int = 120) -> str:
 
 
 async def mention_visible(db, n, viewer) -> bool:
+    if n.type == "support":
+        return viewer is not None and viewer.role in ("admin", "moderator")
     if n.type != "mention":
         return True
     if viewer is None or await is_blocked(db, viewer.id, n.actor_id):
@@ -160,6 +165,8 @@ PUSH_TEXT = {
 
 
 def _push_payload(n: Notification, recipient: User | None) -> dict:
+    if n.type == "support":
+        return {"title":"Поддержка Roost", "body":"Новое обращение или сообщение. Откройте модерацию.", "url":"/moderation/support", "tag":"support", "event":"support", "preview":False}
     body = PUSH_TEXT.get(n.type, "новое уведомление")
     show_text = bool(recipient and recipient.push_preview)
     if show_text and n.type in ("comment", "reply", "mention") and n.comment is not None:

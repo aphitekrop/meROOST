@@ -168,7 +168,9 @@ async def open_count(_: Moderator, db: DB):
         )
     )
     events = await db.scalar(select(func.count()).select_from(ModEvent).where(ModEvent.needs_review.is_(True)))
-    return CountOut(count=(n or 0) + (events or 0))
+    from app.models import Conversation
+    support = await db.scalar(select(func.count()).select_from(Conversation).where(Conversation.kind == "roost", Conversation.support_status == "open"))
+    return CountOut(count=(n or 0) + (events or 0) + (support or 0))
 
 
 @router.get("/moderation/reports", response_model=list[ModerationItem])

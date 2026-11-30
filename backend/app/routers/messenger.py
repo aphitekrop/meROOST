@@ -376,6 +376,9 @@ async def send_message(conversation_id: int, data: MessageCreate, me: MessengerU
     if conversation.kind != "forum":
         await _push_message(db, conversation, me, message, [u for u, muted in members if u != me.id and not muted])
     if conversation.kind == "roost":
+        if conversation.support_status == "open":
+            from app.services.roost import notify_support
+            await notify_support(db, me.id)
         await roost_assistant.after_user_message(db, conversation, me, text)
     return out
 

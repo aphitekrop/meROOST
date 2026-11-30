@@ -4655,3 +4655,10 @@ html.scroll-locked body { overflow: hidden !important; overscroll-behavior: none
 .space-metrics>div {display:grid;gap:4px;padding:14px;background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow-wrap:anywhere;}
 .space-metrics b {font-size:1.8rem;}
 @media(min-width:700px){.space-metrics{grid-template-columns:repeat(4,minmax(0,1fr));}}
+/* An opened conversation owns the viewport; its header provides the way back. */
+.active-chat-layout {z-index:30;background:var(--bg);}
+.active-chat-layout>.topbar,.active-chat-layout .sidenav {display:none;}
+.active-chat-layout .page {display:flex;width:100%;max-width:none;padding:0;margin:0;}
+.active-chat-layout .content {display:flex;flex:1;width:100%;max-width:none;padding:0;}
+.active-chat-layout .messenger {width:100%;border:0;}
+.active-chat-layout .chat-back {display:inline-flex;}
