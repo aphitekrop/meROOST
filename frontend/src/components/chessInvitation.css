@@ -1,0 +1,16 @@
+.chess-invitation{display:block;box-sizing:border-box;max-width:100%;min-width:0;width:360px;border:1px solid #829ad5;border-radius:14px;overflow:hidden;background:linear-gradient(135deg,#1d3158,#3d2a57);color:#f8faff;margin:4px 0;text-align:left;white-space:normal;line-height:1.4;box-shadow:0 6px 18px #0002}
+.chess-invitation-main{display:flex;align-items:center;gap:14px;min-width:0;padding:18px;text-decoration:none!important;color:inherit!important}
+.chess-invitation-piece{display:grid;place-items:center;flex:0 0 54px;height:64px;border-radius:10px;background:#a7b8d633;font-size:48px;line-height:1;font-family:"DejaVu Sans","Segoe UI Symbol",serif}
+.chess-invitation-piece.piece-white{color:#fff;text-shadow:0 1px 1px #111,1px 0 1px #111,-1px 0 1px #111}
+.chess-invitation-piece.piece-black{color:#111d2b;background:#c0cee6;text-shadow:0 1px 0 #fff}
+.chess-invitation-copy{display:flex;flex:1;flex-direction:column;gap:7px;min-width:0;overflow-wrap:anywhere}
+.chess-invitation-copy strong{display:block;color:#fff;font-size:1em;font-weight:700;line-height:1.35}
+.chess-invitation-copy>span{display:block;color:#d8e3ff;font-size:.85em}
+.chess-invitation-copy small{display:block;color:#c5d3ef;font-size:.78em}
+.chess-invitation-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:12px 16px;border-top:1px solid #c6d7ff33;background:#101c3433}
+.chess-invitation-actions .btn{min-width:0;max-width:100%;white-space:normal;font-size:.8em;line-height:1.3;color:#fff!important;border:1px solid #c6d7ff55;background:#b7cbff22}
+.chess-invitation-actions .btn-ghost{background:transparent}
+.chess-invitation-status{flex:1 1 100%;color:#d6e2ff;font-size:.8em;overflow-wrap:anywhere}
+.chess-invitation-error{font-size:.8em;padding:0 16px 12px;color:#ffd4d4;overflow-wrap:anywhere;margin:0}
+.notif>.chess-invitation{width:100%;flex:1}
+@media(max-width:360px){.chess-invitation-main{gap:10px;padding:14px}.chess-invitation-piece{flex-basis:44px;height:54px;font-size:40px}.chess-invitation-actions{padding:10px 12px}}

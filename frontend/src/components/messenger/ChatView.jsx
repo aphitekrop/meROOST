@@ -1,3 +1,4 @@
+import ChessInvitation from "../ChessInvitation.jsx";
 import { useChatViewportAnchor } from "../../hooks/useChatViewportAnchor.js";
 import { MentionText } from "../Mentions.jsx";
 import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -81,7 +82,7 @@ const EDIT_WINDOW_MS = 48 * 60 * 60 * 1000;
 
 function MessageText({ text }) {
   const invitation=text.match(/^Приглашаю вас сразиться со мной!\n\/games\/chess\/([a-f0-9-]{36})$/);
-  if(invitation) return <a className="chess-invite-card" href={`/games/chess/${invitation[1]}`}><b>♟ Приглашаю вас сразиться со мной!</b><span>Шахматы с другом · Открыть приглашение</span></a>;
+  if(invitation) return <ChessInvitation matchId={invitation[1]}/>;
   return <p className="msg-text"><MentionText text={text} stickerLinks /></p>;
 }
 

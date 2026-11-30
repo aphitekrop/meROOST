@@ -76,6 +76,7 @@ async def output(db, game, me):
         fen=board.fen(), moves=game.moves, version=len(game.moves), turn="white" if board.turn else "black",
         legal_moves=[m.uci() for m in board.legal_moves] if game.status == "active" else [],
         check=board.is_check(), result=game.result, draw_by=game.draw_by,
+        termination=("checkmate" if board.is_checkmate() else "resignation" if game.result in ("1-0","0-1") else "draw") if game.status == "finished" else None,
         can_claim_draw=board.can_claim_draw() and me.id == (game.white_id if board.turn else game.black_id) if game.status == "active" else False,
         emoji=game.emoji if game.emoji and now().timestamp() - game.emoji.get("at", 0) < 8 else None,
         expires_at=aware(game.created_at)+timedelta(days=7), test_mode=False)
@@ -176,6 +177,14 @@ async def action(game_id: str, data: Action, db: DB, me: CurrentUser):
         raise HTTPException(409,"Партия уже завершена")
     game.updated_at=now()
     await db.commit()
+    if data.action == "decline":
+        try:
+            await refusal_message(db, me, game.creator_id)
+        except Exception:
+            import logging
+            logging.getLogger(__name__).exception("Could not deliver chess refusal")
+            await db.rollback()
+            game = await match(db, me, game_id)
     await broadcast(game)
     return await output(db,game,me)
 
@@ -219,3 +228,31 @@ async def emoji(game_id: str, data: Reaction, db: DB, me: CurrentUser):
     await db.commit()
     await broadcast(game)
     return await output(db,game,me)
+
+
+async def refusal_message(db, me, creator_id):
+    """One controlled status message per declined match; never penalize refusal as spam."""
+    from app.models import Conversation, ConversationMember, Message
+    from app.services.messenger import direct_key, MESSAGE_LOAD, message_out
+    from app.services.privacy import message_permission
+    from app.routers.messenger import _push_message
+    peer = await db.get(User, creator_id)
+    if not peer or await message_permission(db, me, peer):
+        return
+    conversation = await db.scalar(select(Conversation).where(Conversation.direct_key == direct_key(me.id, creator_id)))
+    if not conversation:
+        return
+    message = Message(conversation_id=conversation.id, sender_id=me.id, text="Приглашение в шахматы отклонено.")
+    db.add(message)
+    await db.flush()
+    conversation.last_message_at = message.created_at
+    member = await db.get(ConversationMember, (conversation.id, me.id))
+    if member:
+        member.last_read_message_id = message.id
+    await db.commit()
+    message = await db.scalar(select(Message).where(Message.id == message.id).options(*MESSAGE_LOAD).execution_options(populate_existing=True))
+    payload = message_out(message).model_dump(mode="json")
+    members = (await db.execute(select(ConversationMember.user_id, ConversationMember.muted).where(ConversationMember.conversation_id == conversation.id))).all()
+    for user_id, muted in members:
+        await manager.send_to_user(user_id, {"type":"message", "message":payload, "muted":muted})
+    await _push_message(db, conversation, me, message, [uid for uid, muted in members if uid != me.id and not muted])

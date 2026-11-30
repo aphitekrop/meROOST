@@ -48,6 +48,7 @@ def test_invite_permissions_checkmate_scores_and_emoji(client,make_user):
     for h,uci in [(a,'f2f3'),(b,'e7e5'),(a,'g2g4'),(b,'d8h4')]:
         g=play(client,g,h,uci)
     assert g['status']=='finished' and g['result']=='0-1'
+    assert g['termination']=='checkmate'
     assert client.post(f'/chess/{gid}/action',headers=b,json={'action':'resign'}).status_code==409
     assert client.get('/games/rating',headers=b).json()['score']==100
     assert client.get('/games/rating',headers=a).json()['score']==0
@@ -77,6 +78,10 @@ def test_black_selection_draw_decline_and_stale_moves(client,make_user):
     assert client.post('/chess',headers=a,json={'username':'chess_black','color':'black'}).status_code==409
     assert client.post(f"/chess/{g['id']}/action",headers=a,json={'action':'accept'}).status_code==409
     assert client.post(f"/chess/{g['id']}/action",headers=b,json={'action':'decline'}).json()['status']=='declined'
+    conversations=client.get('/conversations',headers=a).json()
+    assert any((c.get('last_message') or {}).get('text')=='Приглашение в шахматы отклонено.' for c in conversations)
+    assert client.post(f"/chess/{g['id']}/action",headers=b,json={'action':'decline'}).status_code==409
+
 
 
 def test_server_special_moves_and_resume(client,make_user):
@@ -92,3 +97,17 @@ def test_server_special_moves_and_resume(client,make_user):
         assert resumed['fen']==g['fen'] and resumed['moves']==sequence
         r=client.post(f"/chess/{g['id']}/action",headers=a,json={'action':'resign'})
         assert r.status_code==200,r.text
+
+
+def test_refusal_is_saved_when_creator_closes_messages(client,make_user):
+    a,b=players(client,make_user)
+    response=client.post('/chess',headers=a,json={'username':'chess_black','color':'white'})
+    assert response.status_code==201,response.text
+    game=response.json()
+    changed=client.patch('/settings',headers=a,json={'messages_from':'nobody'})
+    assert changed.status_code==200,changed.text
+    refusal=client.post(f"/chess/{game['id']}/action",headers=b,json={'action':'decline'})
+    assert refusal.status_code==200,refusal.text
+    assert refusal.json()['status']=='declined'
+    conversations=client.get('/conversations',headers=a).json()
+    assert not any((c.get('last_message') or {}).get('text')=='Приглашение в шахматы отклонено.' for c in conversations)
