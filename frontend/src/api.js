@@ -1,3 +1,4 @@
+import {getTestSession,clearTestSession,isTestSessionEnding} from "./testMode.js";
 import { isAndroidApp } from "./native.js";
 import { HTTP_ERRORS } from "./httpErrors.js";
 // Всё общение с бэкендом — здесь. Компоненты вызывают api.xxx() и не думают о fetch.
@@ -22,6 +23,7 @@ export const tokenStore = {
     }
   },
   clear() {
+    clearTestSession();
     try {
       localStorage.removeItem(TOKEN_KEY);
       fetch(`${API_URL}/auth/media-session`, { method: "DELETE", credentials: "include" }).catch(() => {});
@@ -93,6 +95,11 @@ async function request(path, { method = "GET", body, form, formData, params } = 
   const token = tokenStore.get();
   if (token) headers.Authorization = `Bearer ${token}`;
 
+  const endingError=()=>Object.assign(new ApiError(409,"Тестовый режим завершён"),{testModeExpired:true});
+  const test=getTestSession();
+  if(isTestSessionEnding())throw endingError();
+  if(test&&token){try{if(Number(JSON.parse(atob(token.split(".")[1].replace(/-/g,"+").replace(/_/g,"/"))).sub)===test.user_id)headers["X-Roost-Test-Session"]=test.token;}catch{/* Server still checks every sandbox credential. */}}
+
   let payload;
   if (formData) {
     payload = formData; // файлы: Content-Type с границей частей браузер поставит сам
@@ -110,17 +117,19 @@ async function request(path, { method = "GET", body, form, formData, params } = 
     throw new ApiError(0, "Сервер недоступен. Проверьте, что бэкенд запущен.");
   }
 
+  if(headers["X-Roost-Test-Session"]){const currentTest=getTestSession();if(isTestSessionEnding()||currentTest?.token!==test.token)throw endingError();}
   if (response.status === 204) {
     const receipt = response.headers.get("X-Erasure-Receipt");
     return receipt ? { receipt } : null;
   }
+  if(response.headers.get("X-Roost-Test-Expired")){clearTestSession(true);window.location.reload();}
   const data = await response.json().catch(() => null);
   if (!response.ok) {
     if (response.status === 401 && token) onUnauthorized();
     const message = errorMessage(data, response.status);
     const antispam = response.headers.get("X-Antispam");
     if (antispam) onAntispam(message, antispam);
-    throw new ApiError(response.status, message);
+    const error=new ApiError(response.status,message);error.testModeExpired=!!response.headers.get("X-Roost-Test-Expired");throw error;
   }
   if (method !== "GET" && !path.startsWith("/achievements")) window.dispatchEvent(new Event("roost:achievement-check"));
   return cleanDeep(data); // убираем «Zalgo»-текст
@@ -167,6 +176,9 @@ function stickerForm(files, name) {
 }
 
 export const api = {
+  startTestMode: () => request("/admin/test-mode",{method:"POST"}),
+  stopTestMode: () => request("/admin/test-mode",{method:"DELETE"}),
+  testModeStatus: () => request("/admin/test-mode"),
   gameRewards: () => request("/games/rewards"),
   selectGameReward: (slot,code) => request("/games/rewards",{method:"PUT",body:{slot,code}}),
   gameAchievements: () => request("/games/achievements"),

@@ -1,3 +1,4 @@
+import {gameStorageKey,isTestSessionEnding} from '../testMode.js';
 import {useGameRewards,playRewardSound} from './GameRewards.jsx';
 import {trackAssists,roundDetails} from './gameDetails.js';
 import { api } from "../api.js";
@@ -15,7 +16,7 @@ function newRunId() {
 }
 export function useGame(name, create, validate) {
   const { me } = useAuth();
-  const key = `roost.games.v1.${me.id}.${name}`;
+  const key = gameStorageKey(me.id,name);
   const [game, updateGame] = useState(() => {
     try {
       const raw = localStorage.getItem(key);
@@ -40,6 +41,7 @@ export function useGame(name, create, validate) {
   useEffect(()=>{rewards?.setResult(['won','lost'].includes(game.status)?{game:name,status:game.status,moves:game.moves,score:game.score}:null);if(game.status==='won'&&previousStatus.current!=='won'){const sound=rewards?.active('sound');if(sound)playRewardSound(sound.value);}previousStatus.current=game.status;},[game.status,game.rating_run_id]);
   const [saved, setSaved] = useState(true);
   useEffect(() => {
+    if(isTestSessionEnding())return;
     try { localStorage.setItem(key, JSON.stringify(game)); setSaved(true); }
     catch { setSaved(false); }
   }, [key, game]);

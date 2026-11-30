@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+function storage(){const data=new Map();return {getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,String(v)),removeItem:k=>data.delete(k),keys:data};}
+async function setup(id){const local=storage(),session=storage();globalThis.localStorage=new Proxy(local,{ownKeys:()=>[...local.keys.keys()],getOwnPropertyDescriptor:()=>({enumerable:true,configurable:true}),get:(t,k)=>t[k]});globalThis.sessionStorage=session;let reloads=0;globalThis.window={location:{reload:()=>reloads++}};const mode=await import(`../src/testMode.js?case=${id}`);return {mode,local,session,reloads:()=>reloads};}
+test('test mode keeps game saves separate and restores normal appearance on exit',async()=>{
+ const {mode,local}=await setup('normal');local.setItem('socnet_appearance','normal');local.setItem('roost.games.v1.7.sudoku','real game');assert.equal(mode.gameStorageKey(7,'sudoku'),'roost.games.v1.7.sudoku');mode.activateTestSession({token:'sandbox-token',user_id:7,expires_at:'2099-01-01T00:00:00Z'});const key=mode.gameStorageKey(7,'sudoku');assert.notEqual(key,'roost.games.v1.7.sudoku');local.setItem(key,'test game');local.setItem('socnet_appearance','test palette');assert.equal(mode.gameStorageKey(8,'sudoku'),'roost.games.v1.8.sudoku');mode.clearTestSession();assert.equal(mode.getTestSession(),null);assert.equal(local.getItem('socnet_appearance'),'normal');assert.equal(local.getItem('roost.games.v1.7.sudoku'),'real game');assert.equal(local.getItem(key),null);
+});
+test('expired preview reloads and never switches a still-mounted test game to a real save',async()=>{
+ const {mode,local,session,reloads}=await setup('expiry');local.setItem('socnet_appearance','normal');mode.activateTestSession({token:'expired-preview',user_id:7,expires_at:'2000-01-01T00:00:00Z'});local.setItem('socnet_appearance','test palette');assert(mode.getTestSession());assert.equal(reloads(),1);assert.equal(session.getItem('roost.admin-test.v1'),null);assert.equal(local.getItem('socnet_appearance'),'normal');assert(mode.gameStorageKey(7,'sudoku').startsWith('roost.games.test.'));mode.clearTestSession();
+});

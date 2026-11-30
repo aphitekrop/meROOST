@@ -34,7 +34,7 @@ from app.services import archive as archive_service
 from app.services import roost as roost_service
 from app.services import roost_assistant
 from app.services import video_queue, erasure
-from app.routers import achievements, rewards, forums, roost, stickers, wall, files, privacy_requests
+from app.routers import achievements, rewards, forums, stickers, wall, files, privacy_requests
 
 log = logging.getLogger("uvicorn.error")
 
@@ -81,7 +81,7 @@ app.add_middleware(
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
-    expose_headers=["X-Erasure-Receipt"],
+    expose_headers=["X-Erasure-Receipt","X-Roost-Test-Expired"],
 )
 
 
@@ -106,6 +106,8 @@ async def security_headers(request, call_next):
     return response
 
 
+from app.routers import test_mode
+app.include_router(test_mode.router)
 app.include_router(auth.router)
 app.include_router(rewards.router)
 app.include_router(achievements.router)

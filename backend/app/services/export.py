@@ -26,6 +26,7 @@ from app.models import (
     AchievementGrant,
     GameResult,
     GameLoadout,
+    AdminTestSession,
     GameAchievementGrant,
     ContestEntry,
     ContestResult,
@@ -330,6 +331,18 @@ async def build_export(db: AsyncSession, user: User, scope: str) -> dict:
             if (result := await db.get(ContestResult, user.id))
             else None,
         },
+        "admin_test_sessions": [
+            dict(
+                created_at=_iso(s.created_at),
+                expires_at=_iso(s.expires_at),
+                state=s.state,
+            )
+            for s in (
+                await db.scalars(
+                    select(AdminTestSession).where(AdminTestSession.user_id == user.id)
+                )
+            ).all()
+        ],
         "game_loadout": (await db.get(GameLoadout, user.id)).choices
         if await db.get(GameLoadout, user.id)
         else {},

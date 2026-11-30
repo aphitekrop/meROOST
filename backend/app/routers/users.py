@@ -46,6 +46,9 @@ async def _get_user_or_404(db: DB, username: str) -> User:
 
 @router.get("/me", response_model=UserMe)
 async def get_me(me: MessengerUser):
+    from app.services.test_mode import active
+    if active(me):
+        result=UserMe.model_validate(me);result.cosmetics=active(me).state.get("social",{});return result
     return me
 
 
@@ -256,6 +259,8 @@ async def get_profile(username: str, db: DB, viewer: OptionalUser):
     if blocked_me:
         online, last_seen = False, None
     public = UserPublic.model_validate(user).model_dump()
+    from app.services.test_mode import active
+    if viewer and viewer.id==user.id and active(viewer):public["cosmetics"]=active(viewer).state.get("social",{})
     if closed:
         public["bio"] = ""
         public["cover_url"] = None  # шапка закрытого профиля тоже скрыта

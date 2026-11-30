@@ -1,3 +1,4 @@
+import {getTestSession} from "./testMode.js";
 // Постоянное соединение с сервером (WebSocket) для событий в реальном времени:
 // новые сообщения, «печатает…», «прочитано», «в сети».
 //
@@ -73,6 +74,7 @@ function open() {
 }
 
 export function startRealtime(authToken) {
+  if(getTestSession()){stopRealtime();return;}
   if (!stopped && token === authToken) return;
   stopRealtime();
   token = authToken;

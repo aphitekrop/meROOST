@@ -93,6 +93,8 @@ async def inventory(db, user, force=False):
     numbers, _ = await evaluate(db, user, force=force)
     grants = (await db.scalars(select(RewardGrant).where(RewardGrant.user_id == user.id))).all()
     owned = {g.code: g for g in grants}
+    from app.services.test_mode import active
+    if active(user):owned={item["code"]:type("TestReward",(),{"reason":"Тестовый режим"})() for item in CATALOG}
     visible = {key: numbers[key] for key in ("direct", "second", "score", "days", "followers")}
     return visible, [{**item, "unlocked": item["code"] in owned,
                      "can_preview": user.role == "admin",

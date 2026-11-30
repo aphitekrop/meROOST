@@ -1,3 +1,4 @@
+import {getTestSession} from "./testMode.js";
 import { EXTRA_PALETTES } from "./cosmeticCatalog.js";
 // Кастомизация внешнего вида: цвет приложения, стиль-оформление, шрифт, размер текста,
 // пузыри сообщений, углы, плотность, фон чатов.
@@ -397,6 +398,7 @@ let inFlight = false;
 let timer;
 
 function queueSync() {
+  if(getTestSession())return;
   if (!account || !tokenStore.get()) return;
   pending = { account, token: tokenStore.get(), appearance: { options: state, photo: readPhoto() } };
   clearTimeout(timer);

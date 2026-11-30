@@ -1,9 +1,11 @@
+import {getTestSession,isTestSessionEnding} from '../testMode.js';
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
 export const GameView = createContext({ zoom: 1, setZoom: () => {} });
 export const clampZoom = n => Math.min(2.5, Math.max(.6, Math.round(n * 100) / 100));
 
 export function useGameView(owner) {
-  const key = `roost.games.view.v1.${owner}`;
+  const test=getTestSession();
+  const key = test?.user_id===owner?`roost.games.test.${owner}.${test.token.slice(0,8)}.view`:`roost.games.view.v1.${owner}`;
   function read() {
     try {
       const raw = JSON.parse(localStorage.getItem(key) || '{}');
@@ -12,7 +14,7 @@ export function useGameView(owner) {
   }
   const [state, setState] = useState(() => ({ owner, ...read() }));
   useEffect(() => { if (state.owner !== owner) setState({ owner, ...read() }); }, [owner, state.owner]);
-  useEffect(() => { if (state.owner === owner) try { localStorage.setItem(key, JSON.stringify(state)); } catch { /* Appearance remains usable without storage. */ } }, [key, owner, state]);
+  useEffect(() => { if (!isTestSessionEnding()&&state.owner === owner) try { localStorage.setItem(key, JSON.stringify(state)); } catch { /* Appearance remains usable without storage. */ } }, [key, owner, state]);
   return [state, setState];
 }
 

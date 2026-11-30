@@ -1109,3 +1109,13 @@ class GameLoadout(Base):
     __tablename__ = "game_loadouts"
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
     choices: Mapped[dict] = mapped_column(JSON, default=dict)
+
+
+class AdminTestSession(Base):
+    __tablename__ = "admin_test_sessions"
+    token_hash: Mapped[str] = mapped_column(String(64),primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id",ondelete="CASCADE"),index=True)
+    token_version: Mapped[int] = mapped_column(Integer)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True),default=utcnow)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    state: Mapped[dict] = mapped_column(JSON,default=dict)

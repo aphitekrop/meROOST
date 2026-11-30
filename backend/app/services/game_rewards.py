@@ -114,6 +114,10 @@ def slot(reward):
 async def owned(db, user):
     from app.services.game_achievements import BY_CODE
 
+    from app.services.test_mode import active
+
+    if active(user):
+        return {i["reward"]["code"]: i["reward"] for i in BY_CODE.values()}
     codes = set(
         (
             await db.scalars(
@@ -133,7 +137,15 @@ async def collection(db, user):
 
     rewards = await owned(db, user)
     loadout = await db.get(GameLoadout, user.id)
-    choices = loadout.choices if loadout else {}
+    from app.services.test_mode import active
+
+    choices = (
+        active(user).state.get("game", {})
+        if active(user)
+        else loadout.choices
+        if loadout
+        else {}
+    )
     equipped = {
         k: code
         for k, code in choices.items()
@@ -170,6 +182,16 @@ async def choose(db, user, choice_slot, code):
     }
     if choice_slot not in valid_slots:
         raise HTTPException(422, "Неизвестная категория")
+    from app.services.test_mode import active, set_value
+
+    if active(user):
+        choices = dict(active(user).state.get("game", {}))
+        if code:
+            choices[choice_slot] = code
+        else:
+            choices.pop(choice_slot, None)
+        await set_value(db, user, "game", choices)
+        return await collection(db, user)
     from app.services.achievements import insert_for
     from sqlalchemy import update
 

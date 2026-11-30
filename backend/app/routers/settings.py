@@ -1,5 +1,6 @@
 """Общие настройки аккаунта. Всё хранится в аккаунте, поэтому одинаково
 на всех устройствах."""
+
 import json
 from typing import Literal
 
@@ -75,6 +76,12 @@ async def _revoke_sessions(db: DB, user: User) -> Token:
 
 @router.get("", response_model=SettingsOut)
 async def get_settings(me: CurrentUser):
+    from app.services.test_mode import active
+
+    if active(me):
+        result = SettingsOut.model_validate(me)
+        result.appearance = active(me).state.get("appearance", me.appearance)
+        return result
     return me
 
 
@@ -82,7 +89,8 @@ async def get_settings(me: CurrentUser):
 async def update_settings(data: SettingsUpdate, me: CurrentUser, db: DB):
     if data.appearance is not None:
         from app.services.palettes import validate_hue
-        await validate_hue(db,me,data.appearance.model_dump())
+
+        await validate_hue(db, me, data.appearance.model_dump())
     for field, value in data.model_dump(exclude_unset=True).items():
         if value is not None:
             setattr(me, field, value)
@@ -90,11 +98,19 @@ async def update_settings(data: SettingsUpdate, me: CurrentUser, db: DB):
     await db.refresh(me)
     changes = data.model_dump(exclude_unset=True, exclude_none=True)
     if "appearance" in changes or "theme" in changes:
-        await manager.send_to_user(me.id, {"type": "appearance_updated", "theme": me.theme, "appearance": me.appearance})
+        await manager.send_to_user(
+            me.id,
+            {
+                "type": "appearance_updated",
+                "theme": me.theme,
+                "appearance": me.appearance,
+            },
+        )
     return me
 
 
 # ---------- Аккаунт и безопасность ----------
+
 
 @router.post("/username", response_model=SettingsOut)
 async def change_username(data: UsernameChange, me: CurrentUser, db: DB):
@@ -118,12 +134,17 @@ async def change_email_start(data: EmailChangeStart, me: CurrentUser, db: DB):
     if email == me.email:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "Это и так ваша почта")
     if settings.block_disposable_email and email_policy.is_disposable(email):
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Одноразовые почтовые адреса не принимаются")
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_ENTITY,
+            "Одноразовые почтовые адреса не принимаются",
+        )
     if await email_policy.email_taken(db, email, exclude_user_id=me.id):
         raise HTTPException(status.HTTP_409_CONFLICT, "Эта почта уже используется")
     check("email_code", email)
     code = await email_codes.issue(db, email, "email", me.id)
-    return CodeSent(resend_after=email_codes.RESEND_SECONDS, dev_code=email_codes.dev_code(code))
+    return CodeSent(
+        resend_after=email_codes.RESEND_SECONDS, dev_code=email_codes.dev_code(code)
+    )
 
 
 @router.post("/email", response_model=SettingsOut)
@@ -132,7 +153,9 @@ async def change_email(data: EmailChange, me: CurrentUser, db: DB):
     email = data.email.lower()
     row = await email_codes.consume(db, email, "email", data.code)
     if row.user_id != me.id:
-        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Код устарел — запросите новый")
+        raise HTTPException(
+            status.HTTP_400_BAD_REQUEST, "Код устарел — запросите новый"
+        )
     if await email_policy.email_taken(db, email, exclude_user_id=me.id):
         raise HTTPException(status.HTTP_409_CONFLICT, "Эта почта уже используется")
     email_policy.apply_email(me, email)
@@ -175,15 +198,20 @@ async def new_recovery_code(data: PasswordConfirm, me: CurrentUser, db: DB):
 
 # ---------- Приватность: режим и «что о вас известно» ----------
 
+
 @router.get("/privacy/summary", response_model=PrivacySummary)
 async def privacy_summary(me: CurrentUser, db: DB):
     """Что вы указали и что из этого видно всем."""
-    fields = (await db.scalars(select(ProfileField).where(ProfileField.user_id == me.id))).all()
+    fields = (
+        await db.scalars(select(ProfileField).where(ProfileField.user_id == me.id))
+    ).all()
     fields = [f for f in fields if f.key in BY_KEY and f.value]
     provided: list[str] = []
     public: list[str] = []
     if me.email:
-        provided.append("Почта (её никто не видит, она нужна только для входа и восстановления)")
+        provided.append(
+            "Почта (её никто не видит, она нужна только для входа и восстановления)"
+        )
     if me.display_name != me.username:
         provided.append("Имя")
     if me.bio:
@@ -220,14 +248,20 @@ async def set_privacy_mode(data: PrivacyModeIn, me: CurrentUser, db: DB):
     """Выбрать «приватный» или «публичный» аккаунт (набор настроек одним нажатием).
     Заодно сохраняет имя и «о себе», если их указали. Отмечает стартовую анкету пройденной."""
     if not me.privacy_chosen and not data.accepted_policy:
-        raise HTTPException(422, "Подтвердите ознакомление с политикой конфиденциальности")
+        raise HTTPException(
+            422, "Подтвердите ознакомление с политикой конфиденциальности"
+        )
     apply_preset(me, data.mode)
     if data.display_name is not None:
         me.display_name = data.display_name.strip() or me.username
     if data.bio is not None:
         me.bio = data.bio.strip()
     if data.mode == "private":  # пункты анкеты тоже прячем
-        await db.execute(update(ProfileField).where(ProfileField.user_id == me.id).values(visibility="nobody"))
+        await db.execute(
+            update(ProfileField)
+            .where(ProfileField.user_id == me.id)
+            .values(visibility="nobody")
+        )
     me.privacy_chosen = True
     await db.commit()
     await db.refresh(me)
@@ -239,10 +273,15 @@ async def change_password(data: PasswordChange, me: CurrentUser, db: DB):
     """Смена пароля выходит из аккаунта на всех других устройствах."""
     _check_password(me, data.current_password)
     await ensure_strong(
-        data.new_password, username=me.username, email=me.email or "", display_name=me.display_name
+        data.new_password,
+        username=me.username,
+        email=me.email or "",
+        display_name=me.display_name,
     )
     if verify_password(data.new_password, me.password_hash):
-        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Новый пароль совпадает со старым")
+        raise HTTPException(
+            status.HTTP_400_BAD_REQUEST, "Новый пароль совпадает со старым"
+        )
     me.password_hash = hash_password(data.new_password)
     return await _revoke_sessions(db, me)
 
@@ -268,7 +307,10 @@ async def export_my_data(
     return Response(
         body,
         media_type="application/json; charset=utf-8",
-        headers={"Content-Disposition": f'attachment; filename="{filename}"', "Cache-Control": "no-store"},
+        headers={
+            "Content-Disposition": f'attachment; filename="{filename}"',
+            "Cache-Control": "no-store",
+        },
     )
 
 
@@ -280,10 +322,14 @@ async def delete_account(data: PasswordConfirm, me: CurrentUser, db: DB):
     receipt = await erasure.erase_user(db, me)
     await manager.drop_user(user_id)
     await erasure.drain(db)
-    return Response(status_code=204, headers={"X-Erasure-Receipt": receipt.id, "Cache-Control": "no-store"})
+    return Response(
+        status_code=204,
+        headers={"X-Erasure-Receipt": receipt.id, "Cache-Control": "no-store"},
+    )
 
 
 # ---------- Чёрный список ----------
+
 
 @router.get("/blocks", response_model=list[UserPublic])
 async def list_blocks(me: CurrentUser, db: DB):
@@ -297,6 +343,7 @@ async def list_blocks(me: CurrentUser, db: DB):
 
 
 # ---------- Рекомендации ----------
+
 
 @router.get("/recommendations/hidden", response_model=list[RecMuteOut])
 async def list_hidden(me: CurrentUser, db: DB):
@@ -323,11 +370,15 @@ async def hide_from_recommendations(data: RecHideIn, me: CurrentUser, db: DB):
     """«Не показывать записи этого автора / сообщества» в рекомендациях."""
     author_id = community_id = None
     if data.username:
-        author_id = await db.scalar(select(User.id).where(User.username == data.username.lower()))
+        author_id = await db.scalar(
+            select(User.id).where(User.username == data.username.lower())
+        )
         if author_id is None:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "Пользователь не найден")
     elif data.slug:
-        community_id = await db.scalar(select(Community.id).where(Community.slug == data.slug.lower()))
+        community_id = await db.scalar(
+            select(Community.id).where(Community.slug == data.slug.lower())
+        )
         if community_id is None:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "Сообщество не найдено")
     else:
@@ -338,7 +389,9 @@ async def hide_from_recommendations(data: RecHideIn, me: CurrentUser, db: DB):
         .select_from(RecMute)
         .where(
             RecMute.user_id == me.id,
-            RecMute.author_id.is_(author_id) if author_id is None else RecMute.author_id == author_id,
+            RecMute.author_id.is_(author_id)
+            if author_id is None
+            else RecMute.author_id == author_id,
             RecMute.community_id.is_(community_id)
             if community_id is None
             else RecMute.community_id == community_id,
@@ -349,9 +402,13 @@ async def hide_from_recommendations(data: RecHideIn, me: CurrentUser, db: DB):
         await db.commit()
 
 
-@router.delete("/recommendations/hidden/{mute_id}", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete(
+    "/recommendations/hidden/{mute_id}", status_code=status.HTTP_204_NO_CONTENT
+)
 async def unhide(mute_id: int, me: CurrentUser, db: DB):
-    await db.execute(delete(RecMute).where(RecMute.id == mute_id, RecMute.user_id == me.id))
+    await db.execute(
+        delete(RecMute).where(RecMute.id == mute_id, RecMute.user_id == me.id)
+    )
     await db.commit()
 
 
@@ -364,6 +421,7 @@ async def reset_recommendations(me: CurrentUser, db: DB):
 
 
 # ---------- «Близкие» ----------
+
 
 @router.get("/close-friends", response_model=list[UserPublic])
 async def list_close_friends(me: CurrentUser, db: DB):
@@ -383,7 +441,9 @@ async def add_close_friend(username: str, me: CurrentUser, db: DB):
     if friend is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Пользователь не найден")
     if friend.id == me.id:
-        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Себя добавлять не нужно — вам видно всё")
+        raise HTTPException(
+            status.HTTP_400_BAD_REQUEST, "Себя добавлять не нужно — вам видно всё"
+        )
     if await db.get(CloseFriend, (me.id, friend.id)) is None:
         db.add(CloseFriend(owner_id=me.id, friend_id=friend.id))
         await db.commit()
@@ -391,15 +451,20 @@ async def add_close_friend(username: str, me: CurrentUser, db: DB):
 
 @router.delete("/close-friends/{username}", status_code=status.HTTP_204_NO_CONTENT)
 async def remove_close_friend(username: str, me: CurrentUser, db: DB):
-    friend_id = await db.scalar(select(User.id).where(User.username == username.lower()))
+    friend_id = await db.scalar(
+        select(User.id).where(User.username == username.lower())
+    )
     if friend_id is not None:
         await db.execute(
-            delete(CloseFriend).where(CloseFriend.owner_id == me.id, CloseFriend.friend_id == friend_id)
+            delete(CloseFriend).where(
+                CloseFriend.owner_id == me.id, CloseFriend.friend_id == friend_id
+            )
         )
         await db.commit()
 
 
 # ---------- Анкета ----------
+
 
 @router.get("/profile-fields/schema", response_model=list[ProfileFieldDef])
 async def profile_fields_schema():
@@ -410,10 +475,14 @@ async def profile_fields_schema():
 @router.get("/profile-fields", response_model=list[ProfileFieldOut])
 async def get_profile_fields(me: CurrentUser, db: DB):
     """Моя анкета целиком, с уровнями доступа."""
-    rows = (await db.scalars(select(ProfileField).where(ProfileField.user_id == me.id))).all()
+    rows = (
+        await db.scalars(select(ProfileField).where(ProfileField.user_id == me.id))
+    ).all()
     rows = sorted((r for r in rows if r.key in BY_KEY), key=lambda r: ORDER[r.key])
     return [
-        ProfileFieldOut(key=r.key, label=BY_KEY[r.key].label, value=r.value, visibility=r.visibility)
+        ProfileFieldOut(
+            key=r.key, label=BY_KEY[r.key].label, value=r.value, visibility=r.visibility
+        )
         for r in rows
     ]
 
@@ -428,7 +497,10 @@ async def save_profile_fields(data: ProfileFieldsIn, me: CurrentUser, db: DB):
             raise HTTPException(422, f"Неизвестный пункт анкеты: {item.key}")
         value = item.value.strip()
         if len(value) > definition.max_length:
-            raise HTTPException(422, f"«{definition.label}»: не длиннее {definition.max_length} символов")
+            raise HTTPException(
+                422,
+                f"«{definition.label}»: не длиннее {definition.max_length} символов",
+            )
         if value:
             clean[item.key] = (value, item.visibility)
 
@@ -440,17 +512,21 @@ async def save_profile_fields(data: ProfileFieldsIn, me: CurrentUser, db: DB):
 
 
 from pydantic import BaseModel, Field
-class ProfileTimezoneIn(BaseModel):
-    timezone: str | None = Field(default=None,max_length=64)
 
-@router.put('/timezone',response_model=SettingsOut)
+
+class ProfileTimezoneIn(BaseModel):
+    timezone: str | None = Field(default=None, max_length=64)
+
+
+@router.put("/timezone", response_model=SettingsOut)
 async def profile_timezone(data: ProfileTimezoneIn, db: DB, me: CurrentUser):
-    from zoneinfo import ZoneInfo,ZoneInfoNotFoundError
+    from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+
     if data.timezone:
         try:
             ZoneInfo(data.timezone)
-        except (ZoneInfoNotFoundError,ValueError):
-            raise HTTPException(422,'Неизвестный часовой пояс. Выберите его из списка')
-    me.profile_timezone=data.timezone or None
+        except (ZoneInfoNotFoundError, ValueError):
+            raise HTTPException(422, "Неизвестный часовой пояс. Выберите его из списка")
+    me.profile_timezone = data.timezone or None
     await db.commit()
     return me

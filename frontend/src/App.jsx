@@ -1,3 +1,4 @@
+import {AdminTestModeBanner} from "./components/AdminTestMode.jsx";
 import AchievementsPage from "./pages/AchievementsPage.jsx";
 import ContestPage from "./pages/ContestPage.jsx";
 import { GAMES_ENABLED } from "./features.js";
@@ -67,6 +68,7 @@ export default function App() {
   return (
     <ToastProvider>
       <ReportProvider>
+      <AdminTestModeBanner/>
       {import.meta.env.DEV && !/^\/games\/(mines|sudoku|solitaire|snake|2048|water|mahjong|hexa)\/?$/.test(location.pathname) && <p className="muted small" style={{ margin: "8px 16px" }}>Локальная сборка: {BUILD_ID} · <a href="/diagnostics">Проверить версии</a></p>}
       <Routes location={postBackground || postLocation}>
         {/* Вход и регистрация — только для гостей */}

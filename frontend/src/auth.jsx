@@ -34,7 +34,7 @@ export function AuthProvider({ children }) {
     api
       .me()
       .then(setMe)
-      .catch(() => logout())
+      .catch(error => {if(!error.testModeExpired)logout();})
       .finally(() => setLoading(false));
   }, [logout]);
 

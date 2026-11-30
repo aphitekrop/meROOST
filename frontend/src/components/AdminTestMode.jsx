@@ -1,0 +1,9 @@
+import {useState} from 'react';
+import {useAuth} from '../auth.jsx';
+import {api} from '../api.js';
+import {activateTestSession,clearTestSession,getTestSession} from '../testMode.js';
+async function exit(){try{await api.stopTestMode();}finally{clearTestSession(true);window.location.reload();}}
+export function AdminTestModeControl(){const {me}=useAuth(),[busy,setBusy]=useState(false),[error,setError]=useState('');if(me?.role!=='admin')return null;const active=!!getTestSession();async function toggle(){if(busy)return;setBusy(true);setError('');try{if(active)await exit();else{const session=await api.startTestMode();activateTestSession(session);window.location.reload();}}catch(e){setError(e.message);setBusy(false);}}
+ return <section className="card card-pad admin-test-control"><span className="muted small">Только администратор</span><h3>Тестовый режим</h3><p className="small muted">Все достижения и награды доступны только вам для проверки. Тестовые игры, выбор наград и витрина не меняют настоящий профиль, прогресс и рейтинг. Публикации и ручная выдача наград в этом режиме отключены.</p><button type="button" className={`btn ${active?'btn-soft':'btn-primary'}`} disabled={busy} onClick={toggle}>{busy?'Подождите…':active?'Выключить тестовый режим':'Включить тестовый режим'}</button>{error&&<p className="error" role="alert">{error}</p>}</section>;
+}
+export function AdminTestModeBanner(){const {me}=useAuth(),[busy,setBusy]=useState(false);const s=getTestSession();if(me?.role!=='admin'||s?.user_id!==me.id)return null;return <aside className="admin-test-banner" role="status"><div><b>Тестовый режим</b><span>Все достижения открыты только для вас. Примерка не публикуется.</span></div><button type="button" className="btn btn-soft btn-sm" disabled={busy} onClick={()=>{setBusy(true);exit().catch(()=>setBusy(false));}}>Выйти из режима</button></aside>;}

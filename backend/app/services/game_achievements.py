@@ -236,6 +236,10 @@ async def evaluate(db, user):
         .mappings()
         .one()
     )
+    from app.services import test_mode
+
+    if test_mode.active(user):
+        return values, test_mode.grants(CATALOG, user)
     for item in CATALOG:
         if values.get(item["metric"], 0) >= item["target"]:
             await db.execute(
@@ -300,15 +304,22 @@ async def evaluate(db, user):
 
 
 async def journal(db, user):
+    from app.services import test_mode
+
     values, grants = await evaluate(db, user)
     return dict(
+        test_mode=bool(test_mode.active(user)),
         items=[
             item_out(i, grants.get(i["code"]), values, reveal=user.role == "admin")
             for i in CATALOG
         ],
         categories=CATEGORIES,
         rarities=RARITIES,
-        showcase=user.achievement_showcase or [],
+        showcase=(
+            test_mode.active(user).state.get("showcase", [])
+            if test_mode.active(user)
+            else user.achievement_showcase or []
+        ),
         main_total=sum(not i["secret"] for i in CATALOG),
         main_earned=sum(not BY_CODE[c]["secret"] for c in grants if c in BY_CODE),
         secret_total=sum(i["secret"] for i in CATALOG),

@@ -35,6 +35,13 @@ async def journal(db: DB, me: CurrentUser):
             )
         ).all()
     )
+    from app.services.test_mode import active
+
+    sandbox = active(me)
+    if sandbox:
+        from app.services.rewards import CATALOG as ALL_REWARDS
+
+        owned = {i["code"] for i in ALL_REWARDS}
     for item in items:
         item["owned_rewards"] = [code for code in item["rewards"] if code in owned]
         item["reward_pending"] = bool(
@@ -47,7 +54,10 @@ async def journal(db: DB, me: CurrentUser):
         items=items,
         categories=CATEGORIES,
         rarities=RARITIES,
-        showcase=me.achievement_showcase or [],
+        showcase=sandbox.state.get("showcase", [])
+        if sandbox
+        else me.achievement_showcase or [],
+        test_mode=bool(sandbox),
         main_total=30,
         main_earned=sum(i["unlocked"] for i in items if not i["secret"]),
         secret_total=sum(i["secret"] for i in items),
@@ -57,6 +67,10 @@ async def journal(db: DB, me: CurrentUser):
 
 @router.get("/updates")
 async def updates(db: DB, me: CurrentUser):
+    from app.services.test_mode import active
+
+    if active(me):
+        return {"items": []}
     _, grants = await evaluate(db, me)
     return {
         "items": [
@@ -69,6 +83,10 @@ async def updates(db: DB, me: CurrentUser):
 
 @router.post("/seen")
 async def seen(data: Codes, db: DB, me: CurrentUser):
+    from app.services.test_mode import active
+
+    if active(me):
+        return {"ok": True}
     await db.execute(
         update(AchievementGrant)
         .where(AchievementGrant.user_id == me.id, AchievementGrant.code.in_(data.codes))
@@ -96,6 +114,11 @@ async def showcase(data: Showcase, db: DB, me: CurrentUser):
         raise HTTPException(
             403, "В витрину можно добавить только полученные достижения"
         )
+    from app.services.test_mode import active, set_value
+
+    if active(me):
+        await set_value(db, me, "showcase", data.codes)
+        return {"codes": data.codes, "test_mode": True}
     me.achievement_showcase = data.codes or None
     await db.commit()
     return {"codes": data.codes}
@@ -112,6 +135,24 @@ async def public_showcase(username: str, db: DB, viewer: OptionalUser):
         return {"items": []}
     if not (await relation(db, viewer, user)).allows(user.achievements_visibility):
         return {"items": [], "hidden": True}
+    from app.services import test_mode
+
+    if viewer and viewer.id == user.id and test_mode.active(viewer):
+        from app.services import game_achievements
+
+        selected = test_mode.active(viewer).state.get("showcase", [])
+        social = test_mode.grants(list(BY_CODE.values()), viewer)
+        games = test_mode.grants(game_achievements.CATALOG, viewer)
+        return {
+            "items": [
+                {**serialize(BY_CODE[c], social[c]), "kind": "activity"}
+                if c in BY_CODE
+                else game_achievements.item_out(game_achievements.BY_CODE[c], games[c])
+                for c in selected
+                if c in BY_CODE or c in game_achievements.BY_CODE
+            ],
+            "test_mode": True,
+        }
     codes = user.achievement_showcase or []
     grants = {
         g.code: g

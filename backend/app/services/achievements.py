@@ -62,6 +62,8 @@ async def metrics(db, user):
 
 
 async def evaluate(db, user, force=False):
+    from app.services import test_mode
+    if test_mode.active(user):return await metrics(db,user),test_mode.grants(CATALOG,user)
     now = datetime.now(timezone.utc)
     state = await db.get(AchievementState, user.id)
     rewards = {r.code for r in (await db.scalars(select(RewardGrant).where(RewardGrant.user_id == user.id))).all()}
@@ -124,7 +126,7 @@ async def evaluate(db, user, force=False):
 def serialize(item, grant=None, values=None):
     # Explicit allow-list: metrics/threshold names and hidden conditions stay server-side.
     result = {k:item[k] for k in ('code','name','category','description','rarity','rewards','secret')}
-    result.update(unlocked=grant is not None, earned_at=grant.earned_at.isoformat() if grant else None,
+    result.update(unlocked=grant is not None, earned_at=grant.earned_at.isoformat() if grant and not getattr(grant,'test_only',False) else None,
                   current=item['target'] if grant else min((values or {}).get(item['metric'],0),item['target']), target=item['target'])
     return result
 
