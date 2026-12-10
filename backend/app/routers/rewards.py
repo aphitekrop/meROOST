@@ -204,8 +204,8 @@ async def public_score(username: str, db: DB, viewer: OptionalUser):
 @router.post("/admin/grant")
 async def grant(data: GrantIn, db: DB, admin: Admin):
     item = BY_CODE.get(data.code)
-    if not item or not item.get("manual"):
-        raise HTTPException(400, "Эта награда выдаётся автоматически")
+    if not item or item.get("kind") not in {"frame", "profile", "name", "badge", "palette"}:
+        raise HTTPException(400, "Неизвестный предмет оформления")
     if not data.reason.strip() and data.code == "helper_3":
         raise HTTPException(422, "Укажите, за какую помощь выдаётся награда")
     # Both issuance and closure lock the same row, preventing a grant after closure.
