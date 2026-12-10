@@ -63,6 +63,16 @@ def test_manual_limited_cannot_be_earned_or_cross_granted(client,make_user):
             assert not owned['beta_profile']['unlocked']
 
 
+
+def test_admin_can_grant_automatic_cosmetic_catalog_items(client,make_user):
+    owner, recipient = make_user('cosmetic_grant_owner'), make_user('cosmetic_grant_recipient')
+    role(client, 'cosmetic_grant_owner', 'admin')
+    payload = {'username': 'cosmetic_grant_recipient', 'code': 'badge_moon', 'reason': 'Подарок от администрации'}
+    assert client.post('/rewards/admin/grant', headers=recipient, json=payload).status_code == 403
+    assert client.post('/rewards/admin/grant', headers=owner, json=payload).status_code == 200
+    items = {i['code']: i for i in client.get('/rewards', headers=recipient).json()['items']}
+    assert items['badge_moon']['unlocked']
+
 def test_intro_rewards_are_simple_and_locked_preview_is_role_based(client,make_user):
     from app.services.achievement_catalog import BY_CODE
     assert BY_CODE['welcome']['rewards']==['starter_frame']
